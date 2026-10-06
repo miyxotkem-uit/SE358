@@ -63,14 +63,20 @@ async function fetchVolunteers() {
       .select('*, team:teams(*)')
       .order('created_at', { ascending: false });
 
-    if (!error && data && data.length > 0) {
+    if (!error && data) {
       liveVolunteers.value = data;
-    } else {
-      // Fallback về mock data nếu bảng trống
+    } else if (error) {
+      console.warn('Lưu ý Supabase:', error.message);
+      // Chỉ nạp mock nếu bảng chưa tồn tại hoặc bị lỗi
+      if (liveVolunteers.value.length === 0) {
+        liveVolunteers.value = mockVolunteers;
+      }
+    }
+  } catch (err) {
+    console.warn('Lỗi fetchVolunteers:', err);
+    if (liveVolunteers.value.length === 0) {
       liveVolunteers.value = mockVolunteers;
     }
-  } catch {
-    liveVolunteers.value = mockVolunteers;
   } finally {
     isLoading.value = false;
   }
@@ -203,10 +209,10 @@ async function handleDeleteVolunteer(id: string, name: string) {
     try {
       const { error } = await supabase.from('volunteers').delete().eq('id', id);
       if (error) {
-        console.warn('Lưu ý khi xóa trên Supabase:', error.message);
+        alert(`⚠️ Lỗi từ Supabase: ${error.message}\n(Vui lòng mở quyền RLS trên Supabase SQL Editor theo hướng dẫn)`);
       }
     } catch (err: any) {
-      console.warn('Lỗi khi xóa từ server:', err?.message);
+      alert(`⚠️ Lỗi khi kết nối xóa: ${err?.message}`);
     }
   }
 }

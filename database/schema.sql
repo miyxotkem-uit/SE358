@@ -206,12 +206,14 @@ CREATE POLICY "Public Read Sponsors" ON sponsors FOR SELECT USING (true);
 CREATE POLICY "Public Read Finance" ON financial_records FOR SELECT USING (true);
 CREATE POLICY "Public Read News" ON news_posts FOR SELECT USING (is_published = true);
 
--- 2. Tình nguyện viên ngoài Internet chỉ được INSERT đơn đăng ký mới
+-- 2. Quyền trên bảng Tình nguyện viên (volunteers)
+-- Trong giai đoạn phát triển (Development / Testing): Cho phép Đọc, Thêm, Sửa, Xóa để kiểm tra tính năng
+CREATE POLICY "Public Read Volunteers" ON volunteers FOR SELECT USING (true);
 CREATE POLICY "Public Insert Volunteers" ON volunteers FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Update Volunteers" ON volunteers FOR UPDATE USING (true) WITH CHECK (true);
+CREATE POLICY "Public Delete Volunteers" ON volunteers FOR DELETE USING (true);
 
--- 3. Chỉ Admin/Điều phối viên đăng nhập mới được xem toàn bộ danh sách & sửa trạng thái
-CREATE POLICY "Admin Full Access Volunteers" ON volunteers FOR ALL 
-    USING (auth.role() = 'authenticated');
+-- 3. Quyền quản trị hệ thống (Admin Authenticated)
 CREATE POLICY "Admin Manage Campaigns" ON campaigns FOR ALL 
     USING (auth.role() = 'authenticated');
 CREATE POLICY "Admin Manage Teams" ON teams FOR ALL 
