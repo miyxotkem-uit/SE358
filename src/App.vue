@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { isSupabaseConfigured } from './lib/supabase';
 import { 
   mockCampaign, 
   mockTeams, 
@@ -19,14 +18,38 @@ import {
   XCircle
 } from 'lucide-vue-next';
 
+import { onMounted } from 'vue';
+import { supabase, isSupabaseConfigured } from './lib/supabase';
+
 const activeTab = ref<'volunteers' | 'teams' | 'sponsors' | 'finance'>('volunteers');
+const isLiveDbConnected = ref(false);
+const liveConnectionNote = ref('');
 
 const systemChecks = ref([
-  { name: 'Cơ sở dữ liệu (PostgreSQL / Supabase)', status: isSupabaseConfigured ? 'Đã kết nối Live' : 'Chế độ Dữ liệu mẫu (Local Mock)', ok: isSupabaseConfigured },
+  { name: 'Cơ sở dữ liệu (PostgreSQL / Supabase)', status: isSupabaseConfigured ? 'Đang kiểm tra kết nối...' : 'Chế độ Dữ liệu mẫu (Local Mock)', ok: isSupabaseConfigured },
   { name: 'Quy chuẩn kiểm tra dữ liệu (Zod Validation)', status: 'Sẵn sàng kiểm tra CCCD/SĐT', ok: true },
   { name: 'Đồng bộ Google Sheets & Xuất CSV Excel', status: 'Sẵn sàng xuất file UTF-8', ok: true },
   { name: 'Dịch vụ Email Thông báo (Resend)', status: 'Sẵn sàng kịch bản', ok: true },
 ]);
+
+onMounted(async () => {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase.from('campaigns').select('id, name, code').limit(1);
+      if (!error) {
+        isLiveDbConnected.value = true;
+        systemChecks.value[0].status = 'Đã kết nối Live Cloud (Supabase)';
+        liveConnectionNote.value = `Đã tìm thấy bảng CSDL trực tuyến (${data && data.length ? data[0].code : 'Sẵn sàng nhận dữ liệu'})`;
+      } else {
+        systemChecks.value[0].status = 'Đã kết nối API (Chưa tạo bảng hoặc đang dùng mock)';
+        liveConnectionNote.value = error.message;
+      }
+    } catch (err: any) {
+      systemChecks.value[0].status = 'Lỗi kết nối';
+      liveConnectionNote.value = err?.message || 'Không thể kết nối';
+    }
+  }
+});
 
 function handleExportCSV() {
   exportVolunteersToCSV(mockVolunteers, 'DanhSach_TNV_Mau_SE358.csv');
