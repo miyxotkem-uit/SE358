@@ -1,12 +1,13 @@
 // ==============================================================================
 // SE358 - DỮ LIỆU MÔ PHỎNG NỘI BỘ (Local Mock Data Provider)
 // Dùng để kiểm tra CSDL và chạy thử nghiệm giao diện ngay lập tức
+// Chuẩn hóa định dạng UUID 100% Hexadecimal cho PostgreSQL
 // ==============================================================================
 
 import type { Campaign, Team, Volunteer, Sponsor, FinancialRecord } from '../types/database';
 
 export const mockCampaign: Campaign = {
-  id: 'c1111111-1111-1111-1111-111111111111',
+  id: '00000000-0000-0000-0000-000000000001',
   code: 'MHX-UIT-2026',
   name: 'Chiến Dịch Tình Nguyện Mùa Hè Xanh 2026 - UIT',
   slogan: 'Tuổi trẻ UIT - Tiên phong chuyển đổi số, rạng ngời bản sắc tình nguyện',
@@ -24,7 +25,7 @@ export const mockCampaign: Campaign = {
 
 export const mockTeams: Team[] = [
   {
-    id: 't1111111-1111-1111-1111-111111111111',
+    id: '00000000-0000-0000-0001-000000000001',
     campaign_id: mockCampaign.id,
     name: 'Đội hình Chuyển đổi số & Cải cách hành chính',
     location: 'Huyện Nhà Bè, TP.HCM',
@@ -35,7 +36,7 @@ export const mockTeams: Team[] = [
     created_at: '2026-05-01T08:00:00Z',
   },
   {
-    id: 't2222222-2222-2222-2222-222222222222',
+    id: '00000000-0000-0000-0001-000000000002',
     campaign_id: mockCampaign.id,
     name: 'Đội hình Xây dựng Nông thôn mới',
     location: 'Huyện Giồng Trôm, Tỉnh Bến Tre',
@@ -46,7 +47,7 @@ export const mockTeams: Team[] = [
     created_at: '2026-05-01T08:00:00Z',
   },
   {
-    id: 't3333333-3333-3333-3333-333333333333',
+    id: '00000000-0000-0000-0001-000000000003',
     campaign_id: mockCampaign.id,
     name: 'Đội hình Tiếp sức Mùa thi & Gia sư Áo xanh',
     location: 'TP. Thủ Đức, TP.HCM',
@@ -57,7 +58,7 @@ export const mockTeams: Team[] = [
     created_at: '2026-05-01T08:00:00Z',
   },
   {
-    id: 't4444444-4444-4444-4444-444444444444',
+    id: '00000000-0000-0000-0001-000000000004',
     campaign_id: mockCampaign.id,
     name: 'Đội hình Chuyên Truyền thông & Hậu cần',
     location: 'Trụ sở UIT & Mặt trận số',
@@ -71,7 +72,7 @@ export const mockTeams: Team[] = [
 
 export const mockVolunteers: Volunteer[] = [
   {
-    id: 'v1111111-1111-1111-1111-111111111111',
+    id: '00000000-0000-0000-0002-000000000001',
     campaign_id: mockCampaign.id,
     team_id: mockTeams[0].id,
     full_name: 'Nguyễn Văn An',
@@ -90,7 +91,7 @@ export const mockVolunteers: Volunteer[] = [
     team: mockTeams[0],
   },
   {
-    id: 'v2222222-2222-2222-2222-222222222222',
+    id: '00000000-0000-0000-0002-000000000002',
     campaign_id: mockCampaign.id,
     team_id: mockTeams[1].id,
     full_name: 'Trần Thị Bích',
@@ -109,7 +110,7 @@ export const mockVolunteers: Volunteer[] = [
     team: mockTeams[1],
   },
   {
-    id: 'v3333333-3333-3333-3333-333333333333',
+    id: '00000000-0000-0000-0002-000000000003',
     campaign_id: mockCampaign.id,
     team_id: mockTeams[2].id,
     full_name: 'Lê Hoàng Cường',
@@ -128,7 +129,7 @@ export const mockVolunteers: Volunteer[] = [
     team: mockTeams[2],
   },
   {
-    id: 'v4444444-4444-4444-4444-444444444444',
+    id: '00000000-0000-0000-0002-000000000004',
     campaign_id: mockCampaign.id,
     team_id: mockTeams[3].id,
     full_name: 'Phạm Thu Dung',
@@ -147,7 +148,7 @@ export const mockVolunteers: Volunteer[] = [
     team: mockTeams[3],
   },
   {
-    id: 'v5555555-5555-5555-5555-555555555555',
+    id: '00000000-0000-0000-0002-000000000005',
     campaign_id: mockCampaign.id,
     team_id: mockTeams[0].id,
     full_name: 'Vũ Đức Giang',
@@ -169,7 +170,7 @@ export const mockVolunteers: Volunteer[] = [
 
 export const mockSponsors: Sponsor[] = [
   {
-    id: 's1111111-1111-1111-1111-111111111111',
+    id: '00000000-0000-0000-0003-000000000001',
     campaign_id: mockCampaign.id,
     name: 'Tập đoàn Công nghiệp - Viễn thông Quân đội (Viettel)',
     tier: 'DIAMOND',
@@ -182,7 +183,7 @@ export const mockSponsors: Sponsor[] = [
     created_at: '2026-05-01T08:00:00Z',
   },
   {
-    id: 's2222222-2222-2222-2222-222222222222',
+    id: '00000000-0000-0000-0003-000000000002',
     campaign_id: mockCampaign.id,
     name: 'Công ty Cổ phần VNG',
     tier: 'GOLD',
@@ -195,7 +196,7 @@ export const mockSponsors: Sponsor[] = [
     created_at: '2026-05-01T08:00:00Z',
   },
   {
-    id: 's3333333-3333-3333-3333-333333333333',
+    id: '00000000-0000-0000-0003-000000000003',
     campaign_id: mockCampaign.id,
     name: 'Hội Cựu Sinh viên UIT (Alumni Network)',
     tier: 'GOLD',
@@ -211,7 +212,7 @@ export const mockSponsors: Sponsor[] = [
 
 export const mockFinancialRecords: FinancialRecord[] = [
   {
-    id: 'f1111111-1111-1111-1111-111111111111',
+    id: '00000000-0000-0000-0004-000000000001',
     campaign_id: mockCampaign.id,
     transaction_type: 'INCOME',
     amount: 50000000,
@@ -222,7 +223,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     created_at: '2026-06-01T10:00:00Z',
   },
   {
-    id: 'f2222222-2222-2222-2222-222222222222',
+    id: '00000000-0000-0000-0004-000000000002',
     campaign_id: mockCampaign.id,
     transaction_type: 'INCOME',
     amount: 30000000,
@@ -233,7 +234,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     created_at: '2026-06-05T10:00:00Z',
   },
   {
-    id: 'f3333333-3333-3333-3333-333333333333',
+    id: '00000000-0000-0000-0004-000000000003',
     campaign_id: mockCampaign.id,
     transaction_type: 'EXPENSE',
     amount: 15000000,
@@ -244,7 +245,7 @@ export const mockFinancialRecords: FinancialRecord[] = [
     created_at: '2026-06-12T10:00:00Z',
   },
   {
-    id: 'f4444444-4444-4444-4444-444444444444',
+    id: '00000000-0000-0000-0004-000000000004',
     campaign_id: mockCampaign.id,
     transaction_type: 'EXPENSE',
     amount: 22000000,

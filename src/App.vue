@@ -166,22 +166,28 @@ async function handleAddVolunteer() {
   }
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Cập nhật trạng thái duyệt (APPROVE / REJECT)
 async function handleUpdateStatus(id: string, newStatus: string) {
-  if (isSupabaseConfigured && isLiveDbConnected.value) {
-    const { error } = await supabase
-      .from('volunteers')
-      .update({ status: newStatus })
-      .eq('id', id);
+  // Cập nhật giao diện lập tức
+  const v = liveVolunteers.value.find((item) => item.id === id);
+  if (v) v.status = newStatus;
 
-    if (error) {
-      alert(`Lỗi cập nhật: ${error.message}`);
-      return;
+  // Nếu là UUID chuẩn và đang kết nối Supabase, đồng bộ lên đám mây
+  if (isSupabaseConfigured && isLiveDbConnected.value && UUID_REGEX.test(id)) {
+    try {
+      const { error } = await supabase
+        .from('volunteers')
+        .update({ status: newStatus })
+        .eq('id', id);
+
+      if (error) {
+        console.warn('Lưu ý khi cập nhật trên Supabase:', error.message);
+      }
+    } catch (err: any) {
+      console.warn('Lỗi đồng bộ cập nhật:', err?.message);
     }
-    await fetchVolunteers();
-  } else {
-    const v = liveVolunteers.value.find((item) => item.id === id);
-    if (v) v.status = newStatus;
   }
 }
 
@@ -189,15 +195,19 @@ async function handleUpdateStatus(id: string, newStatus: string) {
 async function handleDeleteVolunteer(id: string, name: string) {
   if (!confirm(`Bạn có chắc muốn xóa hồ sơ của "${name}"?`)) return;
 
-  if (isSupabaseConfigured && isLiveDbConnected.value) {
-    const { error } = await supabase.from('volunteers').delete().eq('id', id);
-    if (error) {
-      alert(`Lỗi khi xóa: ${error.message}`);
-      return;
+  // Xóa ngay lập tức khỏi giao diện web
+  liveVolunteers.value = liveVolunteers.value.filter((item) => item.id !== id);
+
+  // Nếu là ID UUID chuẩn và đang kết nối Supabase, gửi lệnh xóa lên đám mây
+  if (isSupabaseConfigured && isLiveDbConnected.value && UUID_REGEX.test(id)) {
+    try {
+      const { error } = await supabase.from('volunteers').delete().eq('id', id);
+      if (error) {
+        console.warn('Lưu ý khi xóa trên Supabase:', error.message);
+      }
+    } catch (err: any) {
+      console.warn('Lỗi khi xóa từ server:', err?.message);
     }
-    await fetchVolunteers();
-  } else {
-    liveVolunteers.value = liveVolunteers.value.filter((item) => item.id !== id);
   }
 }
 
