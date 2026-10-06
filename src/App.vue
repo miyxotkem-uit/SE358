@@ -15,7 +15,9 @@ import {
   Building,
   CheckCircle2,
   Clock,
-  XCircle
+  XCircle,
+  Plus,
+  Trash2
 } from 'lucide-vue-next';
 
 import { onMounted } from 'vue';
@@ -24,6 +26,23 @@ import { supabase, isSupabaseConfigured } from './lib/supabase';
 const activeTab = ref<'volunteers' | 'teams' | 'sponsors' | 'finance'>('volunteers');
 const isLiveDbConnected = ref(false);
 const liveConnectionNote = ref('');
+const liveVolunteers = ref<any[]>([]);
+const isLoading = ref(false);
+
+// Form thêm mới thử nghiệm
+const showAddModal = ref(false);
+const newVolunteer = ref({
+  full_name: '',
+  student_id: '',
+  citizen_id: '079204009999',
+  phone: '0909123456',
+  email: 'test@gm.uit.edu.vn',
+  university: 'ĐH Công nghệ Thông tin - ĐHQG-HCM',
+  faculty: 'Kỹ thuật Phần mềm',
+  skills: 'Lập trình web, hoạt náo viên',
+  team_id: '',
+  campaign_id: '',
+});
 
 const systemChecks = ref([
   { name: 'Cơ sở dữ liệu (PostgreSQL / Supabase)', status: isSupabaseConfigured ? 'Đang kiểm tra kết nối...' : 'Chế độ Dữ liệu mẫu (Local Mock)', ok: isSupabaseConfigured },
@@ -31,6 +50,31 @@ const systemChecks = ref([
   { name: 'Đồng bộ Google Sheets & Xuất CSV Excel', status: 'Sẵn sàng xuất file UTF-8', ok: true },
   { name: 'Dịch vụ Email Thông báo (Resend)', status: 'Sẵn sàng kịch bản', ok: true },
 ]);
+
+async function fetchVolunteers() {
+  if (!isSupabaseConfigured) {
+    liveVolunteers.value = mockVolunteers;
+    return;
+  }
+  isLoading.value = true;
+  try {
+    const { data, error } = await supabase
+      .from('volunteers')
+      .select('*, team:teams(*)')
+      .order('created_at', { ascending: false });
+
+    if (!error && data && data.length > 0) {
+      liveVolunteers.value = data;
+    } else {
+      // Fallback về mock data nếu bảng trống
+      liveVolunteers.value = mockVolunteers;
+    }
+  } catch {
+    liveVolunteers.value = mockVolunteers;
+  } finally {
+    isLoading.value = false;
+  }
+}
 
 onMounted(async () => {
   if (isSupabaseConfigured) {
@@ -40,8 +84,11 @@ onMounted(async () => {
         isLiveDbConnected.value = true;
         systemChecks.value[0].status = 'Đã kết nối Live Cloud (Supabase)';
         liveConnectionNote.value = `Đã tìm thấy bảng CSDL trực tuyến (${data && data.length ? data[0].code : 'Sẵn sàng nhận dữ liệu'})`;
+        if (data && data.length > 0) {
+          newVolunteer.value.campaign_id = data[0].id;
+        }
       } else {
-        systemChecks.value[0].status = 'Đã kết nối API (Chưa tạo bảng hoặc đang dùng mock)';
+        systemChecks.value[0].status = 'Đã kết nối API (Chưa chạy SQL schema)';
         liveConnectionNote.value = error.message;
       }
     } catch (err: any) {
@@ -49,10 +96,113 @@ onMounted(async () => {
       liveConnectionNote.value = err?.message || 'Không thể kết nối';
     }
   }
+  await fetchVolunteers();
 });
 
+// Thêm thử 1 tình nguyện viên lên Supabase
+async function handleAddVolunteer() {
+  if (!newVolunteer.value.full_name || !newVolunteer.value.student_id) {
+    alert('Vui lòng nhập Họ tên và MSSV!');
+    return;
+  }
+
+  if (isSupabaseConfigured && isLiveDbConnected.value) {
+    // Lấy campaign id và team id nếu chưa có
+    let campaignId = newVolunteer.value.campaign_id;
+    if (!campaignId) {
+      const { data: cData } = await supabase.from('campaigns').select('id').limit(1);
+      if (cData && cData.length > 0) campaignId = cData[0].id;
+    }
+
+    const { data: tData } = await supabase.from('teams').select('id').limit(1);
+    const teamId = tData && tData.length > 0 ? tData[0].id : null;
+
+    const { error } = await supabase.from('volunteers').insert([
+      {
+        campaign_id: campaignId,
+        team_id: teamId,
+        full_name: newVolunteer.value.full_name,
+        student_id: newVolunteer.value.student_id.toUpperCase(),
+        citizen_id: newVolunteer.value.citizen_id,
+        phone: newVolunteer.value.phone,
+        email: newVolunteer.value.email,
+        university: newVolunteer.value.university,
+        faculty: newVolunteer.value.faculty,
+        skills: newVolunteer.value.skills,
+        status: 'PENDING',
+      },
+    ]);
+
+    if (error) {
+      alert(`Lỗi khi thêm vào Supabase: ${error.message}`);
+      return;
+    }
+    alert('✅ Đã thêm hồ sơ TNV thành công lên Supabase Cloud!');
+    showAddModal.value = false;
+    newVolunteer.value.full_name = '';
+    newVolunteer.value.student_id = '';
+    await fetchVolunteers();
+  } else {
+    // Test thêm cục bộ nếu chưa có DB
+    liveVolunteers.value.unshift({
+      id: String(Date.now()),
+      campaign_id: mockCampaign.id,
+      full_name: newVolunteer.value.full_name,
+      student_id: newVolunteer.value.student_id.toUpperCase(),
+      citizen_id: newVolunteer.value.citizen_id,
+      phone: newVolunteer.value.phone,
+      email: newVolunteer.value.email,
+      university: newVolunteer.value.university,
+      faculty: newVolunteer.value.faculty,
+      skills: newVolunteer.value.skills,
+      status: 'PENDING',
+      is_synced_to_sheets: false,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      team: mockTeams[0],
+    });
+    alert('✅ Đã thêm thành công (Local)!');
+    showAddModal.value = false;
+  }
+}
+
+// Cập nhật trạng thái duyệt (APPROVE / REJECT)
+async function handleUpdateStatus(id: string, newStatus: string) {
+  if (isSupabaseConfigured && isLiveDbConnected.value) {
+    const { error } = await supabase
+      .from('volunteers')
+      .update({ status: newStatus })
+      .eq('id', id);
+
+    if (error) {
+      alert(`Lỗi cập nhật: ${error.message}`);
+      return;
+    }
+    await fetchVolunteers();
+  } else {
+    const v = liveVolunteers.value.find((item) => item.id === id);
+    if (v) v.status = newStatus;
+  }
+}
+
+// Xóa thử 1 hồ sơ
+async function handleDeleteVolunteer(id: string, name: string) {
+  if (!confirm(`Bạn có chắc muốn xóa hồ sơ của "${name}"?`)) return;
+
+  if (isSupabaseConfigured && isLiveDbConnected.value) {
+    const { error } = await supabase.from('volunteers').delete().eq('id', id);
+    if (error) {
+      alert(`Lỗi khi xóa: ${error.message}`);
+      return;
+    }
+    await fetchVolunteers();
+  } else {
+    liveVolunteers.value = liveVolunteers.value.filter((item) => item.id !== id);
+  }
+}
+
 function handleExportCSV() {
-  exportVolunteersToCSV(mockVolunteers, 'DanhSach_TNV_Mau_SE358.csv');
+  exportVolunteersToCSV(liveVolunteers.value, 'DanhSach_TNV_Mau_SE358.csv');
 }
 </script>
 
@@ -170,15 +320,23 @@ function handleExportCSV() {
               </button>
             </div>
 
-            <!-- Export Excel Button for Coordinator -->
-            <button
-              v-if="activeTab === 'volunteers'"
-              @click="handleExportCSV"
-              class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition"
-            >
-              <Download class="w-3.5 h-3.5 mr-1.5" />
-              Xuất Thử Excel (CSV)
-            </button>
+            <!-- Actions for Volunteers -->
+            <div v-if="activeTab === 'volunteers'" class="flex items-center gap-2">
+              <button
+                @click="showAddModal = true"
+                class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
+              >
+                <Plus class="w-3.5 h-3.5 mr-1" />
+                + Thêm Thử 1 TNV
+              </button>
+              <button
+                @click="handleExportCSV"
+                class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition"
+              >
+                <Download class="w-3.5 h-3.5 mr-1.5" />
+                Xuất Thử Excel
+              </button>
+            </div>
           </div>
         </div>
 
@@ -191,19 +349,18 @@ function handleExportCSV() {
                 <th class="px-4 py-3">Họ và Tên</th>
                 <th class="px-4 py-3">Trường / Khoa</th>
                 <th class="px-4 py-3">Số Điện Thoại</th>
-                <th class="px-4 py-3">Đội Hình Đăng Ký</th>
-                <th class="px-4 py-3">Kỹ Năng</th>
+                <th class="px-4 py-3">Đội Hình</th>
                 <th class="px-4 py-3 text-center">Trạng Thái</th>
+                <th class="px-4 py-3 text-center">Thao Tác Test (Sửa / Xóa)</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              <tr v-for="v in mockVolunteers" :key="v.id" class="hover:bg-slate-50 transition">
+              <tr v-for="v in liveVolunteers" :key="v.id" class="hover:bg-slate-50 transition">
                 <td class="px-4 py-3 font-mono font-semibold text-slate-800">{{ v.student_id }}</td>
                 <td class="px-4 py-3 font-medium text-slate-900">{{ v.full_name }}</td>
-                <td class="px-4 py-3 text-slate-600">{{ v.university }} ({{ v.faculty }})</td>
+                <td class="px-4 py-3 text-slate-600">{{ v.university }}</td>
                 <td class="px-4 py-3 font-mono text-slate-700">{{ v.phone }}</td>
-                <td class="px-4 py-3 text-emerald-700 font-medium">{{ v.team?.name }}</td>
-                <td class="px-4 py-3 text-slate-500 max-w-xs truncate">{{ v.skills }}</td>
+                <td class="px-4 py-3 text-emerald-700 font-medium">{{ v.team?.name || 'Mặt trận Chuyển đổi số' }}</td>
                 <td class="px-4 py-3 text-center">
                   <span
                     v-if="v.status === 'APPROVED'"
@@ -229,6 +386,33 @@ function handleExportCSV() {
                   >
                     <Clock class="w-3 h-3 mr-1" /> Chờ Duyệt
                   </span>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <div class="inline-flex items-center space-x-1.5">
+                    <button
+                      v-if="v.status !== 'APPROVED'"
+                      @click="handleUpdateStatus(v.id, 'APPROVED')"
+                      title="Duyệt hồ sơ này"
+                      class="px-2 py-1 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
+                    >
+                      Duyệt
+                    </button>
+                    <button
+                      v-if="v.status !== 'REJECTED'"
+                      @click="handleUpdateStatus(v.id, 'REJECTED')"
+                      title="Từ chối hồ sơ này"
+                      class="px-2 py-1 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition"
+                    >
+                      Từ chối
+                    </button>
+                    <button
+                      @click="handleDeleteVolunteer(v.id, v.full_name)"
+                      title="Xóa hồ sơ khỏi Database"
+                      class="p-1 rounded text-rose-600 hover:bg-rose-50 transition"
+                    >
+                      <Trash2 class="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -327,6 +511,86 @@ function handleExportCSV() {
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Modal Thêm Thử 1 TNV -->
+      <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h3 class="text-base font-bold text-slate-800">Thêm Thử Hồ Sơ Tình Nguyện Viên</h3>
+            <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+
+          <form @submit.prevent="handleAddVolunteer" class="space-y-3.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Họ và Tên *</label>
+              <input
+                v-model="newVolunteer.full_name"
+                type="text"
+                required
+                placeholder="Ví dụ: Hoàng Văn Nam"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Mã Số Sinh Viên (MSSV) *</label>
+                <input
+                  v-model="newVolunteer.student_id"
+                  type="text"
+                  required
+                  placeholder="22529999"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Số Điện Thoại</label>
+                <input
+                  v-model="newVolunteer.phone"
+                  type="text"
+                  placeholder="0909123456"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Trường ĐH</label>
+              <input
+                v-model="newVolunteer.university"
+                type="text"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kỹ Năng / Sở Trường</label>
+              <input
+                v-model="newVolunteer.skills"
+                type="text"
+                placeholder="Dạy học, chụp ảnh, truyền thông..."
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div class="pt-3 flex items-center justify-end space-x-2 border-t border-slate-100">
+              <button
+                type="button"
+                @click="showAddModal = false"
+                class="px-4 py-2 rounded-lg font-medium text-slate-600 hover:bg-slate-100 transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-lg font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
+              >
+                Lưu vào CSDL
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </main>
