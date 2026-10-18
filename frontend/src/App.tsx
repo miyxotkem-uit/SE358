@@ -1,43 +1,22 @@
-import React, { useState } from 'react';
-import { UserRole } from './types';
-import { Navbar } from './components/Navbar';
-import { PublicCampaigns } from './pages/PublicCampaigns';
-import { MySchedule } from './pages/MySchedule';
-import { AttendanceManagement } from './pages/AttendanceManagement';
-import { ReportSnapshotView } from './pages/ReportSnapshotView';
+import { Button } from '@/components/ui/button'
 
-export const App: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<string>('campaigns');
-  const [userRole, setUserRole] = useState<UserRole>('VOLUNTEER');
-  
-  // Default mock user for testing
-  const currentUserId = userRole === 'PRIMARY_COORDINATOR' 
-    ? 'a0000000-0000-0000-0000-000000000001'
-    : userRole === 'COORDINATOR'
-    ? 'a0000000-0000-0000-0000-000000000002'
-    : 'a0000000-0000-0000-0000-000000000003';
-
+function App() {
   return (
-    <div className="min-vh-100 bg-light d-flex flex-column">
-      <Navbar 
-        currentTab={currentTab} 
-        onSelectTab={setCurrentTab} 
-        userRole={userRole} 
-        onChangeRole={setUserRole} 
-      />
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-6 text-foreground">
+      <h1 className="text-3xl font-bold text-emerald-600">
+        Cổng thông tin tình nguyện
+      </h1>
 
-      <main className="flex-grow-1 pb-5">
-        {currentTab === 'campaigns' && <PublicCampaigns userId={currentUserId} />}
-        {currentTab === 'schedule' && <MySchedule userId={currentUserId} />}
-        {currentTab === 'attendance' && <AttendanceManagement />}
-        {currentTab === 'report' && <ReportSnapshotView />}
-      </main>
+      <p className="text-muted-foreground">
+        React + Tailwind CSS + shadcn/ui
+      </p>
 
-      <footer className="bg-white border-top py-3 text-center text-muted small mt-auto">
-        <div className="container">
-          SE358 - Cổng Thông Tin Chiến Dịch Tình Nguyện Mùa Hè | Kiến trúc E3 (Spring Boot 3 + PostgreSQL Supabase + React)
-        </div>
-      </footer>
-    </div>
-  );
-};
+      <div className="flex gap-3">
+        <Button>Xem chiến dịch</Button>
+        <Button variant="outline">Đăng nhập</Button>
+      </div>
+    </main>
+  )
+}
+
+export default App
