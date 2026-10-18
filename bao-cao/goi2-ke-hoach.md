@@ -24,12 +24,12 @@ Hệ thống gồm 6 module và 7 tính năng trọng tâm (F01–F07) thuộc p
 
 | Mốc | Thời gian | Kết quả dự kiến |
 |---|---|---|
-| Hoàn tất Sprint 0 | Cuối tuần 4 | Khung chạy được (Spring Boot + React + Supabase), README đã được thử, backlog và kế hoạch Sprint 1 |
-| Hoàn tất Sprint 1 | Cuối tuần 6 | Hoàn thành luồng F01–F04: công bố chiến dịch, nhận đăng ký tranh chỗ và xuất danh sách |
-| Hoàn tất Sprint 2 | Cuối tuần 8 | Hoàn thành luồng F05–F07: đổi/hủy ca, điểm danh, tạo snapshot và công bố báo cáo |
-| Hoàn tất Sprint 3 | Cuối tuần 10 | Ổn định toàn bộ F01–F07, chạy bộ hồi quy T01–T18, xử lý phiếu sự cố và diễn tập bàn giao |
-| Hoàn thiện bàn giao | Tuần 11–12 | Kiểm thử tổng thể, hoàn thiện tài liệu và hướng dẫn vận hành cho người tiếp nhận |
-| Bàn giao cuối | Đầu tuần 13 | Nghiệm thu Gói 6 và bàn giao sản phẩm cuối cùng |
+| Hoàn tất Sprint 0 | Cuối tuần 4 | Khung chạy được, README đã được thử, backlog và kế hoạch Sprint 1 |
+| Hoàn tất Sprint 1 | Cuối tuần 6 | Luồng công bố chiến dịch và nhận đăng ký chạy được |
+| Hoàn tất Sprint 2 | Cuối tuần 8 | Quản lý, duyệt và phân công tình nguyện viên |
+| Hoàn tất Sprint 3 | Cuối tuần 10 | Báo cáo, thống kê và sản phẩm ổn định |
+| Hoàn thiện bàn giao | Tuần 11–12 | Kiểm thử, hướng dẫn vận hành, backlog còn lại |
+| Bàn giao cuối | Đầu tuần 13 | Gói 6 và sản phẩm cuối |
 
 ### 1.4. Trần ngân sách và trần token
 - **Trần ngân sách:** 110.000.000 VNĐ. Phần lớn ngân sách tập trung vào thiết kế, tích hợp và triển khai. Tối thiểu hóa chi phí hạ tầng (hosting/domain) ở mức dưới 1.000.000 VNĐ/tháng.
@@ -61,9 +61,7 @@ Hệ thống gồm 6 module và 7 tính năng trọng tâm (F01–F07) thuộc p
 ## 3. Cách tiếp cận
 
 ### 3.1. Cách tiếp cận đã chọn
-Sử dụng mô hình Agile/Scrum kết hợp chiến lược Buy-vs-Build:
-- **Tận dụng nền tảng có sẵn (Buy):** Sử dụng Supabase PostgreSQL và Supabase Auth (xác thực email, khôi phục tài khoản qua SMTP) để giảm thiểu công sức xây dựng hạ tầng cơ sở dữ liệu và quản lý người dùng cơ bản.
-- **Tự phát triển theo nghiệp vụ lõi (Build):** Xây dựng REST API backend bằng Java (Spring Boot) để kiểm soát chặt chẽ toàn bộ logic nghiệp vụ, ma trận quyền theo profile/chiến dịch, kiểm soát giao dịch (transaction) với thứ tự khóa nghiêm ngặt `profile → campaign → shift → registration` chống deadlock, kiểm soát tranh chỗ và chống gửi lặp bằng `Idempotency-Key`. Giao diện phía client xây dựng bằng React + TypeScript + Vite.
+Sử dụng mô hình Agile/Scrum kết hợp chiến lược Buy-vs-Build thiên về sử dụng các nền tảng BaaS (Backend-as-a-Service) hoặc Headless CMS (như WordPress API, Strapi, hoặc Supabase).
 
 ### 3.2. Căn cứ chọn
 - **Ngân sách & Thời gian eo hẹp (110 triệu, 9 tuần):** Không đủ thời gian và tiền bạc để tự code toàn bộ hệ thống từ đầu. Tận dụng BaaS/DB có sẵn giúp cắt giảm 60% thời gian làm hạ tầng dữ liệu và admin panel, cho phép nhóm tập trung vào Frontend (Trải nghiệm người dùng) và xử lý tranh chấp nghiệp vụ trên Java API.
