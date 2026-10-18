@@ -1,77 +1,69 @@
-# 🌻 SE358 — Cổng Thông Tin Chiến Dịch Tình Nguyện Mùa Hè
-### Kiến Trúc Monorepo Chuẩn Đề Xuất E3 (Java 21 Spring Boot + PostgreSQL + React Bootstrap)
+# Kho dự án SE358
 
-Dự án đã được tái cấu trúc thành mô hình **Monorepo** theo đúng tài liệu đặc tả **E3 (Luồng hoạt động, công nghệ và kế hoạch 3 sprint)**, bao phủ đầy đủ 6 module và 7 tính năng cốt lõi (**F01 – F07**).
+Kho mã của nhóm cho đồ án SE358 – Quản trị dự án phát triển phần mềm. Kho được tạo từ Kho mẫu SE358 khi nhóm nhận bài tập nhóm trên GitHub Classroom, nằm trong tổ chức GitHub của lớp. Giảng viên khoá nhánh chính và bảo vệ thẻ nộp bài sau hạn tạo kho (cuối tuần 2). Nhóm không tự đổi cấu hình kho.
 
----
+Nhóm thay phần giới thiệu này bằng README của sản phẩm (cách cài đặt, cách chạy, cách chạy kiểm thử). Giữ lại các mục bên dưới hoặc chuyển sang `QUY-TRINH.md`.
 
-## 🏗️ Cấu Trúc Monorepo
+## Cấu trúc kho
 
-```
-SE358_CongThongTinChoChienDichTinhNguyenMuaHe/
-├── src/
-│   ├── be/                            # Backend Java 21 & Spring Boot 3
-│   │   ├── pom.xml                    # Maven: Spring Boot, Spring Security, JDBC, Flyway
-│   │   ├── Dockerfile                 # Multi-stage build Eclipse Temurin 21
-│   │   └── src/main/
-│   │       ├── java/.../summercampaign/
-│   │       │   ├── controller/        # REST Controllers F01 - F07
-│   │       │   ├── service/           # ParticipationService (Khóa dòng, chống trùng lịch), AttendanceService, ReportService
-│   │       │   ├── repository/        # Spring JDBC + HikariCP + RowMappers
-│   │       │   ├── config/            # SecurityConfig (JWT Resource Server)
-│   │       │   └── exception/         # GlobalExceptionHandler chuẩn hóa mã lỗi E3
-│   │       └── resources/
-│   │           ├── application.yml
-│   │           └── db/migration/      # Flyway migration V1 (Schema) & V2 (Seed Data)
-│   └── fe/                            # Frontend React 18 + Vite + Bootstrap 5 + TypeScript
-│       ├── package.json
-│       ├── vite.config.ts             # Cấu hình proxy /api sang backend
-│       └── src/
-│           ├── components/Navbar.tsx  # Điều hướng & giả lập phân vai F01 (TNV, Điều phối, Admin)
-│           ├── pages/
-│           │   ├── PublicCampaigns.tsx    # F03 Tra cứu cơ hội & F04 Đăng ký nhận chỗ
-│           │   ├── MySchedule.tsx         # F05 Lịch cá nhân & hủy ca theo hạn
-│           │   ├── AttendanceManagement.tsx # F06 Điểm danh ca & chốt điểm danh
-│           │   └── ReportSnapshotView.tsx # F07 Báo cáo số liệu & Xuất XLSX (SheetJS)
-│           └── services/api.ts        # API client tích hợp REST Backend
-├── database/                      # Cơ sở dữ liệu mẫu & DDL
-│   ├── schema.sql                 # Lược đồ chuẩn PostgreSQL/Supabase
-│   └── mock_data.sql              # Dữ liệu thực tế cho F01-F07
-├── docker-compose.yml             # Khởi chạy đồng thời PostgreSQL (port 5436) và Backend (port 8080)
-└── README.md
-```
+| Đường dẫn | Nội dung |
+|---|---|
+| `bao-cao/` | Sáu báo cáo bằng Markdown: `goi2-ke-hoach.md`, `goi3-sprint1.md`, `goi4-sprint2.md`, `goi5-sprint3.md`, `review-cheo.md`, `goi6-tong-ket.md`. Hình đặt trong `bao-cao/hinh/`. Bản PDF cùng tên là tuỳ chọn; bản Markdown là bản chấm. |
+| `nhat-ky-quyet-dinh.md` | Sổ Nhật ký Quyết định (Sổ NKQĐ), có sẵn khuôn mục thường và khuôn mục xử lý phiếu sự cố. |
+| `log-tac-tu/` | Log PR tác tử `PR-<số>.md` và log phiên tạo phiếu sự cố `phieu-dot<k>.md`. Khuôn trong `log-tac-tu/README.md`. |
+| `phieu-su-co/` | Phiếu sự cố đã sinh, `dot<k>_N<xx>_SC-xx.md`. |
+| `.se358/` | Bộ tác tử SE358. |
+| `.github/`, `scripts/` | Mẫu hạng mục, mẫu PR, kiểm tra tự động. Không sửa. |
+| Các thư mục khác | Mã nguồn sản phẩm. |
 
----
+Bảng công việc là tab **Issues** của kho (kèm milestone `Sprint 1`, `Sprint 2`, `Sprint 3` và Project nếu nhóm muốn xem dạng bảng). Sổ Ước lượng sinh tự động từ hạng mục và PR, không lưu trong kho và không nhập tay.
 
-## 🎯 6 Module & 7 Tính Năng Được Cài Đặt (F01–F07)
+Trong mọi tệp, PR và hạng mục, thành viên được gọi bằng mã (`N07-A`, `N07-B`…). Không ghi họ tên, MSSV hay email.
 
-1. **M1 — Tài khoản (F01):** Bảng `profiles` liên kết JWT sub Supabase Auth. Cơ chế bảo vệ điều phối chính cuối cùng (`LAST_PRIMARY_COORDINATOR`).
-2. **M2 — Chiến dịch (F02):** Quản lý chiến dịch, hoạt động và ca (`campaigns`, `activities`, `shifts`), trạng thái `DRAFT` $\rightarrow$ `PUBLISHED` $\rightarrow$ `CLOSED`.
-3. **M3 — Cổng thông tin (F03):** API công khai `GET /api/v1/public/campaigns` tính toán số chỗ còn lại trực tiếp bằng SQL (`capacity - confirmed_count`), không lộ thông tin cá nhân.
-4. **M3 — Đăng ký (F04):** `POST /api/v1/shifts/{id}/registrations` kiểm soát tranh chấp bằng khóa bi quan (Pessimistic Locking `SELECT ... FOR UPDATE`), chặn đăng ký trùng lịch (`A.start < B.end AND B.start < A.end`), tự động sinh bản ghi `attendances` trạng thái `UNMARKED` (version 0).
-5. **M4 — Lịch cá nhân (F05):** `GET /api/v1/me/registrations` xem lịch trình; `POST /registrations/{id}/cancel` hủy ca có kiểm tra thời hạn `transfer_cancel_deadline`.
-6. **M5 — Điểm danh (F06):** `PUT /registrations/{id}/attendance` ghi nhận `PRESENT` / `ABSENT` có version chống ghi đè; chốt điểm danh (`attendance_closed_at`) và mở lại khi cần sửa đổi.
-7. **M6 — Báo cáo (F07):** Tính toán chỉ số: TNV duy nhất, tổng lượt đăng ký, tỷ lệ có mặt (%); xuất file XLSX trực tiếp trên trình duyệt bằng **SheetJS**.
+## Quy trình một hạng mục
 
----
+1. **Tạo hạng mục** ở tab Issues bằng mẫu **Hạng mục**: câu chuyện người dùng, tiêu chí chấp nhận Cho trước – Khi – Thì, ước lượng giờ công ba số (thấp, khả năng nhất, cao), cách làm (`tác tử` hoặc `tay`), người phụ trách (mã, không bắt buộc). Gắn milestone của sprint. Ước lượng ghi khi tạo, không sửa về sau.
+2. **Làm trên nhánh riêng**, mỗi hạng mục một nhánh. Tác tử chỉ làm việc trên nhánh này.
+3. **Mở PR theo mẫu**: dòng ba thông tin, `Đóng #<số hạng mục>`, các dòng số liệu thực tế. PR tác tử thêm tệp `log-tac-tu/PR-<số PR>.md` trong chính PR đó. Kiểm tra `kiem-pr` chạy mỗi khi mở, sửa mô tả hoặc đẩy thêm commit; chưa đạt thì không merge được.
+4. **Review**: một thành viên khác người điều khiển đọc diff, chạy thử và duyệt PR.
+5. **Người merge** PR sau khi có duyệt và `kiem-pr` đạt.
+6. **Nghiệm thu**: Chủ sản phẩm kiểm theo tiêu chí chấp nhận rồi đóng hạng mục. Thời điểm đóng hạng mục được dùng để tính velocity và cycle time.
 
-## 🚀 Hướng Dẫn Khởi Chạy
+Làm lại sau khi đã merge thì mở PR mới ghi `Đóng #` cùng hạng mục; số liệu các PR được cộng dồn.
 
-### 1. Khởi chạy CSDL & Backend qua Docker Compose
+**PR tài liệu.** PR chỉ sửa tệp trong `bao-cao/`, `phieu-su-co/`, `nhat-ky-quyet-dinh.md`, `log-tac-tu/phieu-dot<k>.md` hoặc tệp `.md` ở gốc kho chỉ cần dòng ba thông tin, không cần `Đóng #` và các dòng số liệu. `kiem-pr` tự nhận ra loại PR này theo danh sách tệp thay đổi và ghi "PR tài liệu" ở trang tóm tắt. Nếu PR tài liệu có dùng tác tử (ví dụ PR đưa phiếu sự cố vào kho), PR phải chứa log `log-tac-tu/phieu-dot<k>.md` hoặc `log-tac-tu/PR-<số>.md`. PR tài liệu không được tính vào Sổ Ước lượng và sáu con số.
+
+## Ba quy tắc quản trị tác tử
+
+1. **Tác tử không được merge.** Mọi thay đổi vào nhánh chính phải do người merge, sau khi đã được một thành viên khác (không phải người điều khiển phiên tác tử đó) review.
+2. **Mỗi PR phải ghi rõ ba thông tin**: công cụ tác tử đã dùng, mã người điều khiển và mã người review (ví dụ `Tác tử: <tên công cụ> · Điều khiển: N07-B · Review: N07-A`). PR không dùng tác tử ghi `Tác tử: không`.
+3. **Tác tử chỉ làm việc trên nhánh riêng và không được truy cập hạ tầng thật**: không giữ khoá triển khai, không có quyền ghi vào cơ sở dữ liệu thật; việc triển khai do người thực hiện.
+
+**Chế tài**: vi phạm quy tắc 1 ⇒ **tiêu chí 1 của mốc sprint tương ứng = 0**. Vi phạm quy tắc 2 hoặc 3 ⇒ trừ ở tiêu chí 1 theo mức độ.
+
+## Phiếu sự cố
+
+Tác tử mô phỏng sự cố (tác tử 1 trong `.se358/`) là **bắt buộc ở cả ba đợt**. Đầu tuần 5, 7, 9, giảng viên công bố mã đợt; trong tuần đó nhóm chạy tác tử 1 với mã nhóm và mã đợt, lưu phiếu và log, rồi ghi phần xử lý thành một mục Sổ NKQĐ. Chi tiết trong `phieu-su-co/README.md`.
+
+## Nộp bài
+
+Nộp một gói là gắn thẻ trên nhánh chính và đẩy thẻ lên kho trước 23h59 ngày hạn. Tài liệu của gói phải được merge vào nhánh chính trước khi gắn thẻ.
+
 ```bash
-# Khởi động PostgreSQL 16 (port 5436) và Backend Spring Boot (port 8080)
-docker compose up -d
+git checkout main && git pull
+git tag goi-3 && git push origin goi-3
 ```
 
-### 2. Khởi chạy Frontend React
-```bash
-# Di chuyển vào src/fe và khởi chạy Vite dev server (port 5173)
-cd src/fe
-npm install
-npm run dev
+Tên thẻ: `goi-2`, `goi-3`, `goi-4`, `goi-5`, `goi-6`; Báo cáo review chéo gắn thẻ `review-cheo`. Thẻ đã đẩy không xoá hay dời được, vì vậy chỉ gắn thẻ khi gói đã sẵn sàng. Giảng viên lấy bài theo mã commit mà thẻ trỏ tới lúc hạn.
 
-# Hoặc khởi chạy trực tiếp từ thư mục gốc:
-# npm run fe:dev
-```
+## Kết quả kiểm gói và sáu con số
 
-Mở trình duyệt tại: `http://localhost:5173`
+Khi đẩy thẻ, kiểm tra `kiem-goi` chạy tự động. Muốn kiểm trước khi gắn thẻ: tab **Actions** → **kiem-goi** → **Run workflow** → chọn gói.
+
+Xem kết quả: tab **Actions** → chọn lần chạy → **Summary**. Trang tóm tắt có bảng đạt/chưa đạt (tệp báo cáo đúng tên và đã điền, số mục Sổ NKQĐ, phiếu sự cố và log ở Gói 3, 4, 5, không có email trong tệp, có ít nhất một hạng mục ở Gói 2–6) và sáu con số của sprint tương ứng (Gói 3: Sprint 1, Gói 4: Sprint 2, Gói 5: Sprint 3). Chép sáu con số vào báo cáo sprint và bình luận.
+
+Mục **Cảnh báo** không làm gói bị đánh trượt nhưng cần xem lại: dãy tám chữ số giống MSSV (số tiền ghi kèm `đ`, `đồng`, `VND`, `triệu` hoặc có dấu phân cách thì không bị báo) và hạng mục chưa gắn milestone.
+
+Sổ Ước lượng (`so-uoc-luong.csv`) tải ở mục **Artifacts** cuối trang tóm tắt.
+
+Kết quả kiểm gói là kiểm thủ tục, không phải điểm. Lần chạy có mục chưa đạt hiện dấu đỏ; thẻ vẫn được ghi nhận là đã nộp.
