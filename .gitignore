@@ -44,3 +44,8 @@ target/
 .project
 .settings/
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+

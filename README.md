@@ -9,30 +9,31 @@ Dự án đã được tái cấu trúc thành mô hình **Monorepo** theo đún
 
 ```
 SE358_CongThongTinChoChienDichTinhNguyenMuaHe/
-├── backend/                       # Backend Java 21 & Spring Boot 3
-│   ├── pom.xml                    # Maven: Spring Boot, Spring Security, JDBC, Flyway
-│   ├── Dockerfile                 # Multi-stage build Eclipse Temurin 21
-│   └── src/main/
-│       ├── java/.../summercampaign/
-│       │   ├── controller/        # REST Controllers F01 - F07
-│       │   ├── service/           # ParticipationService (Khóa dòng, chống trùng lịch), AttendanceService, ReportService
-│       │   ├── repository/        # Spring JDBC + HikariCP + RowMappers
-│       │   ├── config/            # SecurityConfig (JWT Resource Server)
-│       │   └── exception/         # GlobalExceptionHandler chuẩn hóa mã lỗi E3
-│       └── resources/
-│           ├── application.yml
-│           └── db/migration/      # Flyway migration V1 (Schema) & V2 (Seed Data)
-├── frontend/                      # Frontend React 18 + Vite + Bootstrap 5 + TypeScript
-│   ├── package.json
-│   ├── vite.config.ts             # Cấu hình proxy /api sang backend
-│   └── src/
-│       ├── components/Navbar.tsx  # Điều hướng & giả lập phân vai F01 (TNV, Điều phối, Admin)
-│       ├── pages/
-│       │   ├── PublicCampaigns.tsx    # F03 Tra cứu cơ hội & F04 Đăng ký nhận chỗ
-│       │   ├── MySchedule.tsx         # F05 Lịch cá nhân & hủy ca theo hạn
-│       │   ├── AttendanceManagement.tsx # F06 Điểm danh ca & chốt điểm danh
-│       │   └── ReportSnapshotView.tsx # F07 Báo cáo số liệu & Xuất XLSX (SheetJS)
-│       └── services/api.ts        # API client tích hợp REST Backend
+├── src/
+│   ├── be/                            # Backend Java 21 & Spring Boot 3
+│   │   ├── pom.xml                    # Maven: Spring Boot, Spring Security, JDBC, Flyway
+│   │   ├── Dockerfile                 # Multi-stage build Eclipse Temurin 21
+│   │   └── src/main/
+│   │       ├── java/.../summercampaign/
+│   │       │   ├── controller/        # REST Controllers F01 - F07
+│   │       │   ├── service/           # ParticipationService (Khóa dòng, chống trùng lịch), AttendanceService, ReportService
+│   │       │   ├── repository/        # Spring JDBC + HikariCP + RowMappers
+│   │       │   ├── config/            # SecurityConfig (JWT Resource Server)
+│   │       │   └── exception/         # GlobalExceptionHandler chuẩn hóa mã lỗi E3
+│   │       └── resources/
+│   │           ├── application.yml
+│   │           └── db/migration/      # Flyway migration V1 (Schema) & V2 (Seed Data)
+│   └── fe/                            # Frontend React 18 + Vite + Bootstrap 5 + TypeScript
+│       ├── package.json
+│       ├── vite.config.ts             # Cấu hình proxy /api sang backend
+│       └── src/
+│           ├── components/Navbar.tsx  # Điều hướng & giả lập phân vai F01 (TNV, Điều phối, Admin)
+│           ├── pages/
+│           │   ├── PublicCampaigns.tsx    # F03 Tra cứu cơ hội & F04 Đăng ký nhận chỗ
+│           │   ├── MySchedule.tsx         # F05 Lịch cá nhân & hủy ca theo hạn
+│           │   ├── AttendanceManagement.tsx # F06 Điểm danh ca & chốt điểm danh
+│           │   └── ReportSnapshotView.tsx # F07 Báo cáo số liệu & Xuất XLSX (SheetJS)
+│           └── services/api.ts        # API client tích hợp REST Backend
 ├── database/                      # Cơ sở dữ liệu mẫu & DDL
 │   ├── schema.sql                 # Lược đồ chuẩn PostgreSQL/Supabase
 │   └── mock_data.sql              # Dữ liệu thực tế cho F01-F07
@@ -64,10 +65,13 @@ docker compose up -d
 
 ### 2. Khởi chạy Frontend React
 ```bash
-# Di chuyển vào frontend và khởi chạy Vite dev server (port 5173)
-cd frontend
+# Di chuyển vào src/fe và khởi chạy Vite dev server (port 5173)
+cd src/fe
 npm install
 npm run dev
+
+# Hoặc khởi chạy trực tiếp từ thư mục gốc:
+# npm run fe:dev
 ```
 
 Mở trình duyệt tại: `http://localhost:5173`
