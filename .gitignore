@@ -2,26 +2,60 @@
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 *.swp
 
 # môi trường và khoá: không đưa lên kho
 .env
 .env.*
+.env.production
+.env.staging
 !.env.example
 *.pem
 *.key
 
-# phụ thuộc và bản dựng
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node / Frontend phụ thuộc và bản dựng
 node_modules/
-__pycache__/
-*.pyc
-.venv/
-venv/
 dist/
+dist-ssr/
 build/
 coverage/
+*.local
+*.tsbuildinfo
+
+# Java & Maven
+target/
+*.class
+*.jar
+*.war
+.factorypath
+.classpath
+.project
+.settings/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
 
 # kết quả chạy thử kiểm gói và Sổ Ước lượng sinh tự động
 ket-qua-kiem-goi/
 so-uoc-luong.csv
+
