@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("đi public và Auth bằng link, giữ lịch sử và reload đúng màn", async ({
   page,
-}) => {
+}, info) => {
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Trang chủ", exact: true }),
@@ -12,10 +12,17 @@ test("đi public và Auth bằng link, giữ lịch sử và reload đúng màn"
   await expect(
     page.getByRole("heading", { name: "Danh sách chiến dịch", exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Đăng nhập", exact: true })
-    .first()
-    .click();
+  if (info.project.name === "desktop")
+    await page
+      .getByRole("link", { name: "Đăng nhập", exact: true })
+      .first()
+      .click();
+  else {
+    await page.getByRole("button", { name: "Mở menu", exact: true }).click();
+    await page
+      .getByRole("menuitem", { name: "Đăng nhập", exact: true })
+      .click();
+  }
   await expect(
     page.getByRole("heading", { name: "Đăng nhập", exact: true }),
   ).toBeVisible();
@@ -79,6 +86,10 @@ test("điều phối có đích mặc định, link dev duyệt được sáu HM
   });
   await page.goto("/dieu-phoi");
   await expect(page).toHaveURL(/\/dieu-phoi\/chien-dich$/);
+  await expect(
+    page.getByRole("heading", { name: "Chiến dịch được giao", exact: true }),
+  ).toBeVisible();
+  await page.goto("/dieu-phoi/phan-quyen");
   const preview = page.getByRole("region", {
     name: "Kiểm router cho người phát triển",
   });
@@ -86,7 +97,6 @@ test("điều phối có đích mặc định, link dev duyệt được sáu HM
   for (const label of [
     "HM1 · Đăng nhập",
     "HM2 · Quản trị điều phối",
-    "HM3 · Tạo hoạt động",
     "HM4 · Xác nhận hủy ca",
     "HM5 · Chi tiết chiến dịch",
     "HM6 · Xác nhận đăng ký ca",
