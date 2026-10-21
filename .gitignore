@@ -33,6 +33,10 @@ dist-ssr
 
 # Temporary / OS
 Thumbs.db
+.playwright-mcp/
+playwright-report/
+test-results/
+.npm-cache/
 
 # Java & Maven
 target/
