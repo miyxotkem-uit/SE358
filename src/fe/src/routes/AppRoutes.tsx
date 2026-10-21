@@ -5,16 +5,17 @@ import AuthLayout from "@/components/layout/AuthLayout";
 import { paths } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
+import { useRegistrationHeader } from "@/features/registrations/use-registration-header";
 
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
   : null;
-const publicNavigation = [
-  { id: "home", label: "Trang chủ", to: paths.home, end: true },
-  { id: "campaigns", label: "Chiến dịch", to: paths.campaigns },
-];
+const RegistrationPage = lazy(
+  () => import("@/features/registrations/RegistrationPage"),
+);
 
 export function AppRoutes() {
+  const header = useRegistrationHeader();
   return (
     <Routes>
       {FoundationPage && (
@@ -44,18 +45,24 @@ export function AppRoutes() {
             />
           ))}
       </Route>
-      <Route
-        element={
-          <SiteLayout navigation={publicNavigation} loginTo={paths.login} />
-        }
-      >
+      <Route element={<SiteLayout {...header} />}>
         {routeContracts
           .filter((route) => route.group === "public")
           .map((contract) => (
             <Route
               key={contract.path}
               path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
+              element={
+                contract.path === paths.shiftRegistration ? (
+                  <Suspense
+                    fallback={<p role="status">Đang tải đăng ký ca…</p>}
+                  >
+                    <RegistrationPage />
+                  </Suspense>
+                ) : (
+                  <RoutePlaceholder contract={contract} />
+                )
+              }
             />
           ))}
         <Route
@@ -74,15 +81,7 @@ export function AppRoutes() {
         path={paths.coordinator}
         element={<Navigate to={paths.coordinatorCampaigns} replace />}
       />
-      <Route
-        element={
-          <SiteLayout
-            surface
-            navigation={publicNavigation}
-            loginTo={paths.login}
-          />
-        }
-      >
+      <Route element={<SiteLayout surface {...header} />}>
         {routeContracts
           .filter((route) => route.group === "coordinator")
           .map((contract) => (

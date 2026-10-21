@@ -16,6 +16,10 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   pending?: boolean;
+  dismissible?: boolean;
+  stackActions?: boolean;
+  hideCancel?: boolean;
+  eyebrow?: string;
   destructive?: boolean;
   error?: string;
   children?: ReactNode;
@@ -31,6 +35,10 @@ export function ConfirmDialog({
   confirmLabel = "Xác nhận",
   cancelLabel = "Quay lại",
   pending = false,
+  dismissible = true,
+  stackActions = false,
+  hideCancel = false,
+  eyebrow,
   destructive = false,
   error,
   children,
@@ -40,10 +48,13 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!pending) onOpenChange(next);
+        if (!pending && dismissible) onOpenChange(next);
       }}
     >
-      <DialogContent showCloseButton={!pending}>
+      <DialogContent showCloseButton={!pending && dismissible}>
+        {eyebrow && (
+          <p className="mb-5 pr-7 text-[11px] font-bold text-info">{eyebrow}</p>
+        )}
         <DialogTitle className="pr-7 text-xl font-bold">{title}</DialogTitle>
         <DialogDescription className="mt-3 text-muted-foreground">
           {description}
@@ -54,15 +65,23 @@ export function ConfirmDialog({
             {error}
           </p>
         )}
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={() => onOpenChange(false)}
-          >
-            {cancelLabel}
-          </Button>
+        <DialogFooter
+          className={
+            stackActions
+              ? "flex-col-reverse sm:flex-col-reverse sm:items-stretch"
+              : undefined
+          }
+        >
+          {!hideCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending || !dismissible}
+              onClick={() => onOpenChange(false)}
+            >
+              {cancelLabel}
+            </Button>
+          )}
           <Button
             type="button"
             variant={destructive ? "destructive" : "default"}
