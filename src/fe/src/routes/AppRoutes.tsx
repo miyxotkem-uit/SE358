@@ -5,6 +5,12 @@ import AuthLayout from "@/components/layout/AuthLayout";
 import { paths } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
+import type { PublicDemoComposition } from "@/features/campaigns/demo/PublicDemoScope";
+
+const PublicRoute = lazy(() => import("@/features/campaigns/PublicRoute"));
+const PublicDemoScope = import.meta.env.DEV
+  ? lazy(() => import("@/features/campaigns/demo/PublicDemoScope"))
+  : null;
 
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
@@ -15,6 +21,21 @@ const publicNavigation = [
 ];
 
 export function AppRoutes() {
+  if (PublicDemoScope)
+    return (
+      <Suspense
+        fallback={
+          <p role="status" className="site-container py-10">
+            Đang tải tra cứu công khai…
+          </p>
+        }
+      >
+        <PublicDemoScope>{(demo) => <RouteTree demo={demo} />}</PublicDemoScope>
+      </Suspense>
+    );
+  return <RouteTree />;
+}
+function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
   return (
     <Routes>
       {FoundationPage && (
@@ -40,22 +61,58 @@ export function AppRoutes() {
             <Route
               key={contract.path}
               path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
+              element={
+                <>
+                  {demo?.handoffNotice}
+                  <RoutePlaceholder contract={contract} />
+                </>
+              }
             />
           ))}
       </Route>
+      {routeContracts
+        .filter((route) => route.hm === "HM5")
+        .map((contract) => (
+          <Route
+            key={contract.path}
+            path={contract.path}
+            element={
+              <Suspense
+                fallback={
+                  <p role="status" className="site-container py-10">
+                    Đang tải trang…
+                  </p>
+                }
+              >
+                <PublicRoute
+                  dependencies={demo?.dependencies}
+                  previewControls={demo?.controls}
+                />
+              </Suspense>
+            }
+          />
+        ))}
       <Route
         element={
-          <SiteLayout navigation={publicNavigation} loginTo={paths.login} />
+          <SiteLayout
+            navigation={publicNavigation}
+            loginTo={paths.login}
+            {...demo?.header}
+          />
         }
       >
         {routeContracts
-          .filter((route) => route.group === "public")
+          .filter((route) => route.group === "public" && route.hm !== "HM5")
           .map((contract) => (
             <Route
               key={contract.path}
               path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
+              element={
+                <>
+                  {demo?.handoffNotice}
+                  <RoutePlaceholder contract={contract} />
+                </>
+              }
             />
           ))}
         <Route
@@ -80,6 +137,7 @@ export function AppRoutes() {
             surface
             navigation={publicNavigation}
             loginTo={paths.login}
+            {...demo?.header}
           />
         }
       >
