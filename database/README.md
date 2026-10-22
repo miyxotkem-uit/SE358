@@ -1,42 +1,42 @@
-# 🗄️ Hướng Dẫn Quản Lý Cơ Sở Dữ Liệu (Database Guide)
+# Cơ sở dữ liệu Mùa Hè Xanh
 
-Thư mục này chứa toàn bộ định nghĩa cơ sở dữ liệu và dữ liệu mẫu phục vụ cho **Cổng Thông Tin Chiến Dịch Tình Nguyện Mùa Hè (SE358)**.
+PostgreSQL, 11 bảng cho F01–F07. Xem [thiết kế, ERD và từ điển dữ liệu](DATABASE.md).
 
----
+Nhánh này chỉ thay đổi `database/`; mã BE/UI chưa được đưa vào. Không cần npm hoặc Spring Boot để dùng SQL độc lập.
 
-## 📁 Cấu Trúc Tệp
+## Cấu trúc
 
-* [`schema.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/schema.sql): Lược đồ CSDL chuẩn PostgreSQL, định nghĩa các bảng (`campaigns`, `teams`, `volunteers`, `sponsors`, `financial_records`, `news_posts`), Index tối ưu, Stored Procedure tra cứu an toàn và chính sách bảo mật **Row Level Security (RLS)**.
-* [`mock_data.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/mock_data.sql): Dữ liệu mẫu thực tế tiếng Việt cho chiến dịch Mùa Hè Xanh, bao gồm thông tin chiến dịch, các đội hình/mặt trận, tình nguyện viên ở các trạng thái duyệt, nhà tài trợ và sao kê thu chi minh bạch.
+- `migrations/`: V1 cấu trúc ban đầu; V2 dữ liệu demo; V3 credential BCrypt; V4 ràng buộc quan hệ; V5 quy tắc nghiệp vụ.
+- `schema.sql`: schema đầy đủ sinh từ V1/V3/V4/V5.
+- `mock_data.sql`: V2 được bọc trong một transaction.
+- `sync-db-schema.py`: sinh và kiểm tra SQL bằng Python tiêu chuẩn.
 
----
+V1–V5 là SQL của DB. Tên phiên bản giúp Flyway tích hợp sau này, không yêu cầu push mã Java cùng lúc.
 
-## 🚀 Hướng Dẫn Khởi Tạo Nhanh Trên Supabase (Cloud - Miễn Phí)
+## Chạy độc lập
 
-Không cần cài đặt PostgreSQL hay Docker trên máy tính cá nhân. Hãy thực hiện 3 bước sau:
+Tạo một DB PostgreSQL phát triển trống, rồi từ thư mục gốc kho chạy:
 
-1. **Tạo Project:**
-   * Truy cập [https://supabase.com](https://supabase.com) và đăng nhập bằng tài khoản Google/GitHub.
-   * Tạo 1 Project mới với tên: `se358-mua-he-xanh`.
-   * Đặt Database Password và chọn vùng `Singapore (Southeast Asia)` để có tốc độ truy cập nhanh nhất tại Việt Nam.
+```bash
+psql -v ON_ERROR_STOP=1 -d summer_campaign_dev -f database/schema.sql
+psql -v ON_ERROR_STOP=1 -d summer_campaign_dev -f database/mock_data.sql
+```
 
-2. **Chạy Lược đồ (`schema.sql`):**
-   * Trong thanh điều hướng bên trái Supabase, nhấn vào **SQL Editor**.
-   * Nhấn **New query**, dán toàn bộ nội dung file [`schema.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/schema.sql) vào và nhấn **Run**.
+Kết nối bằng tài khoản PostgreSQL local đã cấu hình. Seed không tạo mật khẩu; ứng dụng sau này cần tạo BCrypt hợp lệ để đăng nhập. Đăng ký và attendance phải được tạo trong cùng transaction.
 
-3. **Nạp Dữ liệu Mẫu (`mock_data.sql`):**
-   * Tạo tiếp một query mới trong **SQL Editor**, dán toàn bộ nội dung file [`mock_data.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/mock_data.sql) vào và nhấn **Run**.
+Không chạy SQL độc lập lên DB do Flyway quản lý.
 
-4. **Kiểm tra kết quả:**
-   * Nhấn vào mục **Table Editor** ở menu bên trái. Bạn sẽ thấy đầy đủ 6 bảng đã có sẵn dữ liệu trực quan như bảng tính Excel.
+## Đồng bộ và tích hợp sau này
 
----
+Nguồn chính trên nhánh DB là `database/migrations/`. Sau khi sửa migration:
 
-## 🛡️ Chính Sách Bảo Mật Dữ Liệu (Row Level Security)
+```bash
+python database/sync-db-schema.py
+python database/sync-db-schema.py --check
+```
 
-* **Public (Không đăng nhập):**
-  * Được quyền xem thông tin công khai: Chiến dịch, các đội hình, danh sách nhà tài trợ, sao kê tài chính, tin tức.
-  * Được quyền gửi hồ sơ (`INSERT` vào bảng `volunteers`).
-  * Được phép tra cứu kết quả hồ sơ của chính mình qua hàm `lookup_volunteer_result(mssv, phone)` mà không thể đọc lén hồ sơ của sinh viên khác.
-* **Điều phối viên / Ban Chỉ Huy (Authenticated):**
-  * Đăng nhập thông qua Supabase Auth để có quyền xem toàn bộ danh sách, xuất Excel, đổi trạng thái duyệt đơn (`APPROVED`, `REJECTED`).
+Backend trên main vẫn dùng bộ migration cũ trong resources. Nhánh này chưa đổi cấu hình đó. Khi làm BE, nhóm cần chọn một nguồn migration và cấu hình/đóng gói Flyway dùng đúng bộ SQL này, tránh duy trì hai bản khác nhau.
+
+V2 ở đây khác V2 cũ trên main. Với DB đã chạy V2 cũ, cần đối chiếu checksum, backup và thống nhất kế hoạch nâng cấp; không tự repair/clean/xóa volume. V4/V5 dừng nếu dữ liệu cũ không hợp lệ, không tự xóa dữ liệu.
+
+Schema đã vượt qua 30 kiểm thử DB và 24 kiểm thử API trong bản tích hợp local trước khi tách nhánh. Bộ kiểm thử Java vẫn ở nhánh BE local, chưa đi kèm nhánh DB này.
