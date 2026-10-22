@@ -19,6 +19,7 @@ USERS = [f'a0000000-0000-0000-0000-{n:012d}' for n in range(1, 7)]
 EMAILS = ['admin@example.com', 'coordinator@example.com', 'volunteer@example.com',
           'volunteer2@example.com', 'outsider@example.com', 'existing@example.com']
 URL = ''
+INSTALL_MODE = 'fresh'
 
 
 def command(args):
@@ -51,6 +52,25 @@ def scalar(conn, sql):
 
 
 class SupabaseContract(unittest.TestCase):
+    def test_verification_script_reports_all_pass(self):
+        with transaction() as c:
+            rows = c.execute((ROOT/'database/verify_supabase.sql').read_text(encoding='utf-8')).fetchall()
+            self.assertEqual(9, len(rows))
+            self.assertTrue(all(result=='PASS' for _,result in rows), rows)
+
+    def test_upgrade_refuses_rerun_without_changing_data(self):
+        with transaction() as c, self.assertRaises(psycopg.errors.CheckViolation):
+            c.execute((ROOT/'database/upgrade_from_v1.sql').read_text(encoding='utf-8'))
+        with transaction() as c:
+            self.assertEqual(6, scalar(c,'SELECT count(*) FROM profiles'))
+            self.assertEqual(2, scalar(c,'SELECT count(*) FROM registrations'))
+
+    def test_upgrade_keeps_existing_profile(self):
+        if INSTALL_MODE != 'upgrade':
+            self.skipTest('Existing V1 profile fixture belongs to upgrade mode')
+        with transaction() as c:
+            self.assertEqual('Existing V1 profile', scalar(c,"SELECT full_name FROM profiles WHERE email='existing@example.com'"))
+
     def test_ten_tables_and_no_local_password_table(self):
         with transaction() as c:
             self.assertEqual(10, scalar(c, "SELECT count(*) FROM pg_tables WHERE schemaname='public'"))
@@ -139,10 +159,12 @@ class SupabaseContract(unittest.TestCase):
 
 
 def main():
-    global URL
+    global URL, INSTALL_MODE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pg-bin', type=Path, required=True)
+    parser.add_argument('--install-mode', choices=('fresh','upgrade'), default='fresh')
     args = parser.parse_args()
+    INSTALL_MODE = args.install_mode
     suffix = '.exe' if __import__('os').name == 'nt' else ''
     initdb = args.pg_bin / ('initdb'+suffix)
     pg_ctl = args.pg_bin / ('pg_ctl'+suffix)
@@ -167,7 +189,13 @@ def main():
                     GRANT EXECUTE ON FUNCTION auth.uid() TO anon,authenticated,service_role;
                     """)
                 c.execute("INSERT INTO auth.users(id,email) VALUES(%s,%s)", (USERS[5], EMAILS[5]))
-                c.execute((ROOT/'database/schema.sql').read_text(encoding='utf-8'))
+                if INSTALL_MODE == 'fresh':
+                    c.execute((ROOT/'database/schema.sql').read_text(encoding='utf-8'))
+                else:
+                    c.execute((ROOT/'database/migrations/V1__init_schema.sql').read_text(encoding='utf-8'))
+                    c.execute("INSERT INTO profiles(id,email,full_name) VALUES(%s,%s,'Existing V1 profile')", (USERS[5],EMAILS[5]))
+                    c.execute('GRANT ALL ON ALL TABLES IN SCHEMA public TO anon,authenticated')
+                    c.execute((ROOT/'database/upgrade_from_v1.sql').read_text(encoding='utf-8'))
                 for uid, email in zip(USERS[:5], EMAILS[:5]):
                     c.execute('INSERT INTO auth.users(id,email) VALUES(%s,%s)', (uid, email))
                 c.execute("UPDATE profiles SET role='PRIMARY_COORDINATOR' WHERE id=%s", (USERS[0],))

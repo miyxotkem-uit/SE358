@@ -2,6 +2,20 @@
 
 10 bảng nghiệp vụ trong `public`, liên kết danh tính do Supabase Auth quản lý trong `auth.users`. Xem [ERD và từ điển dữ liệu](DATABASE.md). Nhánh này chỉ thay đổi `database/`, chưa tích hợp BE/UI.
 
+## Project đã có 10 bảng V1
+
+Kết quả cấu trúc đã đối chiếu có 42 constraint, 23 index và không có trigger ứng dụng/Auth. Với đúng bản nền này, dùng [upgrade_from_v1.sql](upgrade_from_v1.sql), không dùng `schema.sql`.
+
+1. Lưu bản sao schema/dữ liệu hiện tại trước khi chạy.
+2. Mở SQL Editor, dán **toàn bộ** `upgrade_from_v1.sql` và chạy một lần. Không chọn chạy từng đoạn.
+3. Chạy [verify_supabase.sql](verify_supabase.sql); cả 9 dòng cần là `PASS`.
+
+Script nâng cấp chỉ thêm/sửa cấu trúc cần thiết, không xóa bảng hoặc dữ liệu và không seed demo. Nó thay thế một số khóa ngoại cũ bằng khóa ghép/chính sách giữ lịch sử. Nếu Auth đã có người dùng có email, script tạo hồ sơ còn thiếu với vai trò VOLUNTEER; hồ sơ hiện có được giữ nguyên. Không tự tạo danh tính hoặc mật khẩu Auth.
+
+Script kiểm tra bản nền, khóa bảng trong transaction để tránh thay đổi đồng thời, rồi áp dụng V3–V6. Nếu cấu trúc khác, đã nâng cấp một phần, UUID không khớp Auth hoặc dữ liệu vi phạm ràng buộc, script báo lỗi và rollback. Không chạy lại sau khi thành công. Nếu gặp lỗi, giữ thông báo lỗi để đối chiếu; không bỏ kiểm tra hoặc xóa dữ liệu để chạy tiếp.
+
+Đây là file chuẩn bị để người quản trị thực hiện; tác tử chưa kết nối hoặc chạy trên project Supabase thật.
+
 ## Cài vào project Supabase phát triển mới
 
 1. Tạo project Supabase. Chọn xác thực email; schema này chưa hỗ trợ tài khoản chỉ có số điện thoại hoặc anonymous Auth.
@@ -17,7 +31,7 @@ WHERE id = '<UUID thật trong Authentication → Users>'::uuid;
 
 Chỉ người quản trị dùng SQL Editor hoặc backend đáng tin cậy được gán vai trò. Metadata đăng ký không cấp quyền. Không đưa service-role/secret key lên frontend.
 
-Schema này là bản sửa của nhánh DB chưa merge, dành cho project mới chưa có bảng ứng dụng. Không chạy đè lên project đã cài bản trước hoặc DB do Flyway quản lý. Nếu đã cài, cần lập migration chuyển đổi riêng, đối chiếu UUID Auth và backup; không tự xóa bảng, repair hoặc clean. Bộ migration trong resources của BE trên main chưa được thay đổi.
+`schema.sql` dành cho project mới chưa có bảng ứng dụng. Project đang có đúng V1 dùng file nâng cấp ở mục trên; các cấu trúc khác hoặc DB do Flyway quản lý cần kế hoạch chuyển đổi riêng. Không tự xóa bảng, repair hoặc clean. Bộ migration trong resources của BE trên main chưa được thay đổi.
 
 ## Dữ liệu mẫu (không bắt buộc)
 
@@ -72,6 +86,8 @@ python database/sync-db-schema.py
 python database/sync-db-schema.py --check
 ```
 
+Lệnh đồng bộ sinh ba file: `schema.sql`, `mock_data.sql`, `upgrade_from_v1.sql`. File nâng cấp được ghép từ `upgrade_v1_preflight.sql` và V3–V6. Không chạy riêng file preflight để thay cho nâng cấp.
+
 ## Kiểm thử local
 
 `tests/test_supabase.py` tạo PostgreSQL tạm riêng, mô phỏng tối thiểu `auth.users`, `auth.uid()` và ba vai trò Supabase để kiểm tra FK, trigger và RLS. Không kết nối project thật, không kiểm thử dịch vụ Auth/JWT hoặc giao diện Dashboard.
@@ -80,6 +96,7 @@ Cài `psycopg[binary]` trong môi trường Python riêng, rồi chạy với th
 
 ```bash
 python database/tests/test_supabase.py --pg-bin /path/to/postgresql/bin
+python database/tests/test_supabase.py --pg-bin /path/to/postgresql/bin --install-mode upgrade
 ```
 
 Không chạy phần mô phỏng Auth trong test lên Supabase. Khi tích hợp BE/UI, cần kiểm thử thêm đăng ký/đăng nhập Supabase thật và xác minh JWT trong môi trường phát triển được nhóm cấp.
