@@ -59,8 +59,6 @@ ALTER TABLE report_snapshots ADD CONSTRAINT chk_snapshot_publication CHECK (
     AND (status <> 'DRAFT' OR published_at IS NULL)
 );
 CREATE UNIQUE INDEX uq_one_published_snapshot ON report_snapshots(campaign_id) WHERE status = 'PUBLISHED';
-ALTER TABLE account_credentials ADD CONSTRAINT chk_credential_counters CHECK (auth_version >= 0 AND failed_attempts >= 0);
-ALTER TABLE account_credentials ADD CONSTRAINT chk_password_hash CHECK (password_hash ~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$');
 ALTER TABLE request_records ADD CONSTRAINT chk_request_record CHECK (
     length(btrim(request_key)) > 0 AND length(btrim(action_type)) > 0
     AND length(btrim(payload_hash)) > 0 AND response_status BETWEEN 100 AND 599
@@ -74,7 +72,7 @@ BEGIN
     FOR item IN SELECT table_name, column_name FROM information_schema.columns
         WHERE table_schema = current_schema() AND column_name IN ('created_at', 'updated_at', 'data_as_of')
           AND table_name IN ('profiles','campaigns','coordinator_assignments','activities','shifts',
-                            'registrations','attendances','report_snapshots','request_records','audit_logs','account_credentials')
+                            'registrations','attendances','report_snapshots','request_records','audit_logs')
     LOOP
         EXECUTE format('ALTER TABLE %I ALTER COLUMN %I SET DEFAULT CURRENT_TIMESTAMP', item.table_name, item.column_name);
     END LOOP;
@@ -93,7 +91,6 @@ BEGIN
     RETURN NEW;
 END $$;
 CREATE TRIGGER touch_profiles BEFORE UPDATE ON profiles FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
-CREATE TRIGGER touch_credentials BEFORE UPDATE ON account_credentials FOR EACH ROW EXECUTE FUNCTION touch_updated_at();
 CREATE TRIGGER touch_campaigns BEFORE UPDATE ON campaigns FOR EACH ROW EXECUTE FUNCTION touch_versioned_row();
 CREATE TRIGGER touch_shifts BEFORE UPDATE ON shifts FOR EACH ROW EXECUTE FUNCTION touch_versioned_row();
 CREATE TRIGGER touch_registrations BEFORE UPDATE ON registrations FOR EACH ROW EXECUTE FUNCTION touch_versioned_row();
