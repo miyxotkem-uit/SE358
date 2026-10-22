@@ -90,7 +90,7 @@ Không coi trigger vai trò là cơ chế xác thực người gọi SQL. Fronte
 | V5 | Các quy tắc nhiều bảng, khóa cạnh tranh, kiểm tra cuối transaction và bảo vệ lịch sử |
 | V6 | RLS và quyền bảng/hàm: khóa Data API, chuẩn bị cho backend |
 
-Nhánh DB đóng gói V1–V6 tại `database/migrations/`, độc lập với backend. Đây là bản sửa của nhánh chưa merge, dành cho project Supabase phát triển mới. Bộ migration BE trên main chưa thay đổi. Project đã chạy bản SQL trước cần backup và migration chuyển đổi riêng; không chạy đè schema này, repair, clean hoặc xóa volume. Xem [hướng dẫn](README.md).
+Nhánh DB đóng gói V1–V6 tại `database/migrations/`, độc lập với backend. Project mới dùng `schema.sql`. Project đã có đúng V1 với 42 constraint, 23 index và chưa có trigger ứng dụng/Auth dùng `upgrade_from_v1.sql`; script kiểm tra bản nền trước khi thay đổi. Các bản khác cần kế hoạch chuyển đổi riêng. Bộ migration BE trên main chưa thay đổi; không chạy đè schema, repair, clean hoặc xóa volume. Xem [hướng dẫn](README.md).
 
 V4/V5 nâng cấp trong transaction. Nếu dữ liệu cũ mâu thuẫn, migration dừng và rollback; không tự xóa hoặc đoán dữ liệu đúng. Các thời điểm cũ không được cộng/trừ 7 giờ hàng loạt vì không thể biết timezone của phiên đã tạo chúng.
 
