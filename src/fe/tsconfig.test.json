@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "incremental": false,
+    "composite": false
+  },
+  "include": ["src/**/*.test.ts"],
+  "exclude": []
+}
