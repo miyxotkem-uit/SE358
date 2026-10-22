@@ -1,24 +1,27 @@
--- GENERATED from V2 by database/sync-db-schema.py; use only with standalone schema.sql.
+-- GENERATED from seed_demo.sql by database/sync-db-schema.py; development Supabase only.
 -- Registration + attendance must be seeded in one transaction.
 BEGIN;
 
--- V2__seed_mock_data.sql
-INSERT INTO profiles (id, email, full_name, phone, role, status) VALUES
-('a0000000-0000-0000-0000-000000000001', 'admin@example.com', 'Nguyễn Văn Quản Trị (Điều phối chính)', '0901234567', 'PRIMARY_COORDINATOR', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000002', 'coordinator@example.com', 'Trần Thị Điều Phối (Bến Tre)', '0912345678', 'COORDINATOR', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000003', 'volunteer@example.com', 'Lê Hoàng Nam (TNV A)', '0987654321', 'VOLUNTEER', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000004', 'volunteer2@example.com', 'Phạm Minh Trang (TNV B)', '0978123456', 'VOLUNTEER', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000005', 'volunteer3@example.com', 'Đỗ Thành Đạt (TNV C)', '0965432109', 'VOLUNTEER', 'ACTIVE')
-ON CONFLICT (id) DO NOTHING;
-
+-- Optional development seed only. Create the four users through Supabase Auth first.
+-- Assign the two staff roles through trusted SQL/admin backend before running this file.
+DO $$
+DECLARE admin_id uuid; coordinator_id uuid; volunteer_id uuid; volunteer2_id uuid;
+BEGIN
+    SELECT id INTO admin_id FROM public.profiles WHERE email='admin@example.com' AND role='PRIMARY_COORDINATOR' AND status='ACTIVE';
+    SELECT id INTO coordinator_id FROM public.profiles WHERE email='coordinator@example.com' AND role='COORDINATOR' AND status='ACTIVE';
+    SELECT id INTO volunteer_id FROM public.profiles WHERE email='volunteer@example.com' AND role='VOLUNTEER' AND status='ACTIVE';
+    SELECT id INTO volunteer2_id FROM public.profiles WHERE email='volunteer2@example.com' AND role='VOLUNTEER' AND status='ACTIVE';
+    IF admin_id IS NULL OR coordinator_id IS NULL OR volunteer_id IS NULL OR volunteer2_id IS NULL THEN
+        RAISE EXCEPTION 'Create four demo Auth users and assign staff roles first; see database/README.md' USING ERRCODE='23514';
+    END IF;
 INSERT INTO campaigns (id, code, title, description, location, start_date, end_date, status, created_by) VALUES
-('c0000000-0000-0000-0000-000000000001', 'MHX-2026', 'Mùa Hè Xanh 2026 - Tỉnh Bến Tre', 'Chiến dịch tình nguyện Mùa Hè Xanh tại các xã nông thôn huyện Ba Tri và Giồng Trôm.', 'Tỉnh Bến Tre', '2026-07-01', '2027-12-31', 'PUBLISHED', 'a0000000-0000-0000-0000-000000000001'),
-('c0000000-0000-0000-0000-000000000002', 'TSMT-2026', 'Tiếp Sức Mùa Thi 2026 - TP.HCM', 'Hỗ trợ thí sinh và phụ huynh trong kỳ thi Tốt nghiệp THPT 2026 tại các điểm thi TP.HCM.', 'TP. Hồ Chí Minh', '2026-06-25', '2027-12-31', 'PUBLISHED', 'a0000000-0000-0000-0000-000000000001'),
-('c0000000-0000-0000-0000-000000000003', 'HDX-2026', 'Hành Quân Xanh 2026 (Kế hoạch sơ bộ)', 'Dự thảo kế hoạch hoạt động tình nguyện khối lực lượng vũ trang trẻ.', 'TP. Thủ Đức', '2026-08-01', '2027-12-31', 'DRAFT', 'a0000000-0000-0000-0000-000000000001')
+('c0000000-0000-0000-0000-000000000001', 'MHX-2026', 'Mùa Hè Xanh 2026 - Tỉnh Bến Tre', 'Chiến dịch tình nguyện Mùa Hè Xanh tại các xã nông thôn huyện Ba Tri và Giồng Trôm.', 'Tỉnh Bến Tre', CURRENT_DATE, CURRENT_DATE + 30, 'PUBLISHED', admin_id),
+('c0000000-0000-0000-0000-000000000002', 'TSMT-2026', 'Tiếp Sức Mùa Thi 2026 - TP.HCM', 'Hỗ trợ thí sinh và phụ huynh trong kỳ thi Tốt nghiệp THPT 2026 tại các điểm thi TP.HCM.', 'TP. Hồ Chí Minh', CURRENT_DATE, CURRENT_DATE + 30, 'PUBLISHED', admin_id),
+('c0000000-0000-0000-0000-000000000003', 'HDX-2026', 'Hành Quân Xanh 2026 (Kế hoạch sơ bộ)', 'Dự thảo kế hoạch hoạt động tình nguyện khối lực lượng vũ trang trẻ.', 'TP. Thủ Đức', CURRENT_DATE, CURRENT_DATE + 30, 'DRAFT', admin_id)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO coordinator_assignments (campaign_id, coordinator_id, assigned_by) VALUES
-('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001')
+('c0000000-0000-0000-0000-000000000001', coordinator_id, admin_id)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO activities (id, campaign_id, name, description) VALUES
@@ -76,13 +79,15 @@ INSERT INTO shifts (
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO registrations (id, shift_id, campaign_id, user_id, status) VALUES
-('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'CONFIRMED'),
-('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'CONFIRMED')
+('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', volunteer_id, 'CONFIRMED'),
+('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', volunteer2_id, 'CONFIRMED')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO attendances (registration_id, shift_id, user_id, status) VALUES
-('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'UNMARKED'),
-('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000004', 'UNMARKED')
+('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', volunteer_id, 'UNMARKED'),
+('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', volunteer2_id, 'UNMARKED')
 ON CONFLICT (registration_id) DO NOTHING;
+
+END $$;
 
 COMMIT;

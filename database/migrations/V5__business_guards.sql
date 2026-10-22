@@ -26,39 +26,16 @@ END $$;
 CREATE TRIGGER protect_primary BEFORE UPDATE OF role, status OR DELETE ON profiles
     FOR EACH ROW EXECUTE FUNCTION protect_last_primary();
 
-CREATE FUNCTION revoke_profile_sessions() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION clean_profile_assignments() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    UPDATE account_credentials SET auth_version=auth_version+1 WHERE user_id=NEW.id;
     IF NEW.role <> 'COORDINATOR' OR NEW.status <> 'ACTIVE' THEN
         DELETE FROM coordinator_assignments WHERE coordinator_id=NEW.id;
     END IF;
     RETURN NEW;
 END $$;
-CREATE TRIGGER revoke_profile AFTER UPDATE OF role, status ON profiles
+CREATE TRIGGER clean_assignments AFTER UPDATE OF role, status ON profiles
     FOR EACH ROW WHEN (OLD.role IS DISTINCT FROM NEW.role OR OLD.status IS DISTINCT FROM NEW.status)
-    EXECUTE FUNCTION revoke_profile_sessions();
-
-CREATE FUNCTION guard_credential_change() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-    IF TG_OP = 'DELETE' THEN
-        PERFORM pg_advisory_xact_lock(35801);
-        IF EXISTS (SELECT 1 FROM profiles WHERE id=OLD.user_id AND role='PRIMARY_COORDINATOR' AND status='ACTIVE')
-           AND NOT EXISTS (SELECT 1 FROM profiles p JOIN account_credentials c ON c.user_id=p.id
-               WHERE p.role='PRIMARY_COORDINATOR' AND p.status='ACTIVE' AND p.id<>OLD.user_id) THEN
-            RAISE EXCEPTION 'LAST_PRIMARY: retain credentials for an active primary coordinator' USING ERRCODE='23514';
-        END IF;
-        RETURN OLD;
-    END IF;
-    IF NEW.user_id <> OLD.user_id OR NEW.auth_version < OLD.auth_version THEN
-        RAISE EXCEPTION 'Credential identity/version cannot be replaced or rolled back' USING ERRCODE='23514';
-    END IF;
-    IF NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN
-        NEW.auth_version := greatest(NEW.auth_version, OLD.auth_version+1);
-    END IF;
-    RETURN NEW;
-END $$;
-CREATE TRIGGER guard_credentials BEFORE UPDATE OR DELETE ON account_credentials
-    FOR EACH ROW EXECUTE FUNCTION guard_credential_change();
+    EXECUTE FUNCTION clean_profile_assignments();
 
 CREATE FUNCTION guard_coordinator_assignment() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE assigned_role text; assigned_status text;
@@ -73,15 +50,6 @@ BEGIN
 END $$;
 CREATE TRIGGER guard_assignment BEFORE INSERT OR UPDATE ON coordinator_assignments
     FOR EACH ROW EXECUTE FUNCTION guard_coordinator_assignment();
-CREATE FUNCTION revoke_assignment_sessions() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-    IF TG_OP <> 'INSERT' THEN UPDATE account_credentials SET auth_version=auth_version+1 WHERE user_id=OLD.coordinator_id; END IF;
-    IF TG_OP <> 'DELETE' THEN UPDATE account_credentials SET auth_version=auth_version+1 WHERE user_id=NEW.coordinator_id; END IF;
-    RETURN NULL;
-END $$;
-CREATE TRIGGER revoke_assignment AFTER INSERT OR UPDATE OR DELETE ON coordinator_assignments
-    FOR EACH ROW EXECUTE FUNCTION revoke_assignment_sessions();
-
 CREATE FUNCTION guard_shift_write() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE dates record; confirmed bigint;
 BEGIN
