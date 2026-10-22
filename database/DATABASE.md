@@ -1,0 +1,109 @@
+# Thiết kế cơ sở dữ liệu ĐT E3
+
+PostgreSQL cho cổng thông tin chiến dịch tình nguyện mùa hè, hỗ trợ F01–F07. Schema gồm 11 bảng. Migration Flyway là nguồn chính; `database/schema.sql` và `database/mock_data.sql` được sinh từ migration để dùng riêng với DB phát triển trống.
+
+## Tài liệu làm căn cứ
+
+| Nguồn | Nội dung áp dụng |
+|---|---|
+| thiết kế FR01 local (chưa phát hành cùng nhánh DB) | Ba vai trò, phạm vi điều phối theo chiến dịch, mật khẩu BCrypt, thu hồi phiên, giữ điều phối viên chính cuối cùng |
+| `Huong_dan_ThucHanh_DoAn_SE358_2026.docx`, mục XI, ĐT-E3 | Chiến dịch tình nguyện; persona điều phối viên, tình nguyện viên và nhà tài trợ; ngân sách 110 triệu đồng, 9 tuần, không có người vận hành chuyên trách |
+| `SE358_Huong_dan_vao_kho_nhom_2026.docx`, README và quy trình kho | Làm trên nhánh riêng, review bằng PR; không sửa bộ kiểm tra môn học hoặc ghi vào hạ tầng thật |
+| V1–V3, code và kiểm thử hiện có | Chiến dịch/hoạt động/ca, đăng ký/đổi/hủy, điểm danh, bản công bố và chống gửi lặp |
+
+Tại lúc thực hiện, `origin/main` ở commit `61fe17b`; đã chạy `git pull --ff-only origin main`. `docs` chỉ có `FR01.md`, không có tài liệu đặc tả chi tiết F02–F07 khác. Vì vậy các quyết định dưới đây mô tả hợp đồng của bản tích hợp hiện tại, cần đối chiếu lại nếu nhóm bổ sung yêu cầu nghiệp vụ. Không tự thêm nghiệp vụ thu chi, nhà tài trợ, tin tức hoặc AI chỉ từ tên đề tài.
+
+## Sơ đồ quan hệ
+
+```mermaid
+erDiagram
+    profiles ||--o| account_credentials : "tài khoản local"
+    profiles ||--o{ coordinator_assignments : "được phân công"
+    campaigns ||--o{ coordinator_assignments : "phân công điều phối"
+    profiles ||--o{ campaigns : "tạo chiến dịch"
+    campaigns ||--o{ activities : "có hoạt động"
+    campaigns ||--o{ shifts : "có ca"
+    activities o|--o{ shifts : "ca thuộc hoạt động"
+    profiles ||--o{ registrations : "đăng ký"
+    shifts ||--o{ registrations : "nhận đăng ký"
+    registrations ||--o| attendances : "điểm danh"
+    registrations o|--o| registrations : "chuyển sang"
+    campaigns ||--o{ report_snapshots : "công bố số liệu"
+    profiles ||--o{ request_records : "gửi lệnh"
+    profiles o|--o{ audit_logs : "thực hiện"
+```
+
+Sơ đồ là tổng quan. `coordinator_assignments.assigned_by` cũng tham chiếu `profiles`. Đăng ký còn hiệu lực bắt buộc có đúng một bản ghi điểm danh khi transaction kết thúc; lịch sử đã hủy/chuyển có thể không có bản điểm danh sau quy trình lưu trữ riêng. Hồ sơ import có thể chưa có credential; tài khoản local chỉ đăng nhập được khi có credential.
+
+## Từ điển dữ liệu
+
+Các khóa định danh dùng UUID. Thời điểm dùng `TIMESTAMPTZ`, ngày chiến dịch dùng `DATE`. Múi giờ nghiệp vụ để kiểm tra ngày ca là `Asia/Ho_Chi_Minh`. `created_at`/`updated_at` dùng thời điểm tuyệt đối `CURRENT_TIMESTAMP`; không chuyển sang giờ Việt Nam trước khi lưu.
+
+| Bảng | Khóa và trường chính | Ràng buộc quan trọng |
+|---|---|---|
+| `profiles` | PK `id`; `email`, `full_name`, `phone`, `role`, `status`, thời điểm tạo/sửa | Email chuẩn hóa lower/trim, duy nhất không phân biệt hoa/thường; tên không rỗng; ba vai trò và hai trạng thái |
+| `account_credentials` | PK/FK `user_id`; `password_hash`, `auth_version`, `failed_attempts`, `locked_until`, `updated_at` | Credential 1–1 với hồ sơ; định dạng BCrypt; bộ đếm không âm; không giảm auth_version; đổi hash tăng phiên bản |
+| `coordinator_assignments` | PK `id`; FK `campaign_id`, `coordinator_id`, `assigned_by`; `created_at` | Duy nhất cặp chiến dịch/điều phối; chỉ gán cho coordinator đang hoạt động; người gán là hồ sơ có thật, quyền người gọi được API kiểm tra trước transaction |
+| `campaigns` | PK `id`; `code`, `title`, `description`, `location`, `start_date`, `end_date`, `status`, `created_by`, `version`, thời điểm tạo/sửa | Mã duy nhất; ngày bắt đầu ≤ kết thúc; đổi ngày không được loại các ca hiện có ra ngoài chiến dịch |
+| `activities` | PK `id`; FK `campaign_id`; `name`, `description`, `created_at` | Tên không rỗng; cặp `(id,campaign_id)` là khóa tham chiếu của ca |
+| `shifts` | PK `id`; `campaign_id`, `activity_id`; tên/địa điểm; giờ bắt đầu/kết thúc, cửa sổ đăng ký, hạn đổi/hủy; sức chứa, trạng thái, lý do hủy, thời điểm chốt, version, thời điểm tạo/sửa | Hoạt động phải cùng chiến dịch; thời gian hợp lệ; ngày nằm trong chiến dịch; capacity > 0 và không giảm dưới số đăng ký hiệu lực; không đổi giờ khi đã có người |
+| `registrations` | PK `id`; `shift_id`, `campaign_id`, `user_id`; `status`, `transferred_to_id`, `cancellation_reason`, version, thời điểm tạo/sửa | Ca phải cùng chiến dịch; một đăng ký hiệu lực/người/ca; không vượt sức chứa hoặc trùng lịch; đích chuyển cùng người/cùng chiến dịch/khác ca; không tự trỏ hoặc tạo chu trình |
+| `attendances` | PK `id`; `registration_id`, `shift_id`, `user_id`; `status`, `reason`, version, thời điểm tạo/sửa | Unique đăng ký; bộ ba định danh phải khớp registration; không sửa/xóa khi đã chốt |
+| `report_snapshots` | PK `id`; FK `campaign_id`; `schema_version`, `status`, `data_as_of`, `published_at`, `withdrawal_reason`, `payload`, version, thời điểm tạo/sửa | JSON object; tối đa một bản PUBLISHED/chiến dịch; công bố phải có ca chốt; thu hồi có lý do; số liệu đã công bố không bị ghi đè |
+| `request_records` | PK `id`; FK `actor_id`; `request_key`, `action_type`, `target_id`, `payload_hash`, `response_status`, `response_body`, `created_at` | Unique actor/request_key; HTTP status hợp lệ; không ghi đè kết quả đã lưu |
+| `audit_logs` | PK `id`; FK nullable `actor_id`; `action`, `target_type`, `target_id`, `details`, `created_at` | Nhật ký thêm mới, không sửa/xóa bằng DML thường; index theo thời điểm, đối tượng và người thực hiện |
+
+`campaign_id` ở registration và `shift_id`/`user_id` ở attendance được giữ để tương thích API và hỗ trợ truy vấn. Đây là dữ liệu lặp có kiểm soát: khóa ngoại ghép bắt buộc chúng khớp bản ghi cha, thay vì chỉ dựa vào service.
+
+## Quy tắc theo luồng
+
+| Luồng | Bảo đảm ở DB | Bảo đảm ở backend |
+|---|---|---|
+| F01 | Email duy nhất; BCrypt; số lần sai/auth_version không âm; phân công đúng vai; thay đổi role/status/hash/phân công thu hồi phiên; chặn bỏ primary cuối | Xác thực mật khẩu/session, CSRF, quyền người gọi, validation, tạm khóa sau 5 lần sai |
+| F02 | Hoạt động/ca cùng chiến dịch; kiểm tra thời gian và ngày chiến dịch; không giảm capacity dưới số người; tự tăng version và cập nhật updated_at | Người được phép quản lý; expectedVersion; thao tác hủy ca và hủy đăng ký trong cùng transaction |
+| F03 | Index truy vấn, quan hệ nhất quán | Chỉ đọc chiến dịch công khai, lọc ngày/còn chỗ và không trả dữ liệu cá nhân |
+| F04 | Unique đăng ký hiệu lực, khóa hàng chống vượt chỗ, chặn đăng ký trùng lịch, một attendance cho đăng ký hiệu lực, kết quả request không bị ghi đè | Danh tính người gọi, Idempotency-Key, phát lại đúng lệnh, thông báo lỗi và xuất danh sách đúng phạm vi |
+| F05 | Đích chuyển cùng người/chiến dịch; lịch sử không tái kích hoạt; kiểm tra cuối transaction cho phép thay thế ca cũ bằng ca mới bị trùng với chính ca cũ | Hạn đổi/hủy, chọn ca đích, transaction nguyên tử, khóa theo thứ tự |
+| F06 | Chốt khi tất cả người còn hiệu lực đã điểm danh; cấm sửa điểm danh đã chốt; trạng thái hủy không được giữ đăng ký hiệu lực | Chỉ primary mở lại, lý do và audit; quyền theo chiến dịch; expectedVersion |
+| F07 | Unique bản công khai hiện hành; trạng thái và thời điểm hợp lệ; giữ lịch sử công bố/thu hồi | Tính chỉ số theo định nghĩa, loại dữ liệu cá nhân khỏi payload, phạm vi quản lý và nội dung công khai |
+
+Không coi trigger vai trò là cơ chế xác thực người gọi SQL. Tài khoản kết nối DB của backend là tài khoản kỹ thuật; người dùng ứng dụng chỉ đi qua API. Chủ DB/superuser có thể thay schema, tắt trigger hoặc truncate; append-only ở đây bảo vệ DML thông thường, không phải bằng chứng chống sửa đổi bởi quản trị DB.
+
+## Quyết định thiết kế cần nhóm biết
+
+- Một hồ sơ chỉ có một vai trò hiện hành; primary có quyền toàn hệ thống, coordinator chỉ có chiến dịch được phân công.
+- Khi khóa tài khoản hoặc đổi khỏi vai coordinator, các phân công bị xóa và phiên cũ hết hiệu lực. Lịch sử thao tác vẫn nằm trong audit.
+- Không xóa dây chuyền chiến dịch/ca/đăng ký/điểm danh/bản công bố. Dùng trạng thái để hủy/thu hồi; chính sách lưu trữ hoặc xóa dữ liệu cá nhân cần một quy trình riêng khi có yêu cầu cụ thể.
+- Mỗi lần chuyển tạo registration mới; bản cũ chuyển trạng thái và trỏ tới bản mới. Không sửa khóa người/ca/chiến dịch của registration cũ.
+- Hai khoảng thời gian chỉ chạm nhau ở ranh giới được phép; điều kiện trùng là `startA < endB AND startB < endA`.
+- Chốt ca sau khi đánh dấu đủ là quy tắc bản demo; chưa tự suy ra điều kiện phải đợi hết giờ ca từ tài liệu chung ĐT-E3. Mở lại điểm danh giữ trạng thái COMPLETED và không mở đăng ký trở lại.
+- Một bản công bố là snapshot, không tự cập nhật theo điểm danh mới. Thu hồi không xóa số liệu cũ; công bố lại tạo bản mới.
+- DB không tự gán actor của audit từ session HTTP. Quyền thực hiện, lý do mở lại và ghi nhận người thao tác do backend cung cấp.
+
+## Migration và vận hành
+
+| Migration | Vai trò |
+|---|---|
+| V1 | Cấu trúc ban đầu có sẵn trên Git |
+| V2 | Dữ liệu demo đã sửa từ phần local trước đó |
+| V3 | Credential tài khoản local của FR01 từ phần local trước đó |
+| V4 | Khóa ngoại ghép, CHECK/unique/index, chính sách xóa, default thời gian và trigger version/updated_at |
+| V5 | Các quy tắc nhiều bảng, khóa cạnh tranh, kiểm tra cuối transaction và bảo vệ lịch sử |
+
+Nhánh DB đóng gói V1–V5 tại `database/migrations/`, độc lập với mã backend. V1 giữ nguyên main; V2 sửa dữ liệu demo; V3–V5 bổ sung tài khoản và ràng buộc. Backend trên main chưa được cấu hình dùng bộ SQL này; khi tích hợp cần chọn một nguồn migration thống nhất. Với DB đã chạy V2 cũ, cần đối chiếu checksum và backup trước, không tự `repair`, `clean` hoặc xóa volume.
+
+V4/V5 nâng cấp trong transaction. Nếu dữ liệu cũ mâu thuẫn, migration dừng và rollback; không tự xóa hoặc đoán dữ liệu đúng. Các thời điểm cũ không được cộng/trừ 7 giờ hàng loạt vì không thể biết timezone của phiên đã tạo chúng.
+
+Luồng đăng ký và điểm danh phải nằm trong một transaction. Các constraint trigger được hoãn đến commit để một transaction có thể: tạo registration rồi attendance; chuyển đăng ký mới rồi kết thúc bản cũ; hoặc hủy ca rồi hủy các đăng ký. Có thể dùng `SET CONSTRAINTS ALL IMMEDIATE` sau khi đã hoàn thành các bước để kiểm sớm. Không thực hiện từng lệnh của các luồng này bằng autocommit tách rời.
+
+## Sử dụng nhánh DB độc lập
+
+Xem [README](README.md) để chạy bằng psql và đồng bộ schema từ `database/migrations/`. Không cần npm hoặc mã backend.
+
+Schema đã vượt qua 30 kiểm thử DB và 24 kiểm thử API trong bản tích hợp local trước khi tách nhánh. Có kiểm tra SQL độc lập, tranh chấp chỗ cuối, trùng lịch, phân quyền, nâng cấp và rollback. Bộ kiểm thử Java vẫn ở nhánh BE local, chưa đi kèm nhánh DB này.
+
+## Tài liệu kỹ thuật tham khảo
+
+- [PostgreSQL 16 Constraints](https://www.postgresql.org/docs/16/ddl-constraints.html): khóa ngoại ghép, unique/check, giới hạn CHECK khi liên quan nhiều hàng.
+- [PostgreSQL 16 CREATE TRIGGER](https://www.postgresql.org/docs/16/sql-createtrigger.html): BEFORE/AFTER và constraint trigger hoãn đến cuối transaction.
+- [PostgreSQL 16 Date and Time Functions](https://www.postgresql.org/docs/16/functions-datetime.html): CURRENT_TIMESTAMP, TIMESTAMPTZ và chuyển múi giờ.
