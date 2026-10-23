@@ -1,44 +1,29 @@
 package vn.edu.uit.se358.summercampaign.controller;
 
-import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.uit.se358.summercampaign.repository.ProfileRepository;
-
-import java.util.UUID;
+import vn.edu.uit.se358.summercampaign.security.AccessService;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/me")
 public class ProfileController {
-    private final ProfileRepository profileRepo;
-
-    public ProfileController(ProfileRepository profileRepo) {
-        this.profileRepo = profileRepo;
+    private final AccessService access; private final JdbcTemplate jdbc;
+    public ProfileController(AccessService access,JdbcTemplate jdbc) { this.access=access; this.jdbc=jdbc; }
+    public record ProfileRequest(@NotBlank @Size(max=150) String fullName,@Pattern(regexp="^$|^[+0-9 ()-]{8,20}$") String phone) {}
+    public record OnboardingRequest(@NotBlank @Size(max=150) String displayName) {}
+    @GetMapping public Map<String,Object> me() { return access.current().profile(); }
+    @PostMapping("/onboarding") public Map<String,Object> onboard(@Valid @RequestBody OnboardingRequest req) {
+        // Auth's database trigger owns identity creation; never accept id/email/role from the client.
+        var profile=access.current();
+        jdbc.update("UPDATE profiles SET full_name=? WHERE id=?",req.displayName().strip(),profile.id());
+        return access.current().profile();
     }
-
-    public record OnboardingRequest(
-        UUID id,
-        String email,
-        String fullName,
-        String phone
-    ) {}
-
-    /**
-     * F01 - Lấy thông tin hồ sơ và vai trò hiện tại
-     */
-    @GetMapping
-    public ResponseEntity<?> getMyProfile(@RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000003") String userIdStr) {
-        UUID userId = UUID.fromString(userIdStr);
-        return profileRepo.findById(userId)
-            .map(ResponseEntity::ok)
-            .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    /**
-     * F01 - Đồng bộ Profile sau khi đăng nhập Supabase Auth
-     */
-    @PostMapping("/onboarding")
-    public ResponseEntity<?> onboarding(@RequestBody OnboardingRequest req) {
-        profileRepo.upsertOnboarding(req.id(), req.email(), req.fullName(), req.phone());
-        return ResponseEntity.ok(profileRepo.findById(req.id()).orElseThrow());
+    @PutMapping public Map<String,Object> update(@Valid @RequestBody ProfileRequest req) {
+        var profile=access.current();
+        jdbc.update("UPDATE profiles SET full_name=?,phone=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",req.fullName().strip(),req.phone(),profile.id());
+        return access.current().profile();
     }
 }

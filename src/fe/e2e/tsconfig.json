@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "incremental": false,
+    "composite": false
+  },
+  "include": ["./**/*.ts", "../playwright.config.ts"]
+}
