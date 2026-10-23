@@ -8,9 +8,10 @@ import { RoutePlaceholder } from "./RoutePlaceholder";
 import "@/features/campaign-management/hm3/navigation-guard";
 import type { Hm3DemoComposition } from "@/features/campaign-management/hm3/demo/Hm3DemoScope";
 
-const DemoScope = import.meta.env.DEV
-  ? lazy(() => import("@/features/campaign-management/hm3/demo/Hm3DemoScope"))
-  : null;
+const DemoScope =
+  import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== "false"
+    ? lazy(() => import("@/features/campaign-management/hm3/demo/Hm3DemoScope"))
+    : null;
 
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
