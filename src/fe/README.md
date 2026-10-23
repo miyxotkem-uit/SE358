@@ -1,4 +1,8 @@
-# React + TypeScript + Vite
+# Frontend Mùa Hè Xanh
+
+Hướng dẫn ghép HM1 với Spring Boot và Supabase Auth: [HM1-INTEGRATION.md](../../docs/HM1-INTEGRATION.md).
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

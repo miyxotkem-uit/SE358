@@ -27,7 +27,9 @@ interface ApiErrorResponse {
 }
 
 export function createHttpHm3Service(
-  baseUrl = import.meta.env.VITE_API_URL || "http://localhost:8080/api/v1",
+  baseUrl =
+    (import.meta as unknown as { env?: Record<string, string | undefined> })
+      .env?.VITE_API_URL || "http://localhost:8080/api/v1",
   getAccessToken?: () => Promise<string | null>,
 ): Hm3Service {
   const client: ApiClient = createApiClient(createApiConfig(baseUrl), {

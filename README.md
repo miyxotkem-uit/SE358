@@ -1,5 +1,7 @@
 # Kho dự án SE358
 
+Nhánh `be/hm1` tích hợp đăng ký, đăng nhập và khôi phục tài khoản bằng Supabase Auth với FE React và BE Spring Boot. Xem [cách cấu hình, chạy và kiểm thử HM1](docs/HM1-INTEGRATION.md). Cấu hình thật được lưu ở máy trong `.env.local`; Git chỉ chứa file mẫu. Thiết lập DB Supabase được quản lý riêng trên nhánh `set-up`.
+
 Kho mã của nhóm cho đồ án SE358 – Quản trị dự án phát triển phần mềm. Kho được tạo từ Kho mẫu SE358 khi nhóm nhận bài tập nhóm trên GitHub Classroom, nằm trong tổ chức GitHub của lớp. Giảng viên khoá nhánh chính và bảo vệ thẻ nộp bài sau hạn tạo kho (cuối tuần 2). Nhóm không tự đổi cấu hình kho.
 
 Nhóm thay phần giới thiệu này bằng README của sản phẩm (cách cài đặt, cách chạy, cách chạy kiểm thử). Giữ lại các mục bên dưới hoặc chuyển sang `QUY-TRINH.md`.

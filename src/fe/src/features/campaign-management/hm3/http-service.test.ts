@@ -6,7 +6,7 @@ import { Hm3Error } from "./contracts.ts";
 test("http-service định tuyến đúng URL và truyền params phân trang", async () => {
   let capturedUrl = "";
   const globalFetch = globalThis.fetch;
-  globalThis.fetch = async (input, init) => {
+  globalThis.fetch = async (input) => {
     capturedUrl = String(input);
     return Response.json({
       items: [],

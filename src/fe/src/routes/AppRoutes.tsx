@@ -7,6 +7,15 @@ import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
 import "@/features/campaign-management/hm3/navigation-guard";
 import type { Hm3DemoComposition } from "@/features/campaign-management/hm3/demo/Hm3DemoScope";
+import { useSessionHeader } from "@/features/auth/use-session-header";
+import LoginPage from "@/features/auth/LoginPage";
+import RegisterPage from "@/features/auth/RegisterPage";
+import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
+import AuthCallbackPage from "@/features/auth/AuthCallbackPage";
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from "@/features/auth/RecoveryPages";
 
 const DemoScope =
   import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== "false"
@@ -16,9 +25,11 @@ const DemoScope =
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
   : null;
+
 const Hm3Route = lazy(
   () => import("@/features/campaign-management/hm3/Hm3Route"),
 );
+
 const publicNavigation = [
   { id: "home", label: "Trang chủ", to: paths.home, end: true },
   { id: "campaigns", label: "Chiến dịch", to: paths.campaigns },
@@ -50,6 +61,13 @@ export function AppRoutes() {
 }
 
 function RouteTree({ demo }: { demo?: Hm3DemoComposition }) {
+  const sessionHeader = useSessionHeader();
+  const headerProps = {
+    ...sessionHeader,
+    loginTo: paths.login,
+    ...demo?.header,
+  };
+
   return (
     <Routes>
       {FoundationPage && (
@@ -68,24 +86,21 @@ function RouteTree({ demo }: { demo?: Hm3DemoComposition }) {
           }
         />
       )}
-      <Route element={<AuthLayout />}>
-        {routeContracts
-          .filter((route) => route.group === "auth")
-          .map((contract) => (
-            <Route
-              key={contract.path}
-              path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
-            />
-          ))}
+      <Route
+        element={
+          <AuthLayout {...headerProps} navigation={publicNavigation} />
+        }
+      >
+        <Route path={paths.login} element={<LoginPage />} />
+        <Route path={paths.register} element={<RegisterPage />} />
+        <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
+        <Route path={paths.authCallback} element={<AuthCallbackPage />} />
+        <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+        <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
       </Route>
       <Route
         element={
-          <SiteLayout
-            navigation={publicNavigation}
-            loginTo={paths.login}
-            {...demo?.header}
-          />
+          <SiteLayout {...headerProps} navigation={publicNavigation} />
         }
       >
         {routeContracts
@@ -135,10 +150,9 @@ function RouteTree({ demo }: { demo?: Hm3DemoComposition }) {
       <Route
         element={
           <SiteLayout
+            {...headerProps}
             surface
             navigation={publicNavigation}
-            loginTo={paths.login}
-            {...demo?.header}
           />
         }
       >

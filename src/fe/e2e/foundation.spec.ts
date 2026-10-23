@@ -15,22 +15,16 @@ test("header giữ menu theo props, tab active và Escape trả focus", async ({
     .getByRole("button", { name: "Mẫu ĐPV chính", exact: true })
     .click();
   const mobile = testInfo.project.name !== "desktop";
-  const account = page.getByRole("button", {
-    name: "Tài khoản Tài khoản demo",
-    exact: true,
-  });
-  if (mobile) await account.click();
-  const nav = page.getByRole(mobile ? "group" : "navigation", {
+  if (mobile)
+    await page.getByRole("button", { name: "Mở menu", exact: true }).click();
+  const nav = page.getByRole("navigation", {
     name: mobile ? "Điều hướng di động" : "Điều hướng chính",
     exact: true,
   });
   await expect(
-    nav.getByRole(mobile ? "menuitem" : "link", {
-      name: "Chiến dịch quản lý",
-      exact: true,
-    }),
+    nav.getByRole("link", { name: "Chiến dịch quản lý", exact: true }),
   ).toBeVisible();
-  const admin = nav.getByRole(mobile ? "menuitem" : "link", {
+  const admin = nav.getByRole("link", {
     name: "Quản trị điều phối",
     exact: true,
   });
@@ -38,31 +32,25 @@ test("header giữ menu theo props, tab active và Escape trả focus", async ({
   if (mobile) {
     await admin.focus();
     await page.keyboard.press("Escape");
-    await expect(account).toBeFocused();
+    await expect(
+      page.getByRole("button", { name: "Mở menu", exact: true }),
+    ).toBeFocused();
     await expect(nav).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Mẫu ĐPV", exact: true }).click();
-  if (mobile) await account.click();
+  if (mobile)
+    await page.getByRole("button", { name: "Mở menu", exact: true }).click();
   await expect(
-    page.getByRole(mobile ? "menuitem" : "link", {
-      name: "Chiến dịch được giao",
-      exact: true,
-    }),
+    page.getByRole("link", { name: "Chiến dịch được giao", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole(mobile ? "menuitem" : "link", {
-      name: "Quản trị điều phối",
-      exact: true,
-    }),
+    page.getByRole("link", { name: "Quản trị điều phối", exact: true }),
   ).toHaveCount(0);
-  if (mobile) await page.keyboard.press("Escape");
   await page
     .getByRole("button", { name: "Tài khoản Tài khoản demo", exact: true })
     .click();
   await page.getByRole("menuitem", { name: "Đăng xuất", exact: true }).click();
-  await expect(
-    page.getByText("Khách", { exact: true }).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Khách", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
