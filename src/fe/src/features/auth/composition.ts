@@ -5,9 +5,11 @@ import { createApiClient } from "@/services/http/client";
 import { createApiConfig } from "@/services/config";
 import { createSupabaseAuth } from "./supabase-auth";
 import { paths } from "@/routes/paths";
+import { createHttpPermissionService } from "@/services/permissions/http";
+import { unconfiguredPermissionService } from "@/features/permissions/composition";
 
 /** Mock is an explicit development option; never silently fall back from real Auth. */
-export function createBrowserAuth(): AuthPort {
+export function createBrowserServices() {
   if (import.meta.env.VITE_AUTH_MODE !== "mock" || !import.meta.env.DEV) {
     const url = import.meta.env.VITE_SUPABASE_URL;
     const key =
@@ -35,11 +37,12 @@ export function createBrowserAuth(): AuthPort {
           },
         },
       );
-      return createSupabaseAuth({
+      const auth = createSupabaseAuth({
         auth: client.auth,
         api,
         callbackUrl: new URL(paths.authCallback, window.location.origin).href,
       });
+      return { auth, permissions: createHttpPermissionService(api) };
     }
     const unavailable = async (): Promise<never> => {
       throw new AuthError(
@@ -47,7 +50,7 @@ export function createBrowserAuth(): AuthPort {
         "Chưa cấu hình Supabase Auth. Kiểm tra VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY trong môi trường frontend.",
       );
     };
-    return {
+    const auth: AuthPort = {
       mode: "provider",
       restore: unavailable,
       login: unavailable,
@@ -60,8 +63,9 @@ export function createBrowserAuth(): AuthPort {
       resetPassword: unavailable,
       logout: unavailable,
     };
+    return { auth, permissions: unconfiguredPermissionService };
   }
-  return createMockAuth({
+  const auth = createMockAuth({
     storage: {
       getItem: (key) => window.localStorage.getItem(key),
       setItem: (key, value) => window.localStorage.setItem(key, value),
@@ -74,4 +78,5 @@ export function createBrowserAuth(): AuthPort {
       return () => window.removeEventListener("storage", onStorage);
     },
   });
+  return { auth, permissions: unconfiguredPermissionService };
 }

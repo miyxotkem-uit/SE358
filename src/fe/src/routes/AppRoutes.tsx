@@ -6,6 +6,8 @@ import { paths } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
 import { useSessionHeader } from "@/features/auth/use-session-header";
+import { PermissionGate } from "@/features/permissions/PermissionGate";
+import { usePermissionHeader } from "@/features/permissions/use-permission-header";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
@@ -18,13 +20,23 @@ import {
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
   : null;
-const publicNavigation = [
-  { id: "home", label: "Trang chủ", to: paths.home, end: true },
-  { id: "campaigns", label: "Chiến dịch", to: paths.campaigns },
-];
-
+const PermissionsPage = lazy(
+  () => import("@/features/permissions/PermissionsPage"),
+);
 export function AppRoutes() {
   const sessionHeader = useSessionHeader();
+  const permissionHeader = usePermissionHeader();
+  const publicNavigation = permissionHeader.navigation;
+  const header =
+    import.meta.env.DEV && import.meta.env.VITE_PERMISSION_MODE === "mock"
+      ? permissionHeader
+      : {
+          ...sessionHeader,
+          session:
+            permissionHeader.session.status === "active"
+              ? permissionHeader.session
+              : sessionHeader.session,
+        };
   return (
     <Routes>
       {FoundationPage && (
@@ -43,11 +55,7 @@ export function AppRoutes() {
           }
         />
       )}
-      <Route
-        element={
-          <AuthLayout {...sessionHeader} navigation={publicNavigation} />
-        }
-      >
+      <Route element={<AuthLayout {...header} navigation={publicNavigation} />}>
         <Route path={paths.login} element={<LoginPage />} />
         <Route path={paths.register} element={<RegisterPage />} />
         <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
@@ -55,11 +63,7 @@ export function AppRoutes() {
         <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
       </Route>
-      <Route
-        element={
-          <SiteLayout {...sessionHeader} navigation={publicNavigation} />
-        }
-      >
+      <Route element={<SiteLayout {...header} navigation={publicNavigation} />}>
         {routeContracts
           .filter((route) => route.group === "public")
           .map((contract) => (
@@ -87,11 +91,7 @@ export function AppRoutes() {
       />
       <Route
         element={
-          <SiteLayout
-            {...sessionHeader}
-            surface
-            navigation={publicNavigation}
-          />
+          <SiteLayout {...header} surface navigation={publicNavigation} />
         }
       >
         {routeContracts
@@ -100,7 +100,19 @@ export function AppRoutes() {
             <Route
               key={contract.path}
               path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
+              element={
+                contract.path === paths.permissions ? (
+                  <PermissionGate>
+                    <Suspense
+                      fallback={<p role="status">Đang tải màn quản trị…</p>}
+                    >
+                      <PermissionsPage />
+                    </Suspense>
+                  </PermissionGate>
+                ) : (
+                  <RoutePlaceholder contract={contract} />
+                )
+              }
             />
           ))}
       </Route>
