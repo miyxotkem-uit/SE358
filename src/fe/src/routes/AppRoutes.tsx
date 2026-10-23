@@ -1,14 +1,16 @@
 import { lazy, Suspense } from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import SiteLayout from "@/components/layout/SiteLayout";
 import AuthLayout from "@/components/layout/AuthLayout";
-import { paths } from "./paths";
+import { paths, shiftRegistrationPath } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
 import type { PublicDemoComposition } from "@/features/campaigns/demo/PublicDemoScope";
+import { createHttpCatalogService } from "@/features/campaigns/services/http-catalog-service";
 
 const PublicRoute = lazy(() => import("@/features/campaigns/PublicRoute"));
-const PublicDemoScope = import.meta.env.DEV
+const useMock = import.meta.env.VITE_USE_MOCK === "true";
+const PublicDemoScope = useMock && import.meta.env.DEV
   ? lazy(() => import("@/features/campaigns/demo/PublicDemoScope"))
   : null;
 
@@ -36,6 +38,17 @@ export function AppRoutes() {
   return <RouteTree />;
 }
 function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
+  const navigate = useNavigate();
+  const defaultDependencies = {
+    service: createHttpCatalogService(),
+    onSelectShift: async (selected: { campaignId: string; shiftId: string }) => {
+      const returnTo = shiftRegistrationPath(
+        selected.campaignId,
+        selected.shiftId,
+      );
+      navigate(`${paths.login}?returnTo=${encodeURIComponent(returnTo)}`);
+    },
+  };
   return (
     <Routes>
       {FoundationPage && (
@@ -85,7 +98,7 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
                 }
               >
                 <PublicRoute
-                  dependencies={demo?.dependencies}
+                  dependencies={demo?.dependencies ?? defaultDependencies}
                   previewControls={demo?.controls}
                 />
               </Suspense>
