@@ -7,6 +7,7 @@ export default defineConfig({
   // public/ chứa nguồn .fig và plugin tham khảo, không phải tài nguyên runtime.
   publicDir: false,
   plugins: [react(), tailwindcss()],
+  server: { proxy: { "/api": "http://127.0.0.1:8080" } },
   // Prebundle primitive dùng ở gallery để dev không reload mất state.
   optimizeDeps: {
     include: [

@@ -5,12 +5,19 @@ export type ApiErrorKind = "http" | "network" | "aborted" | "decode";
 export class ApiError extends Error {
   kind: ApiErrorKind;
   status?: number;
+  code?: string;
 
-  constructor(kind: ApiErrorKind, message: string, status?: number) {
+  constructor(
+    kind: ApiErrorKind,
+    message: string,
+    status?: number,
+    code?: string,
+  ) {
     super(message);
     this.name = "ApiError";
     this.kind = kind;
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -77,12 +84,27 @@ export function createApiClient(
           aborted ? "Yêu cầu đã dừng." : "Chưa nhận được phản hồi từ máy chủ.",
         );
       }
-      if (!response.ok)
+      if (!response.ok) {
+        let code: string | undefined;
+        try {
+          const body: unknown = await response.json();
+          if (
+            body &&
+            typeof body === "object" &&
+            "error" in body &&
+            typeof body.error === "string"
+          )
+            code = body.error;
+        } catch {
+          /* Non-JSON gateway errors keep their HTTP status. */
+        }
         throw new ApiError(
           "http",
           `Yêu cầu bị từ chối (${response.status}).`,
           response.status,
+          code,
         );
+      }
       try {
         return decode(response.status === 204 ? null : await response.json());
       } catch {

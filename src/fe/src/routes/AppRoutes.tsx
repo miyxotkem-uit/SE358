@@ -5,22 +5,33 @@ import AuthLayout from "@/components/layout/AuthLayout";
 import { paths, shiftRegistrationPath } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
+import { useSessionHeader } from "@/features/auth/use-session-header";
+import { PermissionGate } from "@/features/permissions/PermissionGate";
+import { usePermissionHeader } from "@/features/permissions/use-permission-header";
+import LoginPage from "@/features/auth/LoginPage";
+import RegisterPage from "@/features/auth/RegisterPage";
+import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
+import AuthCallbackPage from "@/features/auth/AuthCallbackPage";
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from "@/features/auth/RecoveryPages";
 import type { PublicDemoComposition } from "@/features/campaigns/demo/PublicDemoScope";
 import { createHttpCatalogService } from "@/features/campaigns/services/http-catalog-service";
 
 const PublicRoute = lazy(() => import("@/features/campaigns/PublicRoute"));
 const useMock = import.meta.env.VITE_USE_MOCK === "true";
-const PublicDemoScope = useMock && import.meta.env.DEV
-  ? lazy(() => import("@/features/campaigns/demo/PublicDemoScope"))
-  : null;
+const PublicDemoScope =
+  useMock && import.meta.env.DEV
+    ? lazy(() => import("@/features/campaigns/demo/PublicDemoScope"))
+    : null;
 
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
   : null;
-const publicNavigation = [
-  { id: "home", label: "Trang chủ", to: paths.home, end: true },
-  { id: "campaigns", label: "Chiến dịch", to: paths.campaigns },
-];
+const PermissionsPage = lazy(
+  () => import("@/features/permissions/PermissionsPage"),
+);
 
 export function AppRoutes() {
   if (PublicDemoScope)
@@ -37,11 +48,36 @@ export function AppRoutes() {
     );
   return <RouteTree />;
 }
+
 function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
   const navigate = useNavigate();
+  const sessionHeader = useSessionHeader();
+  const permissionHeader = usePermissionHeader();
+  const publicNavigation = permissionHeader.navigation;
+
+  const header =
+    import.meta.env.DEV && import.meta.env.VITE_PERMISSION_MODE === "mock"
+      ? permissionHeader
+      : {
+          ...sessionHeader,
+          session:
+            permissionHeader.session.status === "active"
+              ? permissionHeader.session
+              : sessionHeader.session,
+        };
+
+  const headerProps = {
+    ...header,
+    loginTo: paths.login,
+    ...demo?.header,
+  };
+
   const defaultDependencies = {
     service: createHttpCatalogService(),
-    onSelectShift: async (selected: { campaignId: string; shiftId: string }) => {
+    onSelectShift: async (selected: {
+      campaignId: string;
+      shiftId: string;
+    }) => {
       const returnTo = shiftRegistrationPath(
         selected.campaignId,
         selected.shiftId,
@@ -49,6 +85,7 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
       navigate(`${paths.login}?returnTo=${encodeURIComponent(returnTo)}`);
     },
   };
+
   return (
     <Routes>
       {FoundationPage && (
@@ -67,24 +104,20 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
           }
         />
       )}
-      <Route element={<AuthLayout />}>
-        {routeContracts
-          .filter((route) => route.group === "auth")
-          .map((contract) => (
-            <Route
-              key={contract.path}
-              path={contract.path}
-              element={
-                <>
-                  {demo?.handoffNotice}
-                  <RoutePlaceholder contract={contract} />
-                </>
-              }
-            />
-          ))}
+      <Route
+        element={
+          <AuthLayout {...headerProps} navigation={publicNavigation} />
+        }
+      >
+        <Route path={paths.login} element={<LoginPage />} />
+        <Route path={paths.register} element={<RegisterPage />} />
+        <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
+        <Route path={paths.authCallback} element={<AuthCallbackPage />} />
+        <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+        <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
       </Route>
       {routeContracts
-        .filter((route) => route.hm === "HM5")
+        .filter((contract) => contract.hm === "HM5")
         .map((contract) => (
           <Route
             key={contract.path}
@@ -107,11 +140,7 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
         ))}
       <Route
         element={
-          <SiteLayout
-            navigation={publicNavigation}
-            loginTo={paths.login}
-            {...demo?.header}
-          />
+          <SiteLayout {...headerProps} navigation={publicNavigation} />
         }
       >
         {routeContracts
@@ -147,10 +176,9 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
       <Route
         element={
           <SiteLayout
+            {...headerProps}
             surface
             navigation={publicNavigation}
-            loginTo={paths.login}
-            {...demo?.header}
           />
         }
       >
@@ -160,7 +188,19 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
             <Route
               key={contract.path}
               path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
+              element={
+                contract.path === paths.permissions ? (
+                  <PermissionGate>
+                    <Suspense
+                      fallback={<p role="status">Đang tải màn quản trị…</p>}
+                    >
+                      <PermissionsPage />
+                    </Suspense>
+                  </PermissionGate>
+                ) : (
+                  <RoutePlaceholder contract={contract} />
+                )
+              }
             />
           ))}
       </Route>

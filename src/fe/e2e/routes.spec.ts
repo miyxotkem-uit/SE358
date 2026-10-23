@@ -5,48 +5,30 @@ test("đi public và Auth bằng link, giữ lịch sử và reload đúng màn"
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", {
-      name: "Cùng nhau tạo nên một mùa hè ý nghĩa",
-      exact: true,
-    }),
+    page.getByRole("heading", { name: "Trang chủ", exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Khám phá chiến dịch", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Xem chiến dịch", exact: true }).click();
   await expect(page).toHaveURL(/\/chien-dich$/);
   await expect(
-    page.getByRole("heading", {
-      name: "Khám phá chiến dịch tình nguyện",
-      exact: true,
-    }),
+    page.getByRole("heading", { name: "Danh sách chiến dịch", exact: true }),
   ).toBeVisible();
-  if (page.viewportSize()!.width < 1024) {
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: "Mở menu", exact: true })
-      .click();
-    await page
-      .getByRole("menuitem", { name: "Đăng nhập", exact: true })
-      .click();
-  } else
-    await page
-      .getByRole("banner")
-      .getByRole("link", { name: "Đăng nhập", exact: true })
-      .click();
+  await page
+    .getByRole("link", { name: "Đăng nhập", exact: true })
+    .first()
+    .click();
   await expect(
-    page.getByRole("heading", { name: "Đăng nhập", exact: true }),
+    page.getByRole("heading", { name: "Chào bạn trở lại!", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Đăng nhập", exact: true }),
+    page.getByRole("heading", { name: "Chào bạn trở lại!", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: "Đăng ký tài khoản", exact: true })
+    .getByRole("link", { name: "Tạo tài khoản sinh viên", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/dang-ky$/);
+  await expect(page).toHaveURL(/\/dang-ky\?returnTo=%2Fchien-dich$/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/dang-nhap$/);
+  await expect(page).toHaveURL(/\/dang-nhap\?returnTo=%2Fchien-dich$/);
 });
 
 test("route tĩnh tạo mới không bị hiểu là ID, route động giữ đủ tham số", async ({
@@ -106,17 +88,20 @@ test("điều phối có đích mặc định, link dev duyệt được sáu HM
     "HM2 · Quản trị điều phối",
     "HM3 · Tạo hoạt động",
     "HM4 · Xác nhận hủy ca",
+    "HM5 · Chi tiết chiến dịch",
     "HM6 · Xác nhận đăng ký ca",
   ]) {
+    await page.goto("/dieu-phoi/chien-dich");
     await page.getByRole("link", { name: label, exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: label.split(" · ")[1], exact: true }),
+      page.getByRole("heading", {
+        name: label.startsWith("HM1")
+          ? "Chào bạn trở lại!"
+          : label.split(" · ")[1],
+        exact: true,
+      }),
     ).toBeVisible();
   }
-  await page.goto("/chien-dich/can-gio");
-  await expect(
-    page.getByRole("heading", { name: "Cần Giờ xanh 2027", exact: true }),
-  ).toBeVisible();
   await page.goto("/khong-ton-tai");
   await expect(
     page.getByRole("heading", { name: "Không tìm thấy trang", exact: true }),

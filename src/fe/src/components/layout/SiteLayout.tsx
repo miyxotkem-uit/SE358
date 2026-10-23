@@ -56,7 +56,7 @@ export default function SiteLayout({
       >
         {children ?? <Outlet context={outletContext} />}
       </main>
-      <SiteFooter compact {...footerProps} />
+      <SiteFooter compact={footerProps?.compact ?? true} {...footerProps} />
     </div>
   );
 }

@@ -1,34 +1,29 @@
 spring:
+  config:
+    # Explicit local import; the Maven launcher runs with src/be as its working directory.
+    import: "optional:file:./.env.local[.properties]"
   application:
     name: summer-campaign-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres.iffivovwehrclbrgfoum}
-    password: ${SPRING_DATASOURCE_PASSWORD:REMOVED}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     hikari:
-      maximum-pool-size: 10
-      minimum-idle: 2
-      idle-timeout: 300000
-      connection-timeout: 20000
+      maximum-pool-size: 5
+      minimum-idle: 1
+  # The Supabase schema has already been installed with database/upgrade_from_v1.sql.
+  # Do not replay the legacy V1/V2 resource migrations on that database.
   flyway:
     enabled: false
-    baseline-on-migrate: true
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          # Supabase project URL JWKS or local mock
-          issuer-uri: ${SUPABASE_AUTH_ISSUER:https://mock.supabase.co/auth/v1}
-          jwk-set-uri: ${SUPABASE_AUTH_JWKS_URI:https://mock.supabase.co/auth/v1/.well-known/jwks.json}
-
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
 server:
   port: ${PORT:8080}
-
 app:
-  jwt:
-    mock-mode: ${MOCK_JWT_MODE:true} # Cho phép dev test khi chưa cấu hình JWKS Supabase live
-logging:
-  level:
-    com.zaxxer.hikari: DEBUG
-    org.springframework.jdbc: DEBUG
-    org.springframework.orm.jpa: DEBUG
+  auth:
+    issuer: ${SUPABASE_AUTH_ISSUER:https://example.supabase.co/auth/v1}
+    jwks-uri: ${SUPABASE_AUTH_JWKS_URI:https://example.supabase.co/auth/v1/.well-known/jwks.json}
+    legacy-jwt-secret: ${SUPABASE_JWT_SECRET:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}

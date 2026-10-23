@@ -7,6 +7,8 @@ export const paths = {
   register: "/dang-ky",
   verifyEmail: "/xac-thuc-email",
   authCallback: "/tai-khoan/callback",
+  forgotPassword: "/quen-mat-khau",
+  resetPassword: "/dat-lai-mat-khau",
   coordinator: "/dieu-phoi",
   coordinatorCampaigns: "/dieu-phoi/chien-dich",
   permissions: "/dieu-phoi/phan-quyen",

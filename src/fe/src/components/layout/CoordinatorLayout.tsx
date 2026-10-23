@@ -22,7 +22,6 @@ export function CoordinatorLayout({
   return (
     <SiteLayout
       surface
-      coordinatorBrand
       session={{
         status: "active",
         displayName: session.displayName,

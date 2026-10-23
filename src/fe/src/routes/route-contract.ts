@@ -70,6 +70,20 @@ export const routeContracts: readonly RouteContract[] = [
     access: "public",
   },
   {
+    path: paths.forgotPassword,
+    title: "Quên mật khẩu",
+    hm: "HM1",
+    group: "auth",
+    access: "public",
+  },
+  {
+    path: paths.resetPassword,
+    title: "Đặt mật khẩu mới",
+    hm: "HM1",
+    group: "auth",
+    access: "public",
+  },
+  {
     path: paths.permissions,
     title: "Quản trị điều phối",
     hm: "HM2",
