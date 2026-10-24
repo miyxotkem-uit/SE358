@@ -17,6 +17,7 @@ export default function Hm3Route({
       state: "ready",
       canCreate: true,
     },
+    shiftsAvailable: true,
   };
 
   return (
