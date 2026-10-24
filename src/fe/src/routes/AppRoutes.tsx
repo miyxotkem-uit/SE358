@@ -32,6 +32,9 @@ const FoundationPage = import.meta.env.DEV
 const PermissionsPage = lazy(
   () => import("@/features/permissions/PermissionsPage"),
 );
+const Hm4Route = lazy(
+  () => import("@/features/campaign-management/hm4/Hm4Route"),
+);
 
 export function AppRoutes() {
   if (PublicDemoScope)
@@ -173,6 +176,25 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
         path={paths.coordinator}
         element={<Navigate to={paths.coordinatorCampaigns} replace />}
       />
+      {routeContracts
+        .filter((contract) => contract.hm === "HM4")
+        .map((contract) => (
+          <Route
+            key={contract.path}
+            path={contract.path}
+            element={
+              <Suspense
+                fallback={
+                  <p role="status" className="site-container py-10">
+                    Đang tải khu vực quản lý…
+                  </p>
+                }
+              >
+                <Hm4Route />
+              </Suspense>
+            }
+          />
+        ))}
       <Route
         element={
           <SiteLayout
@@ -183,7 +205,9 @@ function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
         }
       >
         {routeContracts
-          .filter((route) => route.group === "coordinator")
+          .filter(
+            (route) => route.group === "coordinator" && route.hm !== "HM4",
+          )
           .map((contract) => (
             <Route
               key={contract.path}
