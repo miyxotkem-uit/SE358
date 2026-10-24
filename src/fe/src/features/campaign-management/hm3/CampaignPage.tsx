@@ -1,0 +1,451 @@
+import { useCallback, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Pencil, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { ImagePicker } from "@/components/shared/ImagePicker";
+import { ResourceState } from "@/components/shared/ResourceState";
+import { formatDate, formatTime } from "@/lib/datetime";
+import { campaignManagePath } from "@/routes/paths";
+import type {
+  CampaignDraft,
+  Hm3Dependencies,
+  ManagedCampaign,
+} from "./contracts";
+import { dateLabel } from "./presentation";
+import {
+  CampaignContext,
+  Hm3Field,
+  Hm3Heading,
+  Hm3Link,
+  Hm3LoadError,
+} from "./Hm3UI";
+import { campaignErrors } from "./validation";
+import { useResource } from "./use-resource";
+import { useCommand } from "./use-command";
+
+export default function CampaignPage({
+  id,
+  editing,
+  dependencies,
+  from,
+}: {
+  id?: string;
+  editing: boolean;
+  dependencies: Hm3Dependencies;
+  from: string;
+}) {
+  return id ? (
+    <ExistingCampaign
+      id={id}
+      editing={editing}
+      dependencies={dependencies}
+      from={from}
+    />
+  ) : (
+    <CampaignEditor dependencies={dependencies} from={from} />
+  );
+}
+function ExistingCampaign({
+  id,
+  editing,
+  dependencies,
+  from,
+}: {
+  id: string;
+  editing: boolean;
+  dependencies: Hm3Dependencies;
+  from: string;
+}) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const load = useCallback(
+    (signal: AbortSignal) => dependencies.service.campaign(id, signal),
+    [dependencies.service, id],
+  );
+  const resource = useResource(load);
+  if (resource.status === "loading") return <ResourceState status="loading" />;
+  if (resource.status === "error")
+    return (
+      <Hm3LoadError
+        error={resource.error}
+        retry={resource.retry}
+        back={() => navigate(from)}
+      />
+    );
+  const campaign = resource.value!;
+  if (editing)
+    return campaign.canEdit ? (
+      <CampaignEditor
+        key={`${campaign.id}-${campaign.version}`}
+        campaign={campaign}
+        dependencies={dependencies}
+        from={from}
+        reload={resource.retry}
+      />
+    ) : (
+      <ResourceState
+        status="forbidden"
+        message="Bạn chỉ có quyền xem chiến dịch này."
+        onBack={() => navigate(campaignManagePath(id), { state: { from } })}
+      />
+    );
+  return (
+    <div className="space-y-7">
+      <CampaignContext
+        campaign={campaign}
+        active="info"
+        from={from}
+        shiftsAvailable={dependencies.shiftsAvailable}
+      />
+      {location.state?.notice && (
+        <p
+          role="status"
+          className="rounded-lg border border-brand-strong/20 bg-secondary p-4 font-medium text-brand-strong"
+        >
+          {location.state.notice}
+        </p>
+      )}
+      <Hm3Heading
+        title="Thông tin chiến dịch"
+        subtitle="Thông tin hiện tại của chiến dịch đang chọn."
+        action={
+          campaign.canEdit && (
+            <Hm3Link
+              to={`${campaignManagePath(id)}/chinh-sua`}
+              state={{ from }}
+            >
+              <Pencil aria-hidden="true" />
+              Chỉnh sửa thông tin
+            </Hm3Link>
+          )
+        }
+      />
+      <section className="rounded-xl border bg-background p-5 sm:p-7">
+        <dl className="grid gap-6 sm:grid-cols-2">
+          {[
+            ["Mã chiến dịch", campaign.code],
+            ["Tên chiến dịch", campaign.title],
+            ["Ngày bắt đầu", dateLabel(campaign.startDate)],
+            ["Ngày kết thúc", dateLabel(campaign.endDate)],
+            ["Địa điểm", campaign.location || "Chưa bổ sung"],
+            [
+              "Quy mô",
+              `${campaign.activityCount} hoạt động · ${campaign.shiftCount} ca tình nguyện`,
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="space-y-1">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="font-semibold wrap-anywhere whitespace-pre-wrap">
+                {value}
+              </dd>
+            </div>
+          ))}
+          <div className="space-y-2 sm:col-span-2">
+            <dt className="text-sm text-muted-foreground">Mô tả chiến dịch</dt>
+            <dd className="wrap-anywhere whitespace-pre-wrap">
+              {campaign.description || "Chưa bổ sung mô tả."}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  );
+}
+function CampaignEditor({
+  campaign,
+  dependencies,
+  from,
+  reload,
+}: {
+  campaign?: ManagedCampaign;
+  dependencies: Hm3Dependencies;
+  from: string;
+  reload?: () => void;
+}) {
+  const navigate = useNavigate();
+  const initial: CampaignDraft = campaign
+    ? {
+        code: campaign.code,
+        title: campaign.title,
+        description: campaign.description,
+        location: campaign.location,
+        startDate: campaign.startDate,
+        endDate: campaign.endDate,
+      }
+    : {
+        code: "",
+        title: "",
+        description: null,
+        location: null,
+        startDate: null,
+        endDate: null,
+      };
+  const [draft, setDraft] = useState(initial);
+  const [image, setImage] = useState<File | null>(null);
+  const [validation, setValidation] = useState<Record<string, string>>({});
+  const [reloadOpen, setReloadOpen] = useState(false);
+  const dirty = JSON.stringify(initial) !== JSON.stringify(draft) || !!image;
+  const command = useCommand(
+    dependencies.service,
+    (record) => {
+      if (!("status" in record)) return;
+      const notice = campaign
+        ? `Đã lưu thay đổi. ${record.status === "DRAFT" ? "Chiến dịch vẫn ở trạng thái Nháp." : "Trạng thái chiến dịch được giữ nguyên."}`
+        : "Đã lưu nháp chiến dịch. Bạn có thể bổ sung thông tin và hoạt động.";
+      navigate(campaignManagePath(record.id), {
+        replace: true,
+        state: { from, notice },
+      });
+    },
+    dirty,
+  );
+  const guard = command.guard;
+  const errors = { ...command.fields, ...validation };
+  const change = (key: keyof CampaignDraft, value: string) =>
+    setDraft((current) => ({
+      ...current,
+      [key]: key === "code" || key === "title" ? value : value || null,
+    }));
+  const returnPath = campaign ? campaignManagePath(campaign.id) : from;
+  const scheduleLocked = campaign ? !campaign.scheduleEdit.allowed : false;
+  if (
+    ["FORBIDDEN", "UNAUTHENTICATED"].includes(command.code) ||
+    (!campaign && !dependencies.access.canCreate)
+  )
+    return (
+      <ResourceState
+        status="forbidden"
+        message="Bạn không có quyền lưu chiến dịch này."
+        onBack={() => navigate(from)}
+      />
+    );
+  return (
+    <div className="space-y-7">
+      {campaign ? (
+        <CampaignContext
+          campaign={campaign}
+          active="info"
+          from={from}
+          shiftsAvailable={dependencies.shiftsAvailable}
+        />
+      ) : (
+        <Link
+          to={from}
+          className="inline-flex min-h-11 items-center font-semibold text-muted-foreground"
+        >
+          ← Quay lại danh sách
+        </Link>
+      )}
+      <Hm3Heading
+        title={campaign ? "Chỉnh sửa chiến dịch" : "Tạo chiến dịch"}
+        subtitle={
+          campaign
+            ? "Cập nhật thông tin của chiến dịch. Các thay đổi chỉ được áp dụng sau khi lưu thành công."
+            : "Bắt đầu với bản nháp, sau đó bổ sung hoạt động và ca tình nguyện."
+        }
+      />
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          const next = campaignErrors(draft);
+          setValidation(next);
+          if (Object.keys(next).length) {
+            requestAnimationFrame(() =>
+              document
+                .querySelector<HTMLElement>('[aria-invalid="true"]')
+                ?.focus(),
+            );
+            return;
+          }
+          const payload = {
+            id: campaign?.id,
+            version: campaign?.version,
+            draft: structuredClone(draft),
+          };
+          void command.run((idempotencyKey) =>
+            dependencies.service.saveCampaign({ idempotencyKey, payload }),
+          );
+        }}
+        className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]"
+      >
+        <section
+          aria-labelledby="campaign-fields"
+          className="space-y-6 rounded-xl border bg-background p-5 sm:p-7"
+        >
+          <h2 id="campaign-fields" className="text-lg font-bold">
+            Thông tin cơ bản
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Các trường có dấu * cần điền để lưu nháp. Bạn có thể bổ sung các
+            thông tin còn lại sau.
+          </p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Hm3Field
+              name="code"
+              label="Mã chiến dịch"
+              required
+              value={draft.code ?? ""}
+              onChange={(value) => change("code", value)}
+              error={errors.code}
+              disabled={command.locked}
+              hint="Ví dụ: CG2027"
+            />
+            <Hm3Field
+              name="title"
+              label="Tên chiến dịch"
+              required
+              value={draft.title ?? ""}
+              onChange={(value) => change("title", value)}
+              error={errors.title}
+              disabled={command.locked}
+            />
+          </div>
+          <Hm3Field
+            name="description"
+            label="Mô tả chiến dịch"
+            multiline
+            value={draft.description ?? ""}
+            onChange={(value) => change("description", value)}
+            error={errors.description}
+            disabled={command.locked}
+            hint="Giới thiệu mục tiêu, nội dung và đối tượng tham gia."
+          />
+          <div
+            className={`space-y-5 rounded-lg p-4 ${scheduleLocked ? "border bg-muted/50" : "border border-border"}`}
+          >
+            <h3 className="font-semibold">Thời gian và địa điểm</h3>
+            {campaign?.scheduleEdit.deadlineAt && (
+              <p className="text-sm text-muted-foreground">
+                Hạn sửa: {formatTime(campaign.scheduleEdit.deadlineAt)} ngày{" "}
+                {formatDate(campaign.scheduleEdit.deadlineAt)} (giờ Việt Nam).
+              </p>
+            )}
+            {scheduleLocked && (
+              <p className="text-sm text-warning">
+                {campaign?.scheduleEdit.reason ||
+                  "Thời gian và địa điểm đã khóa."}{" "}
+                Bạn vẫn có thể cập nhật tên và mô tả.
+              </p>
+            )}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Hm3Field
+                name="startDate"
+                label="Ngày bắt đầu"
+                type="date"
+                value={draft.startDate ?? ""}
+                onChange={(value) => change("startDate", value)}
+                error={errors.startDate}
+                disabled={command.locked || scheduleLocked}
+              />
+              <Hm3Field
+                name="endDate"
+                label="Ngày kết thúc"
+                type="date"
+                value={draft.endDate ?? ""}
+                onChange={(value) => change("endDate", value)}
+                error={errors.endDate}
+                disabled={command.locked || scheduleLocked}
+              />
+            </div>
+            <Hm3Field
+              name="location"
+              label="Địa điểm"
+              value={draft.location ?? ""}
+              onChange={(value) => change("location", value)}
+              error={errors.location}
+              disabled={command.locked || scheduleLocked}
+            />
+          </div>
+        </section>
+        <aside className="space-y-5 rounded-xl border bg-background p-5 sm:p-6">
+          <h2 className="text-lg font-bold">Ảnh chiến dịch</h2>
+          <ImagePicker
+            selectedFile={image}
+            onFileChange={setImage}
+            disabled={command.locked}
+          />
+          <p className="text-sm text-muted-foreground">
+            Ảnh không bắt buộc khi lưu nháp.
+          </p>
+        </aside>
+        <div className="space-y-4 lg:col-span-2">
+          {command.error && (
+            <div
+              role="alert"
+              className="rounded-lg border border-destructive/20 bg-danger-surface p-4 text-destructive"
+            >
+              {command.error}
+            </div>
+          )}
+          {command.code === "STALE_VERSION" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setReloadOpen(true)}
+            >
+              Tải bản mới
+            </Button>
+          )}
+          {command.state === "unknown" && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void command.check()}
+            >
+              Kiểm tra kết quả
+            </Button>
+          )}
+          <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border bg-background p-4">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={command.locked}
+              onClick={() =>
+                guard.ask(() => navigate(returnPath, { state: { from } }))
+              }
+            >
+              Hủy thay đổi
+            </Button>
+            <Button
+              type="submit"
+              disabled={command.locked}
+              loading={command.state === "pending"}
+              loadingText="Đang lưu…"
+            >
+              <Save aria-hidden="true" />
+              {campaign ? "Lưu thay đổi" : "Lưu nháp"}
+            </Button>
+          </div>
+        </div>
+      </form>
+      <ConfirmDialog
+        open={guard.open}
+        onOpenChange={guard.setOpen}
+        title="Bỏ thay đổi chưa lưu?"
+        description={
+          command.locked
+            ? "Kết quả lưu chưa được xác định. Rời trang có thể khiến bạn không theo dõi được yêu cầu đang xử lý."
+            : "Những thay đổi vừa nhập sẽ không được lưu."
+        }
+        confirmLabel="Bỏ thay đổi"
+        cancelLabel="Tiếp tục chỉnh sửa"
+        destructive
+        onConfirm={guard.leave}
+      />
+      <ConfirmDialog
+        open={reloadOpen}
+        onOpenChange={setReloadOpen}
+        title="Tải lại phiên bản mới nhất?"
+        description="Nội dung đang nhập sẽ được thay bằng dữ liệu mới nhất của chiến dịch."
+        confirmLabel="Tải lại dữ liệu"
+        onConfirm={() => {
+          guard.allow();
+          setReloadOpen(false);
+          reload?.();
+        }}
+      />
+    </div>
+  );
+}
