@@ -75,7 +75,7 @@ export function SiteHeader({
           <MenuPrimitive.Trigger
             disabled={logoutPending}
             aria-label={`Tài khoản ${session.displayName}`}
-            className="flex min-h-11 max-w-48 min-w-0 items-center gap-2 rounded-lg border px-3 text-left text-sm disabled:opacity-50"
+            className="flex min-h-11 max-w-28 min-w-0 items-center gap-2 rounded-lg border px-3 text-left text-sm disabled:opacity-50 sm:max-w-48"
           >
             <span className="min-w-0">
               <span className="block truncate font-semibold">

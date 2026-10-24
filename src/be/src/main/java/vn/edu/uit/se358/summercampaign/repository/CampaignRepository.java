@@ -8,12 +8,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.time.ZoneId;
+import java.util.*;
 
 @Repository
 public class CampaignRepository {
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final NamedParameterJdbcTemplate jdbc;
 
     public CampaignRepository(NamedParameterJdbcTemplate jdbc) {
@@ -24,6 +24,7 @@ public class CampaignRepository {
         UUID id,
         String code,
         String title,
+        String summary,
         String description,
         String location,
         LocalDate startDate,
@@ -32,7 +33,61 @@ public class CampaignRepository {
         int totalShifts,
         int totalCapacity,
         int confirmedRegistrations,
-        int remainingSlots
+        int remainingSlots,
+        String categoryLabel,
+        Map<String, Object> images,
+        int version
+    ) {}
+
+    public record ShiftAvailability(
+        boolean allowed,
+        String code,
+        String label,
+        String reason
+    ) {}
+
+    public record ShiftPublicView(
+        UUID id,
+        UUID campaignId,
+        UUID activityId,
+        String title,
+        OffsetDateTime startsAt,
+        OffsetDateTime endsAt,
+        String meetingPoint,
+        int capacity,
+        int registeredCount,
+        String status,
+        OffsetDateTime registrationOpensAt,
+        OffsetDateTime registrationClosesAt,
+        OffsetDateTime transferCancelDeadline,
+        int version,
+        ShiftAvailability availability
+    ) {}
+
+    public record ActivityView(
+        UUID id,
+        String label
+    ) {}
+
+    public record CampaignPublicDetail(
+        CampaignSummary campaign,
+        String tagline,
+        Map<String, Object> story,
+        String audience,
+        List<String> tags,
+        List<String> preparation,
+        List<ActivityView> activities,
+        List<ShiftPublicView> shifts,
+        OffsetDateTime serverTime
+    ) {}
+
+    public record PageResponse<T>(
+        List<T> items,
+        int page,
+        int pageSize,
+        long totalItems,
+        int totalPages,
+        OffsetDateTime serverTime
     ) {}
 
     public record ShiftDetail(
@@ -53,9 +108,65 @@ public class CampaignRepository {
         int version
     ) {}
 
-    public List<CampaignSummary> findPublicCampaigns(LocalDate fromDate, LocalDate toDate, Boolean hasSlots) {
-        StringBuilder sql = new StringBuilder("""
-            SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status,
+    /**
+     * F03 / HM5: Tra cứu danh sách chiến dịch công khai kèm tìm kiếm, lọc ngày, lọc chỗ trống, phân trang và sắp xếp.
+     */
+    public PageResponse<CampaignSummary> findPublicCampaignsPaged(
+        String q,
+        LocalDate fromDate,
+        LocalDate toDate,
+        Boolean hasSlots,
+        String sort,
+        int page,
+        int size
+    ) {
+        StringBuilder whereSql = new StringBuilder(" WHERE c.status IN ('PUBLISHED', 'CLOSED')");
+        MapSqlParameterSource params = new MapSqlParameterSource();
+
+        if (q != null && !q.trim().isEmpty()) {
+            whereSql.append(" AND (c.title ILIKE :q OR c.code ILIKE :q OR c.location ILIKE :q)");
+            params.addValue("q", "%" + q.trim() + "%");
+        }
+        if (fromDate != null) {
+            whereSql.append(" AND c.end_date >= :fromDate");
+            params.addValue("fromDate", fromDate);
+        }
+        if (toDate != null) {
+            whereSql.append(" AND c.start_date <= :toDate");
+            params.addValue("toDate", toDate);
+        }
+
+        StringBuilder havingSql = new StringBuilder();
+        if (Boolean.TRUE.equals(hasSlots)) {
+            havingSql.append(" HAVING (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) > 0");
+        }
+
+        // 1. Tính tổng số items phù hợp điều kiện
+        String countSql = """
+            SELECT COUNT(*) FROM (
+                SELECT c.id
+                FROM campaigns c
+                LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
+                LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
+        """ + whereSql + """
+                GROUP BY c.id
+        """ + havingSql + """
+            ) AS matched_campaigns
+        """;
+
+        Long totalItems = jdbc.queryForObject(countSql, params, Long.class);
+        if (totalItems == null) totalItems = 0L;
+
+        int totalPages = size > 0 ? (int) Math.ceil((double) totalItems / size) : 0;
+        int offset = Math.max(0, (page - 1) * size);
+
+        // 2. Sắp xếp an toàn
+        String orderDirection = (sort != null && sort.equalsIgnoreCase("start-desc")) ? "DESC" : "ASC";
+        String orderSql = " ORDER BY c.start_date " + orderDirection + ", c.id ASC";
+
+        // 3. Truy vấn danh sách có phân trang
+        String querySql = """
+            SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version,
                    COUNT(DISTINCT s.id) AS total_shifts,
                    COALESCE(SUM(s.capacity), 0) AS total_capacity,
                    COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
@@ -63,41 +174,205 @@ public class CampaignRepository {
             FROM campaigns c
             LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
             LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
-            WHERE c.status IN ('PUBLISHED', 'CLOSED')
-        """);
+        """ + whereSql + """
+            GROUP BY c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version
+        """ + havingSql + orderSql + " LIMIT :limit OFFSET :offset";
 
-        MapSqlParameterSource params = new MapSqlParameterSource();
-        if (fromDate != null) {
-            sql.append(" AND c.start_date >= :fromDate");
-            params.addValue("fromDate", fromDate);
+        params.addValue("limit", size);
+        params.addValue("offset", offset);
+
+        LocalDate today = LocalDate.now(VN_ZONE);
+        List<CampaignSummary> items = jdbc.query(querySql, params, (rs, i) -> mapCampaignSummary(rs, today));
+
+        OffsetDateTime serverTime = OffsetDateTime.now(VN_ZONE);
+        return new PageResponse<>(items, page, size, totalItems, totalPages, serverTime);
+    }
+
+    private CampaignSummary mapCampaignSummary(ResultSet rs, LocalDate today) throws SQLException {
+        LocalDate start = rs.getDate("start_date").toLocalDate();
+        LocalDate end = rs.getDate("end_date").toLocalDate();
+        String rawStatus = rs.getString("status");
+
+        // Map status phù hợp UI: OPEN (đang mở), CLOSED (đóng đăng ký), COMPLETED (hết hạn)
+        String uiStatus;
+        if (end.isBefore(today)) {
+            uiStatus = "COMPLETED";
+        } else if ("CLOSED".equalsIgnoreCase(rawStatus)) {
+            uiStatus = "CLOSED";
+        } else {
+            uiStatus = "OPEN";
         }
-        if (toDate != null) {
-            sql.append(" AND c.end_date <= :toDate");
-            params.addValue("toDate", toDate);
-        }
 
-        sql.append(" GROUP BY c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status");
+        String desc = rs.getString("description");
+        int totalCap = rs.getInt("total_capacity");
+        int confirmed = rs.getInt("confirmed_count");
 
-        if (Boolean.TRUE.equals(hasSlots)) {
-            sql.append(" HAVING (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) > 0");
-        }
-
-        sql.append(" ORDER BY c.start_date ASC");
-
-        return jdbc.query(sql.toString(), params, (rs, i) -> new CampaignSummary(
+        return new CampaignSummary(
             UUID.fromString(rs.getString("id")),
             rs.getString("code"),
             rs.getString("title"),
-            rs.getString("description"),
+            desc,
+            desc,
             rs.getString("location"),
-            rs.getDate("start_date").toLocalDate(),
-            rs.getDate("end_date").toLocalDate(),
-            rs.getString("status"),
+            start,
+            end,
+            uiStatus,
             rs.getInt("total_shifts"),
-            rs.getInt("total_capacity"),
-            rs.getInt("confirmed_count"),
-            Math.max(0, rs.getInt("remaining_slots"))
+            totalCap,
+            confirmed,
+            Math.max(0, totalCap - confirmed),
+            "Chiến dịch tình nguyện",
+            Map.of("home", Collections.emptyMap(), "listing", Collections.emptyMap(), "cover", Collections.emptyMap()),
+            rs.getInt("version")
+        );
+    }
+
+    /**
+     * F03 / HM5 / AC03: Lấy chi tiết chiến dịch và danh sách ca trực.
+     * Chặn tuyệt đối chiến dịch DRAFT và ID không tồn tại (trả về Optional.empty() -> 404).
+     */
+    public Optional<CampaignPublicDetail> findPublicCampaignDetail(UUID campaignId) {
+        String campaignSql = """
+            SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version,
+                   COUNT(DISTINCT s.id) AS total_shifts,
+                   COALESCE(SUM(s.capacity), 0) AS total_capacity,
+                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
+                   (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) AS remaining_slots
+            FROM campaigns c
+            LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
+            LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
+            WHERE c.id = :campaignId AND c.status IN ('PUBLISHED', 'CLOSED')
+            GROUP BY c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version
+        """;
+
+        LocalDate today = LocalDate.now(VN_ZONE);
+        List<CampaignSummary> campList = jdbc.query(
+            campaignSql,
+            new MapSqlParameterSource("campaignId", campaignId),
+            (rs, i) -> mapCampaignSummary(rs, today)
+        );
+
+        if (campList.isEmpty()) {
+            return Optional.empty();
+        }
+
+        CampaignSummary campaign = campList.get(0);
+
+        // Lấy danh sách activities
+        String actSql = "SELECT id, name FROM activities WHERE campaign_id = :campaignId ORDER BY name ASC";
+        List<ActivityView> activities = jdbc.query(
+            actSql,
+            new MapSqlParameterSource("campaignId", campaignId),
+            (rs, i) -> new ActivityView(UUID.fromString(rs.getString("id")), rs.getString("name"))
+        );
+
+        // Lấy danh sách shifts kèm availability tính toán
+        String shiftSql = """
+            SELECT s.id, s.campaign_id, s.activity_id, s.name, s.location,
+                   s.start_time, s.end_time, s.registration_open_at, s.registration_close_at,
+                   s.transfer_cancel_deadline, s.capacity, s.status, s.version,
+                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count
+            FROM shifts s
+            LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
+            WHERE s.campaign_id = :campaignId
+            GROUP BY s.id, s.campaign_id, s.activity_id, s.name, s.location,
+                     s.start_time, s.end_time, s.registration_open_at, s.registration_close_at,
+                     s.transfer_cancel_deadline, s.capacity, s.status, s.version
+            ORDER BY s.start_time ASC
+        """;
+
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        List<ShiftPublicView> shifts = jdbc.query(
+            shiftSql,
+            new MapSqlParameterSource("campaignId", campaignId),
+            (rs, i) -> {
+                int cap = rs.getInt("capacity");
+                int conf = rs.getInt("confirmed_count");
+                String rawStatus = rs.getString("status");
+                OffsetDateTime start = rs.getObject("start_time", OffsetDateTime.class);
+                OffsetDateTime end = rs.getObject("end_time", OffsetDateTime.class);
+                OffsetDateTime regOpen = rs.getObject("registration_open_at", OffsetDateTime.class);
+                OffsetDateTime regClose = rs.getObject("registration_close_at", OffsetDateTime.class);
+                OffsetDateTime deadline = rs.getObject("transfer_cancel_deadline", OffsetDateTime.class);
+
+                ShiftAvailability availability = computeAvailability(
+                    rawStatus, campaign.status(), start, end, regOpen, regClose, cap, conf, now
+                );
+
+                String uiShiftStatus = "COMPLETED".equals(availability.code()) ? "COMPLETED" : rawStatus;
+
+                return new ShiftPublicView(
+                    UUID.fromString(rs.getString("id")),
+                    UUID.fromString(rs.getString("campaign_id")),
+                    rs.getString("activity_id") != null ? UUID.fromString(rs.getString("activity_id")) : null,
+                    rs.getString("name"),
+                    start,
+                    end,
+                    rs.getString("location"),
+                    cap,
+                    conf,
+                    uiShiftStatus,
+                    regOpen,
+                    regClose,
+                    deadline,
+                    rs.getInt("version"),
+                    availability
+                );
+            }
+        );
+
+        return Optional.of(new CampaignPublicDetail(
+            campaign,
+            null,
+            null,
+            null,
+            List.of(),
+            List.of(),
+            activities,
+            shifts,
+            now
         ));
+    }
+
+    private ShiftAvailability computeAvailability(
+        String shiftStatus,
+        String campaignStatus,
+        OffsetDateTime startTime,
+        OffsetDateTime endTime,
+        OffsetDateTime openAt,
+        OffsetDateTime closeAt,
+        int capacity,
+        int confirmed,
+        OffsetDateTime now
+    ) {
+        if ("CANCELLED".equalsIgnoreCase(shiftStatus)) {
+            return new ShiftAvailability(false, "CANCELLED", "Ca đã hủy", "Ca đã hủy để điều chỉnh phương án an toàn. Không nhận đăng ký.");
+        }
+        if ("COMPLETED".equalsIgnoreCase(shiftStatus) || (endTime != null && !now.isBefore(endTime))) {
+            return new ShiftAvailability(false, "COMPLETED", "Đã kết thúc", "Ca đã kết thúc, không nhận đăng ký mới.");
+        }
+        if (!"OPEN".equalsIgnoreCase(campaignStatus)) {
+            return new ShiftAvailability(false, "CAMPAIGN_CLOSED", "Chiến dịch đã đóng đăng ký", "Chiến dịch không tiếp nhận đăng ký mới.");
+        }
+        OffsetDateTime effectiveClose = closeAt;
+        if (startTime != null && (effectiveClose == null || startTime.isBefore(effectiveClose))) {
+            effectiveClose = startTime;
+        }
+        if (effectiveClose != null && !now.isBefore(effectiveClose)) {
+            return new ShiftAvailability(false, "EXPIRED", "Hết hạn đăng ký", "Đã hết hạn đăng ký hoặc ca đã bắt đầu. Vui lòng chọn ca khác.");
+        }
+        if (openAt != null && now.isBefore(openAt)) {
+            return new ShiftAvailability(false, "NOT_OPEN", "Chưa mở đăng ký", "Ca chưa đến thời điểm mở đăng ký.");
+        }
+        if (confirmed >= capacity) {
+            return new ShiftAvailability(false, "FULL", "Đã đủ chỗ", "Đã đủ " + capacity + " tình nguyện viên. Vui lòng chọn ca khác.");
+        }
+        return new ShiftAvailability(true, "OPEN", "Còn chỗ", null);
+    }
+
+    public List<CampaignSummary> findPublicCampaigns(LocalDate fromDate, LocalDate toDate, Boolean hasSlots) {
+        PageResponse<CampaignSummary> page = findPublicCampaignsPaged(null, fromDate, toDate, hasSlots, "start-asc", 1, 100);
+        return page.items();
     }
 
     public List<ShiftDetail> findShiftsByCampaign(UUID campaignId) {

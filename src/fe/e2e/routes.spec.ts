@@ -79,7 +79,6 @@ test("điều phối có đích mặc định, link dev duyệt được sáu HM
   });
   await page.goto("/dieu-phoi");
   await expect(page).toHaveURL(/\/dieu-phoi\/chien-dich$/);
-  await page.goto("/dieu-phoi/phan-quyen");
   const preview = page.getByRole("region", {
     name: "Kiểm router cho người phát triển",
   });
@@ -92,7 +91,7 @@ test("điều phối có đích mặc định, link dev duyệt được sáu HM
     "HM5 · Chi tiết chiến dịch",
     "HM6 · Xác nhận đăng ký ca",
   ]) {
-    await page.goto("/dieu-phoi/phan-quyen");
+    await page.goto("/dieu-phoi/chien-dich");
     await page.getByRole("link", { name: label, exact: true }).click();
     await expect(
       page.getByRole("heading", {

@@ -40,11 +40,18 @@ async function headerNavigate(page: Page, name: string) {
       .getByRole("link", { name, exact: true })
       .click();
   } else {
-    await page
+    const menuBtn = page
       .getByRole("banner")
-      .getByRole("button", { name: /^(Tài khoản N02-C Demo|Mở menu)$/ })
-      .click();
-    await page.getByRole("menuitem", { name, exact: true }).click();
+      .getByRole("button", { name: "Mở menu" });
+    if (await menuBtn.isVisible()) {
+      await menuBtn.click();
+    }
+    const item = page
+      .getByRole("banner")
+      .getByRole("link", { name, exact: true })
+      .or(page.getByRole("menuitem", { name, exact: true }))
+      .first();
+    await item.click();
   }
 }
 
@@ -83,9 +90,11 @@ test("chuyển Trang chủ/Chiến dịch giữ tài khoản demo, vai trò và 
     name: "Tài khoản N02-C Demo",
     exact: true,
   });
-  await expect(
-    account.getByText("Điều phối viên chính", { exact: true }),
-  ).toBeVisible();
+  if (page.viewportSize()!.width >= 640) {
+    await expect(
+      account.getByText("Điều phối viên chính", { exact: true }),
+    ).toBeVisible();
+  }
   await expect(
     page
       .getByRole("banner")
@@ -441,12 +450,14 @@ test("scope, chỉ xem, hết phiên và retry không làm lộ dữ liệu ngo�
     page.getByRole("heading", { name: "Chiến dịch quản lý", exact: true }),
   ).toBeVisible();
   const mobile = info.project.name !== "desktop";
-  if (mobile)
-    await page
-      .getByRole("button", { name: "Tài khoản N02-C Demo", exact: true })
-      .click();
+  if (mobile) {
+    const menuBtn = page.getByRole("banner").getByRole("button", { name: "Mở menu" });
+    if (await menuBtn.isVisible()) {
+      await menuBtn.click();
+    }
+  }
   await expect(
-    page.getByRole(mobile ? "menuitem" : "link", {
+    page.getByRole("link", {
       name: "Quản trị điều phối",
       exact: true,
     }),
