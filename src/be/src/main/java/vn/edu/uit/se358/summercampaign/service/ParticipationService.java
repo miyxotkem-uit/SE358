@@ -1,5 +1,6 @@
 package vn.edu.uit.se358.summercampaign.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -9,62 +10,303 @@ import vn.edu.uit.se358.summercampaign.repository.CampaignRepository;
 import vn.edu.uit.se358.summercampaign.repository.ParticipationRepository;
 import vn.edu.uit.se358.summercampaign.repository.ProfileRepository;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 public class ParticipationService {
     private final ProfileRepository profileRepo;
     private final CampaignRepository campaignRepo;
     private final ParticipationRepository participationRepo;
+    private final ObjectMapper objectMapper;
 
     public ParticipationService(ProfileRepository profileRepo, 
                                 CampaignRepository campaignRepo, 
-                                ParticipationRepository participationRepo) {
+                                ParticipationRepository participationRepo,
+                                ObjectMapper objectMapper) {
         this.profileRepo = profileRepo;
         this.campaignRepo = campaignRepo;
         this.participationRepo = participationRepo;
+        this.objectMapper = objectMapper;
     }
 
     public List<ParticipationRepository.RegistrationView> getMyRegistrations(UUID userId) {
         return participationRepo.findMyRegistrations(userId);
     }
 
+    public static String computeAvailability(
+        String shiftStatus,
+        String campaignStatus,
+        OffsetDateTime startTime,
+        OffsetDateTime endTime,
+        OffsetDateTime openAt,
+        OffsetDateTime closeAt,
+        int capacity,
+        int confirmed,
+        OffsetDateTime now
+    ) {
+        if ("CANCELLED".equalsIgnoreCase(shiftStatus)) {
+            return "CANCELLED";
+        }
+        if ("COMPLETED".equalsIgnoreCase(shiftStatus) || (endTime != null && !now.isBefore(endTime))) {
+            return "COMPLETED";
+        }
+        if (!"PUBLISHED".equalsIgnoreCase(campaignStatus)) {
+            return "CAMPAIGN_CLOSED";
+        }
+        OffsetDateTime effectiveClose = closeAt;
+        if (startTime != null && (effectiveClose == null || startTime.isBefore(effectiveClose))) {
+            effectiveClose = startTime;
+        }
+        if (effectiveClose != null && !now.isBefore(effectiveClose)) {
+            return "CLOSED";
+        }
+        if (openAt != null && now.isBefore(openAt)) {
+            return "NOT_OPEN";
+        }
+        if (confirmed >= capacity) {
+            return "FULL";
+        }
+        return "AVAILABLE";
+    }
+
+    public Map<String, Object> getShiftRegistrationView(UUID campaignId, UUID shiftId, UUID userId) {
+        Map<String, Object> row = participationRepo.findShiftForRegistration(campaignId, shiftId)
+            .orElseThrow(() -> new BusinessException("NOT_FOUND", "Ca tình nguyện hoặc chiến dịch không tồn tại.", HttpStatus.NOT_FOUND));
+
+        OffsetDateTime start = (OffsetDateTime) row.get("start_time");
+        OffsetDateTime end = (OffsetDateTime) row.get("end_time");
+        OffsetDateTime openAt = (OffsetDateTime) row.get("registration_open_at");
+        OffsetDateTime closeAt = (OffsetDateTime) row.get("registration_close_at");
+        OffsetDateTime deadline = (OffsetDateTime) row.get("transfer_cancel_deadline");
+        OffsetDateTime asOf = (OffsetDateTime) row.get("as_of");
+        if (asOf == null) asOf = OffsetDateTime.now();
+
+        int capacity = ((Number) row.get("capacity")).intValue();
+        int confirmed = ((Number) row.get("confirmed_count")).intValue();
+        String shiftStatus = (String) row.get("shift_status");
+        String campaignStatus = (String) row.get("campaign_status");
+
+        String availability = computeAvailability(
+            shiftStatus, campaignStatus, start, end, openAt, closeAt, capacity, confirmed, asOf
+        );
+
+        Map<String, Object> ownReg = null;
+        if (userId != null) {
+            var optOwn = participationRepo.findOwnRegistration(shiftId, userId);
+            if (optOwn.isPresent()) {
+                var o = optOwn.get();
+                OffsetDateTime createdAt = (OffsetDateTime) o.get("created_at");
+                ownReg = Map.of(
+                    "id", o.get("id").toString(),
+                    "campaignId", o.get("campaign_id").toString(),
+                    "shiftId", o.get("shift_id").toString(),
+                    "status", "CONFIRMED",
+                    "createdAt", createdAt != null ? createdAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME) : asOf.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                );
+            }
+        }
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("id", row.get("id").toString());
+        res.put("campaignId", row.get("campaign_id").toString());
+        res.put("campaignTitle", row.get("campaign_title"));
+        res.put("activityId", row.get("activity_id") != null ? row.get("activity_id").toString() : null);
+        res.put("name", row.get("name"));
+        res.put("location", row.get("location"));
+        res.put("startTime", start.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("endTime", end.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("registrationOpenAt", openAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("registrationCloseAt", closeAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("transferCancelDeadline", deadline.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("capacity", capacity);
+        res.put("confirmedCount", confirmed);
+        res.put("version", ((Number) row.get("version")).intValue());
+        res.put("status", shiftStatus);
+        res.put("availability", availability);
+        res.put("ownRegistration", ownReg);
+        res.put("asOf", asOf.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        return res;
+    }
+
     /**
-     * F04 - Đăng ký ca với Pessimistic Lock & Kiểm tra sức chứa, trùng lịch
+     * F04 / HM6 / AC01 -> AC07: Đăng ký nhận chỗ với Idempotency-Key và kiểm tra ràng buộc.
      */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public UUID registerShift(UUID userId, UUID shiftId) {
-        // 1. Khóa Profile người dùng
-        profileRepo.findByIdForUpdate(userId)
-            .orElseThrow(() -> new BusinessException("PROFILE_INACTIVE", "Hồ sơ không tồn tại hoặc bị khóa.", HttpStatus.FORBIDDEN));
+    public Map<String, Object> registerShift(UUID userId, UUID campaignId, UUID shiftId, String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 128) {
+            throw new BusinessException("VALIDATION_ERROR", "Idempotency-Key không hợp lệ hoặc thiếu.", HttpStatus.BAD_REQUEST);
+        }
 
-        // 2. Khóa Shift
+        String payloadFingerprint = sha256Hex(campaignId.toString() + ":" + shiftId.toString());
+
+        // AC04, AC05: Kiểm tra idempotency trong request_records
+        var existing = participationRepo.findRequestRecord(userId, idempotencyKey);
+        if (existing.isPresent()) {
+            var record = existing.get();
+            String storedHash = (String) record.get("payload_hash");
+            if (!payloadFingerprint.equals(storedHash)) {
+                throw new BusinessException("KEY_REUSED", "Idempotency-Key đã được sử dụng cho một yêu cầu khác.", HttpStatus.CONFLICT);
+            }
+            try {
+                return objectMapper.readValue((String) record.get("body"), Map.class);
+            } catch (Exception ex) {
+                throw new RuntimeException("Lỗi đọc kết quả idempotent từ database", ex);
+            }
+        }
+
+        // 1. Khóa Profile người dùng (AC06)
+        var profileOpt = profileRepo.findByIdForUpdate(userId);
+        if (profileOpt.isEmpty()) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "FORBIDDEN", "message", "Hồ sơ không tồn tại hoặc bị khóa."));
+        }
+        var profile = profileOpt.get();
+        if (!"VOLUNTEER".equals(profile.role()) || !"ACTIVE".equals(profile.status())) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "FORBIDDEN", "message", "Chỉ tài khoản tình nguyện viên đang hoạt động mới được đăng ký ca."));
+        }
+
+        // 2. Khóa Shift (AC02, AC06)
+        var shiftOpt = campaignRepo.findShiftByIdForUpdate(shiftId);
+        if (shiftOpt.isEmpty() || !shiftOpt.get().campaignId().equals(campaignId)) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "NOT_FOUND", "message", "Ca tình nguyện không tồn tại."));
+        }
+        var shift = shiftOpt.get();
+
+        // 3. Kiểm tra trạng thái Chiến dịch
+        var campOpt = campaignRepo.findPublicCampaignDetail(campaignId);
+        if (campOpt.isEmpty() || !"PUBLISHED".equals(campOpt.get().campaign().status())) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "CAMPAIGN_CLOSED", "message", "Chiến dịch chưa công bố hoặc đã kết thúc."));
+        }
+
+        // 4. Giờ DB hiện tại sau khi chờ khóa (AC06)
+        OffsetDateTime now = participationRepo.getDbCurrentTime();
+
+        // 5. Kiểm tra thời hạn mở / đóng ca
+        if (shift.status() != null && "CANCELLED".equalsIgnoreCase(shift.status())) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "CANCELLED", "message", "Ca tình nguyện đã bị hủy."));
+        }
+        if (shift.status() != null && "COMPLETED".equalsIgnoreCase(shift.status()) || (shift.endTime() != null && now.isAfter(shift.endTime()))) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "COMPLETED", "message", "Ca tình nguyện đã kết thúc."));
+        }
+        if (shift.registrationOpenAt() != null && now.isBefore(shift.registrationOpenAt())) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "NOT_OPEN", "message", "Ca chưa đến thời điểm mở đăng ký."));
+        }
+        OffsetDateTime effectiveClose = shift.registrationCloseAt();
+        if (shift.startTime() != null && (effectiveClose == null || shift.startTime().isBefore(effectiveClose))) {
+            effectiveClose = shift.startTime();
+        }
+        if (effectiveClose != null && !now.isBefore(effectiveClose)) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "CLOSED", "message", "Đã hết hạn đăng ký ca này."));
+        }
+
+        // 6. Kiểm tra sức chứa (Capacity - AC02)
+        if (shift.remainingSlots() <= 0) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "FULL", "message", "Ca đã đủ số lượng tình nguyện viên."));
+        }
+
+        // 7. Kiểm tra đã đăng ký ca này chưa
+        if (participationRepo.isAlreadyRegistered(userId, shiftId)) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "CONFLICT", "message", "Bạn đã đăng ký ca này."));
+        }
+
+        // 8. Kiểm tra trùng lịch (Schedule Conflict - AC03)
+        if (participationRepo.hasScheduleConflict(userId, shift.startTime(), shift.endTime(), null)) {
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", "CONFLICT", "message", "Bạn đã có lịch đăng ký trùng với thời gian ca này."));
+        }
+
+        // 9. Thêm mới Registration và Attendance trong cùng transaction (AC01)
+        UUID regId = UUID.randomUUID();
+        try {
+            participationRepo.insertRegistrationAndAttendance(regId, shiftId, campaignId, userId);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            String msg = ex.getMessage();
+            String code = "CONFLICT";
+            String text = "Dữ liệu đăng ký không hợp lệ.";
+            if (msg != null && msg.contains("capacity")) {
+                code = "FULL";
+                text = "Ca đã đủ số lượng tình nguyện viên.";
+            } else if (msg != null && msg.contains("overlap")) {
+                code = "CONFLICT";
+                text = "Bạn đã có lịch đăng ký trùng với thời gian ca này.";
+            } else if (msg != null && msg.contains("is not accepting registrations")) {
+                code = "CLOSED";
+                text = "Ca hiện không tiếp nhận đăng ký.";
+            }
+            return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
+                Map.of("status", "rejected", "code", code, "message", text));
+        }
+
+        // 10. Tạo RegistrationDTO và RegistrationShiftDTO
+        String nowIso = now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        Map<String, Object> regDto = Map.of(
+            "id", regId.toString(),
+            "campaignId", campaignId.toString(),
+            "shiftId", shiftId.toString(),
+            "status", "CONFIRMED",
+            "createdAt", nowIso
+        );
+
+        Map<String, Object> shiftDto = getShiftRegistrationView(campaignId, shiftId, userId);
+
+        Map<String, Object> outcome = Map.of(
+            "status", "confirmed",
+            "snapshot", Map.of(
+                "registration", regDto,
+                "shift", shiftDto
+            )
+        );
+
+        return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint, outcome);
+    }
+
+    private Map<String, Object> saveAndReturnOutcome(UUID userId, String idempotencyKey, UUID targetId, String payloadHash, Map<String, Object> outcome) {
+        try {
+            String bodyJson = objectMapper.writeValueAsString(outcome);
+            participationRepo.insertRequestRecord(userId, idempotencyKey, "HM6_REGISTER", targetId, payloadHash, 200, bodyJson);
+        } catch (Exception ex) {
+            throw new RuntimeException("Lỗi lưu receipt idempotent", ex);
+        }
+        return outcome;
+    }
+
+    public Map<String, Object> getOperation(UUID userId, String idempotencyKey) {
+        var existing = participationRepo.findRequestRecord(userId, idempotencyKey);
+        if (existing.isEmpty()) {
+            return Map.of("status", "unknown", "operationId", idempotencyKey);
+        }
+        try {
+            return objectMapper.readValue((String) existing.get().get("body"), Map.class);
+        } catch (Exception ex) {
+            return Map.of("status", "unknown", "operationId", idempotencyKey);
+        }
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public UUID registerShiftLegacy(UUID userId, UUID shiftId) {
         CampaignRepository.ShiftDetail shift = campaignRepo.findShiftByIdForUpdate(shiftId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Ca tình nguyện không tồn tại.", HttpStatus.NOT_FOUND));
-
-        OffsetDateTime now = OffsetDateTime.now();
-
-        // 3. Kiểm tra hạn đăng ký
-        if (now.isBefore(shift.registrationOpenAt()) || now.isAfter(shift.registrationCloseAt())) {
-            throw new BusinessException("REGISTRATION_NOT_OPEN", "Ca hiện không trong thời gian mở đăng ký.", HttpStatus.CONFLICT);
+        Map<String, Object> outcome = registerShift(userId, shift.campaignId(), shiftId, UUID.randomUUID().toString());
+        if ("confirmed".equals(outcome.get("status"))) {
+            Map<?, ?> snap = (Map<?, ?>) outcome.get("snapshot");
+            Map<?, ?> reg = (Map<?, ?>) snap.get("registration");
+            return UUID.fromString(reg.get("id").toString());
         }
-
-        // 4. Kiểm tra sức chứa (Capacity)
-        if (shift.remainingSlots() <= 0) {
-            throw new BusinessException("FULL", "Ca đã đủ số lượng tình nguyện viên.", HttpStatus.CONFLICT);
-        }
-
-        // 5. Kiểm tra trùng lịch (Schedule Conflict)
-        if (participationRepo.hasScheduleConflict(userId, shift.startTime(), shift.endTime(), null)) {
-            throw new BusinessException("SCHEDULE_CONFLICT", "Bạn đã có lịch đăng ký trùng với thời gian ca này.", HttpStatus.CONFLICT);
-        }
-
-        UUID regId = UUID.randomUUID();
-        participationRepo.insertRegistrationAndAttendance(regId, shiftId, shift.campaignId(), userId);
-        return regId;
+        throw new BusinessException((String) outcome.get("code"), (String) outcome.get("message"), HttpStatus.CONFLICT);
     }
 
     /**
@@ -88,5 +330,21 @@ public class ParticipationService {
         }
 
         participationRepo.cancelRegistration(registrationId, reason);
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] hash = md.digest(input.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

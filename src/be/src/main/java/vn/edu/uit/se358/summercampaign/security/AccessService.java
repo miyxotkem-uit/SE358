@@ -18,6 +18,16 @@ public class AccessService {
             throw new BusinessException("UNAUTHENTICATED","Vui lòng đăng nhập.",HttpStatus.UNAUTHORIZED);
         return UUID.fromString(auth.getName());
     }
+    public java.util.Optional<UUID> optionalUserId() {
+        var auth=SecurityContextHolder.getContext().getAuthentication();
+        if(auth==null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName()))
+            return java.util.Optional.empty();
+        try {
+            return java.util.Optional.of(UUID.fromString(auth.getName()));
+        } catch (Exception e) {
+            return java.util.Optional.empty();
+        }
+    }
     public AccountRepository.Account current() {
         var profile=accounts.byId(userId()).orElseThrow(()->new BusinessException(
             "PROFILE_NOT_FOUND","Chưa có hồ sơ liên kết với Supabase Auth. Kiểm tra trigger đồng bộ hồ sơ.",HttpStatus.NOT_FOUND));

@@ -9,8 +9,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import vn.edu.uit.se358.summercampaign.service.ParticipationService;
 
 /**
  * Integration Test kết nối trực tiếp với Database thật (Supabase / PostgreSQL).
@@ -114,5 +120,79 @@ public class PublicCampaignIntegrationTest {
         } else {
             System.out.println(">>> [INFO] Database Supabase chưa có record PUBLISHED nào để test chi tiết.");
         }
+    }
+
+    @Test
+    @DisplayName("F04 / AC01, AC06: Kiểm tra ma trận tính trạng thái khả dụng của ca (computeAvailability)")
+    void testComputeAvailability_Matrix() {
+        OffsetDateTime now = OffsetDateTime.parse("2026-07-15T10:00:00+07:00");
+        OffsetDateTime start = OffsetDateTime.parse("2026-07-20T08:00:00+07:00");
+        OffsetDateTime end = OffsetDateTime.parse("2026-07-20T17:00:00+07:00");
+        OffsetDateTime openAt = OffsetDateTime.parse("2026-07-01T00:00:00+07:00");
+        OffsetDateTime closeAt = OffsetDateTime.parse("2026-07-19T23:59:59+07:00");
+
+        // 1. Ca bị hủy
+        assertEquals("CANCELLED", ParticipationService.computeAvailability(
+            "CANCELLED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, now));
+
+        // 2. Ca đã hoàn thành
+        assertEquals("COMPLETED", ParticipationService.computeAvailability(
+            "COMPLETED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, now));
+
+        // 3. Thời điểm hiện tại đã sau giờ kết thúc ca -> COMPLETED
+        assertEquals("COMPLETED", ParticipationService.computeAvailability(
+            "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, end.plusHours(1)));
+
+        // 4. Chiến dịch chưa mở hoặc đã đóng
+        assertEquals("CAMPAIGN_CLOSED", ParticipationService.computeAvailability(
+            "SCHEDULED", "CLOSED", start, end, openAt, closeAt, 10, 0, now));
+        assertEquals("CAMPAIGN_CLOSED", ParticipationService.computeAvailability(
+            "SCHEDULED", "DRAFT", start, end, openAt, closeAt, 10, 0, now));
+
+        // 5. Ca chưa đến giờ mở đăng ký
+        assertEquals("NOT_OPEN", ParticipationService.computeAvailability(
+            "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, openAt.minusDays(1)));
+
+        // 6. Ca đã hết hạn đăng ký
+        assertEquals("CLOSED", ParticipationService.computeAvailability(
+            "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, closeAt.plusHours(1)));
+
+        // 7. Ca đã đầy chỗ
+        assertEquals("FULL", ParticipationService.computeAvailability(
+            "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 10, now));
+
+        // 8. Ca còn chỗ và trong thời gian đăng ký hợp lệ
+        assertEquals("AVAILABLE", ParticipationService.computeAvailability(
+            "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 5, now));
+    }
+
+    @Test
+    @DisplayName("F04 / AC01, AC06: Snapshot ca không tồn tại trả về 404 NOT_FOUND")
+    void testShiftRegistrationSnapshot_NotFound_Returns404() throws Exception {
+        UUID fakeCampaign = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID fakeShift = UUID.fromString("00000000-0000-0000-0000-000000000002");
+
+        mockMvc.perform(get("/api/v1/public/campaigns/" + fakeCampaign + "/shifts/" + fakeShift + "/registration"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.error").value("NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("F04 / AC05: Đăng ký ca không có token xác thực bị từ chối 401 UNAUTHENTICATED")
+    void testRegisterShift_Unauthenticated_Returns401() throws Exception {
+        mockMvc.perform(post("/api/v1/registrations")
+                .header("Idempotency-Key", "test-key-123")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"campaignId\":\"" + UUID.randomUUID() + "\",\"shiftId\":\"" + UUID.randomUUID() + "\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error").value("UNAUTHENTICATED"));
+    }
+
+    @Test
+    @DisplayName("F04 / AC07: Tra cứu thao tác theo key khi chưa xác thực bị từ chối 401 UNAUTHENTICATED")
+    void testGetOperation_Unauthenticated_Returns401() throws Exception {
+        mockMvc.perform(get("/api/v1/registrations/operations/test-key-123"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.error").value("UNAUTHENTICATED"));
     }
 }
