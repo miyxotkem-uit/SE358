@@ -18,7 +18,7 @@ import {
   LeaveDialog,
   SnapshotTime,
 } from "../Hm4UI";
-import { dateTime, toVietnamInput } from "../presentation";
+import { dateOnly, dateTime, toVietnamInput } from "../presentation";
 import {
   emptyShift,
   validateShift,
@@ -37,8 +37,23 @@ const timeFields = [
 function initialDraft(
   shift: ManagedShift | undefined,
   activityId: string | null,
+  campaign?: { startDate: string | null; endDate: string | null },
 ): ShiftDraft {
-  if (!shift) return { ...emptyShift, activityId };
+  if (!shift) {
+    const defaultStart = campaign?.startDate ? `${campaign.startDate}T08:00` : "";
+    const defaultEnd = campaign?.startDate ? `${campaign.startDate}T11:30` : "";
+    const defaultRegOpen = campaign?.startDate ? `${campaign.startDate}T00:00` : "";
+    const defaultRegClose = campaign?.startDate ? `${campaign.startDate}T07:00` : "";
+    return {
+      ...emptyShift,
+      activityId,
+      startsAt: defaultStart,
+      endsAt: defaultEnd,
+      registrationOpensAt: defaultRegOpen,
+      registrationClosesAt: defaultRegClose,
+      transferCancelDeadline: defaultRegClose,
+    };
+  }
   return {
     name: shift.name,
     location: shift.location,
@@ -68,7 +83,7 @@ export default function ShiftFormPage({
 }) {
   const { campaign } = snapshot;
   const navigate = useNavigate();
-  const [original] = useState(() => initialDraft(shift, activityId));
+  const [original] = useState(() => initialDraft(shift, activityId, campaign));
   const [draft, setDraft] = useState(original);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [reloadOpen, setReloadOpen] = useState(false);
@@ -93,6 +108,14 @@ export default function ShiftFormPage({
   const update = (key: keyof ShiftDraft, value: string | null) =>
     setDraft((current) => ({ ...current, [key]: value }));
   const fieldError = (name: string) => errors[name] ?? command.fields[name];
+
+  const campaignMin = campaign.startDate
+    ? `${campaign.startDate}T00:00`
+    : undefined;
+  const campaignMax = campaign.endDate
+    ? `${campaign.endDate}T23:59`
+    : undefined;
+
   function submit() {
     const values = Object.fromEntries(
       timeFields.map((key) => [
@@ -133,6 +156,8 @@ export default function ShiftFormPage({
     label: string,
     type: "text" | "number" | "datetime-local" = "text",
     hint?: string,
+    min?: string,
+    max?: string,
   ) => (
     <FieldInput
       name={key}
@@ -146,6 +171,8 @@ export default function ShiftFormPage({
       }
       error={fieldError(key)}
       hint={hint}
+      min={min}
+      max={max}
     />
   );
   return (
@@ -202,8 +229,26 @@ export default function ShiftFormPage({
               />
             </div>
             <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-              {field("startsAt", "Bắt đầu ca", "datetime-local")}
-              {field("endsAt", "Kết thúc ca", "datetime-local")}
+              {field(
+                "startsAt",
+                "Bắt đầu ca",
+                "datetime-local",
+                campaign.startDate && campaign.endDate
+                  ? `Khung ngày chiến dịch: ${dateOnly(campaign.startDate)} - ${dateOnly(campaign.endDate)}`
+                  : undefined,
+                campaignMin,
+                campaignMax,
+              )}
+              {field(
+                "endsAt",
+                "Kết thúc ca",
+                "datetime-local",
+                campaign.startDate && campaign.endDate
+                  ? `Sau bắt đầu ca, trước ${dateOnly(campaign.endDate)}`
+                  : undefined,
+                draft.startsAt || campaignMin,
+                campaignMax,
+              )}
             </div>
             {field("location", "Địa điểm / điểm hẹn")}
           </fieldset>
@@ -212,14 +257,30 @@ export default function ShiftFormPage({
               Đăng ký và sức chứa
             </legend>
             <div className="grid min-w-0 gap-5 sm:grid-cols-2">
-              {field("registrationOpensAt", "Mở đăng ký", "datetime-local")}
-              {field("registrationClosesAt", "Đóng đăng ký", "datetime-local")}
+              {field(
+                "registrationOpensAt",
+                "Mở đăng ký",
+                "datetime-local",
+                undefined,
+                undefined,
+                draft.startsAt || campaignMax,
+              )}
+              {field(
+                "registrationClosesAt",
+                "Đóng đăng ký",
+                "datetime-local",
+                undefined,
+                draft.registrationOpensAt || undefined,
+                draft.startsAt || campaignMax,
+              )}
             </div>
             {field(
               "transferCancelDeadline",
               "Hạn đổi/hủy đăng ký",
               "datetime-local",
               "Một thời hạn dùng chung cho đổi ca và hủy đăng ký của tình nguyện viên; khác hạn điều phối hủy ca.",
+              draft.registrationOpensAt || undefined,
+              draft.startsAt || campaignMax,
             )}
             {field(
               "capacity",

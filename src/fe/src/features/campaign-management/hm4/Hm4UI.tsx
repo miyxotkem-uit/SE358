@@ -126,6 +126,8 @@ export function FieldInput({
   type = "text",
   multiline,
   required = true,
+  min,
+  max,
 }: {
   name: string;
   label: string;
@@ -137,6 +139,8 @@ export function FieldInput({
   type?: "text" | "number" | "datetime-local";
   multiline?: boolean;
   required?: boolean;
+  min?: string;
+  max?: string;
 }) {
   const id = useId();
   const aria = {
@@ -171,6 +175,8 @@ export function FieldInput({
           {...aria}
           type={type}
           step={type === "number" ? "1" : undefined}
+          min={min}
+          max={max}
           value={value}
           onValueChange={onChange}
         />
