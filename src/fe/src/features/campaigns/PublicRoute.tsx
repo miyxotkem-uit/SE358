@@ -8,18 +8,23 @@ import CampaignListPage from "./CampaignListPage";
 import CampaignDetailPage from "./CampaignDetailPage";
 import type { PublicDependencies } from "./contracts";
 
+import type { SiteHeaderProps } from "@/components/layout/SiteHeader";
+
 export default function PublicRoute({
   dependencies: supplied,
   previewControls,
+  headerProps,
 }: {
   dependencies?: PublicDependencies;
   previewControls?: ReactNode;
+  headerProps?: SiteHeaderProps;
 }) {
   const context = useOutletContext<
     { publicCatalog?: PublicDependencies } | undefined
   >();
   const dependencies = supplied ?? context?.publicCatalog;
   const { pathname } = useLocation();
+  const activeHeader = headerProps ?? dependencies?.header;
   return (
     <SiteLayout
       fullWidth
@@ -28,7 +33,7 @@ export default function PublicRoute({
         { id: "campaigns", label: "Chiến dịch", to: paths.campaigns },
       ]}
       loginTo={paths.login}
-      {...dependencies?.header}
+      {...activeHeader}
       footerProps={{
         compact: false,
         copyright: "© 2027 Mùa Hè Xanh. Cổng thông tin dành cho sinh viên.",
