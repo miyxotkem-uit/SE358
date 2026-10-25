@@ -74,17 +74,36 @@ public class ParticipationService {
         return "AVAILABLE";
     }
 
+    private static OffsetDateTime toOffsetDateTime(Object val) {
+        if (val == null) return null;
+        java.time.ZoneOffset vnOffset = java.time.ZoneOffset.ofHours(7);
+        if (val instanceof OffsetDateTime odt) {
+            return odt.withOffsetSameInstant(vnOffset);
+        }
+        if (val instanceof java.sql.Timestamp ts) {
+            return ts.toInstant().atOffset(vnOffset);
+        }
+        if (val instanceof java.time.Instant inst) {
+            return inst.atOffset(vnOffset);
+        }
+        return OffsetDateTime.parse(val.toString()).withOffsetSameInstant(vnOffset);
+    }
+
+    private static String formatIsoOffset(OffsetDateTime odt) {
+        return odt.withOffsetSameInstant(java.time.ZoneOffset.ofHours(7)).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+    }
+
     public Map<String, Object> getShiftRegistrationView(UUID campaignId, UUID shiftId, UUID userId) {
         Map<String, Object> row = participationRepo.findShiftForRegistration(campaignId, shiftId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Ca tình nguyện hoặc chiến dịch không tồn tại.", HttpStatus.NOT_FOUND));
 
-        OffsetDateTime start = (OffsetDateTime) row.get("start_time");
-        OffsetDateTime end = (OffsetDateTime) row.get("end_time");
-        OffsetDateTime openAt = (OffsetDateTime) row.get("registration_open_at");
-        OffsetDateTime closeAt = (OffsetDateTime) row.get("registration_close_at");
-        OffsetDateTime deadline = (OffsetDateTime) row.get("transfer_cancel_deadline");
-        OffsetDateTime asOf = (OffsetDateTime) row.get("as_of");
-        if (asOf == null) asOf = OffsetDateTime.now();
+        OffsetDateTime start = toOffsetDateTime(row.get("start_time"));
+        OffsetDateTime end = toOffsetDateTime(row.get("end_time"));
+        OffsetDateTime openAt = toOffsetDateTime(row.get("registration_open_at"));
+        OffsetDateTime closeAt = toOffsetDateTime(row.get("registration_close_at"));
+        OffsetDateTime deadline = toOffsetDateTime(row.get("transfer_cancel_deadline"));
+        OffsetDateTime asOf = toOffsetDateTime(row.get("as_of"));
+        if (asOf == null) asOf = OffsetDateTime.now(java.time.ZoneOffset.ofHours(7));
 
         int capacity = ((Number) row.get("capacity")).intValue();
         int confirmed = ((Number) row.get("confirmed_count")).intValue();
@@ -100,13 +119,13 @@ public class ParticipationService {
             var optOwn = participationRepo.findOwnRegistration(shiftId, userId);
             if (optOwn.isPresent()) {
                 var o = optOwn.get();
-                OffsetDateTime createdAt = (OffsetDateTime) o.get("created_at");
+                OffsetDateTime createdAt = toOffsetDateTime(o.get("created_at"));
                 ownReg = Map.of(
                     "id", o.get("id").toString(),
                     "campaignId", o.get("campaign_id").toString(),
                     "shiftId", o.get("shift_id").toString(),
                     "status", "CONFIRMED",
-                    "createdAt", createdAt != null ? createdAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME) : asOf.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                    "createdAt", createdAt != null ? formatIsoOffset(createdAt) : formatIsoOffset(asOf)
                 );
             }
         }
@@ -118,18 +137,18 @@ public class ParticipationService {
         res.put("activityId", row.get("activity_id") != null ? row.get("activity_id").toString() : null);
         res.put("name", row.get("name"));
         res.put("location", row.get("location"));
-        res.put("startTime", start.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        res.put("endTime", end.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        res.put("registrationOpenAt", openAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        res.put("registrationCloseAt", closeAt.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-        res.put("transferCancelDeadline", deadline.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("startTime", formatIsoOffset(start));
+        res.put("endTime", formatIsoOffset(end));
+        res.put("registrationOpenAt", formatIsoOffset(openAt));
+        res.put("registrationCloseAt", formatIsoOffset(closeAt));
+        res.put("transferCancelDeadline", formatIsoOffset(deadline));
         res.put("capacity", capacity);
         res.put("confirmedCount", confirmed);
         res.put("version", ((Number) row.get("version")).intValue());
         res.put("status", shiftStatus);
         res.put("availability", availability);
         res.put("ownRegistration", ownReg);
-        res.put("asOf", asOf.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        res.put("asOf", formatIsoOffset(asOf));
         return res;
     }
 

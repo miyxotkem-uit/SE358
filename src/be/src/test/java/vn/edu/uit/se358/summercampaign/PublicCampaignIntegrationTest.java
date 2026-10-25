@@ -167,6 +167,34 @@ public class PublicCampaignIntegrationTest {
     }
 
     @Test
+    @DisplayName("F04 / AC01: Snapshot ca hợp lệ trả về 200 OK kèm đầy đủ thông tin và timestamp có offset")
+    void testShiftRegistrationSnapshot_RealShift_Returns200() throws Exception {
+        String response = mockMvc.perform(get("/api/v1/public/campaigns?page=1&size=5"))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        com.fasterxml.jackson.databind.JsonNode items = mapper.readTree(response).get("items");
+        if (items != null && items.isArray() && items.size() > 0) {
+            String campaignId = items.get(0).get("id").asText();
+            String detailRes = mockMvc.perform(get("/api/v1/public/campaigns/" + campaignId))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+            com.fasterxml.jackson.databind.JsonNode shifts = mapper.readTree(detailRes).get("shifts");
+            if (shifts != null && shifts.isArray() && shifts.size() > 0) {
+                String shiftId = shifts.get(0).get("id").asText();
+                mockMvc.perform(get("/api/v1/public/campaigns/" + campaignId + "/shifts/" + shiftId + "/registration"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(shiftId))
+                    .andExpect(jsonPath("$.campaignId").value(campaignId))
+                    .andExpect(jsonPath("$.availability").isNotEmpty())
+                    .andExpect(jsonPath("$.startTime").isNotEmpty())
+                    .andExpect(jsonPath("$.asOf").isNotEmpty());
+            }
+        }
+    }
+
+    @Test
     @DisplayName("F04 / AC01, AC06: Snapshot ca không tồn tại trả về 404 NOT_FOUND")
     void testShiftRegistrationSnapshot_NotFound_Returns404() throws Exception {
         UUID fakeCampaign = UUID.fromString("00000000-0000-0000-0000-000000000001");

@@ -136,7 +136,8 @@ public class ParticipationRepository {
     }
 
     public OffsetDateTime getDbCurrentTime() {
-        return jdbc.queryForObject("SELECT CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'", new MapSqlParameterSource(), OffsetDateTime.class);
+        OffsetDateTime odt = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP", new MapSqlParameterSource(), OffsetDateTime.class);
+        return odt != null ? odt.withOffsetSameInstant(java.time.ZoneOffset.ofHours(7)) : OffsetDateTime.now(java.time.ZoneOffset.ofHours(7));
     }
 
     public boolean isAlreadyRegistered(UUID userId, UUID shiftId) {
@@ -152,14 +153,34 @@ public class ParticipationRepository {
                    s.registration_open_at, s.registration_close_at, s.transfer_cancel_deadline,
                    s.capacity, s.status AS shift_status, s.version,
                    (SELECT COUNT(*) FROM registrations r WHERE r.shift_id = s.id AND r.status = 'CONFIRMED') AS confirmed_count,
-                   (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh') AS as_of
+                   CURRENT_TIMESTAMP AS as_of
             FROM shifts s
             JOIN campaigns c ON s.campaign_id = c.id
             WHERE s.id = :shiftId AND s.campaign_id = :campaignId AND c.status IN ('PUBLISHED', 'CLOSED')
         """;
-        List<Map<String, Object>> list = jdbc.queryForList(sql, new MapSqlParameterSource()
+        List<Map<String, Object>> list = jdbc.query(sql, new MapSqlParameterSource()
             .addValue("shiftId", shiftId)
-            .addValue("campaignId", campaignId));
+            .addValue("campaignId", campaignId), (rs, i) -> {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("id", UUID.fromString(rs.getString("id")));
+            m.put("campaign_id", UUID.fromString(rs.getString("campaign_id")));
+            m.put("campaign_title", rs.getString("campaign_title"));
+            m.put("campaign_status", rs.getString("campaign_status"));
+            m.put("activity_id", rs.getString("activity_id") != null ? UUID.fromString(rs.getString("activity_id")) : null);
+            m.put("name", rs.getString("name"));
+            m.put("location", rs.getString("location"));
+            m.put("start_time", rs.getObject("start_time", OffsetDateTime.class));
+            m.put("end_time", rs.getObject("end_time", OffsetDateTime.class));
+            m.put("registration_open_at", rs.getObject("registration_open_at", OffsetDateTime.class));
+            m.put("registration_close_at", rs.getObject("registration_close_at", OffsetDateTime.class));
+            m.put("transfer_cancel_deadline", rs.getObject("transfer_cancel_deadline", OffsetDateTime.class));
+            m.put("capacity", rs.getInt("capacity"));
+            m.put("shift_status", rs.getString("shift_status"));
+            m.put("version", rs.getInt("version"));
+            m.put("confirmed_count", rs.getInt("confirmed_count"));
+            m.put("as_of", rs.getObject("as_of", OffsetDateTime.class));
+            return m;
+        });
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
 
@@ -170,9 +191,17 @@ public class ParticipationRepository {
             WHERE shift_id = :shiftId AND user_id = :userId AND status = 'CONFIRMED'
             LIMIT 1
         """;
-        List<Map<String, Object>> list = jdbc.queryForList(sql, new MapSqlParameterSource()
+        List<Map<String, Object>> list = jdbc.query(sql, new MapSqlParameterSource()
             .addValue("shiftId", shiftId)
-            .addValue("userId", userId));
+            .addValue("userId", userId), (rs, i) -> {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("id", UUID.fromString(rs.getString("id")));
+            m.put("campaign_id", UUID.fromString(rs.getString("campaign_id")));
+            m.put("shift_id", UUID.fromString(rs.getString("shift_id")));
+            m.put("status", rs.getString("status"));
+            m.put("created_at", rs.getObject("created_at", OffsetDateTime.class));
+            return m;
+        });
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
 
