@@ -15,34 +15,39 @@ export function createBrowserServices() {
     const key =
       import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
       import.meta.env.VITE_SUPABASE_ANON_KEY;
-    if (url && key && import.meta.env.VITE_AUTH_MODE !== "mock") {
-      const client = createClient(url, key, {
-        auth: {
-          flowType: "pkce",
-          detectSessionInUrl: false,
-          persistSession: true,
-          autoRefreshToken: true,
-        },
-      });
-      const api = createApiClient(
-        createApiConfig(
-          import.meta.env.VITE_API_BASE_URL ||
-            `${window.location.origin}/api/v1`,
-        ),
-        {
-          getAccessToken: async () => {
-            const { data, error } = await client.auth.getSession();
-            if (error) throw error;
-            return data.session?.access_token ?? null;
+    const isPlaceholder = (val?: string) => !val || val.includes("<") || val.includes("your-project");
+    if (url && key && !isPlaceholder(url) && !isPlaceholder(key) && import.meta.env.VITE_AUTH_MODE !== "mock") {
+      try {
+        const client = createClient(url, key, {
+          auth: {
+            flowType: "pkce",
+            detectSessionInUrl: false,
+            persistSession: true,
+            autoRefreshToken: true,
           },
-        },
-      );
-      const auth = createSupabaseAuth({
-        auth: client.auth,
-        api,
-        callbackUrl: new URL(paths.authCallback, window.location.origin).href,
-      });
-      return { auth, permissions: createHttpPermissionService(api) };
+        });
+        const api = createApiClient(
+          createApiConfig(
+            import.meta.env.VITE_API_BASE_URL ||
+              `${window.location.origin}/api/v1`,
+          ),
+          {
+            getAccessToken: async () => {
+              const { data, error } = await client.auth.getSession();
+              if (error) throw error;
+              return data.session?.access_token ?? null;
+            },
+          },
+        );
+        const auth = createSupabaseAuth({
+          auth: client.auth,
+          api,
+          callbackUrl: new URL(paths.authCallback, window.location.origin).href,
+        });
+        return { auth, permissions: createHttpPermissionService(api) };
+      } catch (err) {
+        console.warn("Lỗi khởi tạo Supabase Client:", err);
+      }
     }
     const unavailable = async (): Promise<never> => {
       throw new AuthError(
