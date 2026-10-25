@@ -66,21 +66,34 @@ public class ParticipationRepository {
     }
 
     public boolean hasScheduleConflict(UUID userId, OffsetDateTime start, OffsetDateTime end, UUID excludeShiftId) {
-        String sql = """
+        String sql = excludeShiftId == null ? """
             SELECT COUNT(*)
             FROM registrations r
             JOIN shifts s ON r.shift_id = s.id
             WHERE r.user_id = :userId
               AND r.status = 'CONFIRMED'
-              AND (:excludeShiftId IS NULL OR s.id != :excludeShiftId)
+              AND s.status != 'CANCELLED'
+              AND s.start_time < :end
+              AND :start < s.end_time
+        """ : """
+            SELECT COUNT(*)
+            FROM registrations r
+            JOIN shifts s ON r.shift_id = s.id
+            WHERE r.user_id = :userId
+              AND r.status = 'CONFIRMED'
+              AND s.status != 'CANCELLED'
+              AND s.id != :excludeShiftId
               AND s.start_time < :end
               AND :start < s.end_time
         """;
-        Integer count = jdbc.queryForObject(sql, new MapSqlParameterSource()
+        MapSqlParameterSource params = new MapSqlParameterSource()
             .addValue("userId", userId)
             .addValue("start", start)
-            .addValue("end", end)
-            .addValue("excludeShiftId", excludeShiftId), Integer.class);
+            .addValue("end", end);
+        if (excludeShiftId != null) {
+            params.addValue("excludeShiftId", excludeShiftId);
+        }
+        Integer count = jdbc.queryForObject(sql, params, Integer.class);
         return count != null && count > 0;
     }
 

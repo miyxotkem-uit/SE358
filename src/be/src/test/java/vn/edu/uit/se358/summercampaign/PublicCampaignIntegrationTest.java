@@ -216,6 +216,49 @@ public class PublicCampaignIntegrationTest {
             .andExpect(jsonPath("$.error").value("UNAUTHENTICATED"));
     }
 
+    @Autowired
+    private vn.edu.uit.se358.summercampaign.repository.ParticipationRepository participationRepo;
+
+    @Autowired
+    private ParticipationService participationService;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @Test
+    @DisplayName("F04 / AC03: Kiểm tra trùng lịch với excludeShiftId = null không gây lỗi SQL")
+    void testHasScheduleConflict_NullExcludeShiftId_Success() {
+        boolean conflict = participationRepo.hasScheduleConflict(
+            UUID.randomUUID(),
+            OffsetDateTime.parse("2026-10-27T08:00:00+07:00"),
+            OffsetDateTime.parse("2026-10-27T12:00:00+07:00"),
+            null
+        );
+        assertEquals(false, conflict);
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.test.annotation.Rollback
+    @DisplayName("F04 / AC01: Kiểm tra luồng registerShift thực tế (tự động rollback sau test)")
+    void testRegisterShift_RealDbWithRollback_Success() {
+        var profiles = jdbcTemplate.queryForList("SELECT id, email, role, status FROM profiles");
+        System.out.println(">>> [DEBUG] Profiles in DB: " + profiles);
+        var requests = jdbcTemplate.queryForList("SELECT actor_id, request_key, action_type, response_status, response_body::text FROM request_records ORDER BY created_at DESC LIMIT 5");
+        System.out.println(">>> [DEBUG] Recent request_records in DB: " + requests);
+
+        var volunteer = profiles.stream()
+            .filter(p -> "VOLUNTEER".equals(p.get("role")) && "ACTIVE".equals(p.get("status")))
+            .findFirst();
+        if (volunteer.isPresent()) {
+            UUID userId = (UUID) volunteer.get().get("id");
+            UUID campaignId = UUID.fromString("07a7753e-2e67-4aa4-8289-e5bf88959097");
+            UUID shiftId = UUID.fromString("3bf75d6a-44f8-4815-8766-eced4b668e68");
+            var outcome = participationService.registerShift(userId, campaignId, shiftId, "test-idem-" + UUID.randomUUID());
+            System.out.println(">>> [DEBUG] registerShift outcome: " + outcome);
+        }
+    }
+
     @Test
     @DisplayName("F04 / AC07: Tra cứu thao tác theo key khi chưa xác thực bị từ chối 401 UNAUTHENTICATED")
     void testGetOperation_Unauthenticated_Returns401() throws Exception {
