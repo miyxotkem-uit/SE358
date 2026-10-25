@@ -55,7 +55,7 @@ public class ParticipationService {
         if ("COMPLETED".equalsIgnoreCase(shiftStatus) || (endTime != null && !now.isBefore(endTime))) {
             return "COMPLETED";
         }
-        if (!"PUBLISHED".equalsIgnoreCase(campaignStatus)) {
+        if (!"PUBLISHED".equalsIgnoreCase(campaignStatus) && !"OPEN".equalsIgnoreCase(campaignStatus)) {
             return "CAMPAIGN_CLOSED";
         }
         OffsetDateTime effectiveClose = closeAt;
@@ -181,7 +181,7 @@ public class ParticipationService {
 
         // 3. Kiểm tra trạng thái Chiến dịch
         var campOpt = campaignRepo.findPublicCampaignDetail(campaignId);
-        if (campOpt.isEmpty() || !"PUBLISHED".equals(campOpt.get().campaign().status())) {
+        if (campOpt.isEmpty() || (!"OPEN".equalsIgnoreCase(campOpt.get().campaign().status()) && !"PUBLISHED".equalsIgnoreCase(campOpt.get().campaign().status()))) {
             return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
                 Map.of("status", "rejected", "code", "CAMPAIGN_CLOSED", "message", "Chiến dịch chưa công bố hoặc đã kết thúc."));
         }

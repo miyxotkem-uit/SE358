@@ -114,14 +114,11 @@ public class PublicCampaignController {
         @PathVariable UUID shiftId,
         @RequestHeader(value = "X-User-Id", required = false) String headerUserId
     ) {
-        UUID userId = null;
-        if (headerUserId != null && !headerUserId.isBlank()) {
+        UUID userId = accessService.optionalUserId().orElse(null);
+        if (userId == null && headerUserId != null && !headerUserId.isBlank()) {
             try {
                 userId = UUID.fromString(headerUserId);
             } catch (Exception ignored) {}
-        }
-        if (userId == null) {
-            userId = accessService.optionalUserId().orElse(null);
         }
         return ResponseEntity.ok(participationService.getShiftRegistrationView(campaignId, shiftId, userId));
     }

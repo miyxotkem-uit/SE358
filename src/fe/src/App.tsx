@@ -6,16 +6,16 @@ import { createBrowserServices } from "@/features/auth/composition";
 import { useVolunteerSession } from "@/features/auth/session-context";
 import PermissionHost from "@/features/permissions/PermissionHost";
 import { RegistrationProvider } from "@/features/registrations/RegistrationProvider";
-import {
-  registrationSessionFromAuth,
-  unconfiguredRegistrationService,
-} from "@/features/registrations/composition";
+import { registrationSessionFromAuth } from "@/features/registrations/composition";
 
-const { auth, permissions } = createBrowserServices();
+const { auth, permissions, registrations } = createBrowserServices();
 
-const RegistrationDevHost = import.meta.env.DEV
-  ? lazy(() => import("@/dev/RegistrationDevHost"))
-  : null;
+const RegistrationDevHost =
+  import.meta.env.DEV &&
+  (import.meta.env.VITE_REGISTRATION_MODE === "mock" ||
+    import.meta.env.VITE_USE_MOCK === "true")
+    ? lazy(() => import("@/dev/RegistrationDevHost"))
+    : null;
 
 function RegistrationHost({ children }: { children: ReactNode }) {
   const { session, logout } = useVolunteerSession();
@@ -48,7 +48,7 @@ function RegistrationHost({ children }: { children: ReactNode }) {
   return (
     <RegistrationProvider
       session={registrationSession}
-      service={unconfiguredRegistrationService}
+      service={registrations}
       onLogout={() => {
         void logout();
       }}

@@ -7,6 +7,8 @@ import { createSupabaseAuth } from "./supabase-auth";
 import { paths } from "@/routes/paths";
 import { createHttpPermissionService } from "@/services/permissions/http";
 import { unconfiguredPermissionService } from "@/features/permissions/composition";
+import { createHttpRegistrationService } from "@/services/registrations/http";
+import { unconfiguredRegistrationService } from "@/features/registrations/composition";
 
 /** Mock is an explicit development option; never silently fall back from real Auth. */
 export function createBrowserServices() {
@@ -44,7 +46,11 @@ export function createBrowserServices() {
           api,
           callbackUrl: new URL(paths.authCallback, window.location.origin).href,
         });
-        return { auth, permissions: createHttpPermissionService(api) };
+        return {
+          auth,
+          permissions: createHttpPermissionService(api),
+          registrations: createHttpRegistrationService(api),
+        };
       } catch (err) {
         console.warn("Lỗi khởi tạo Supabase Client:", err);
       }
@@ -68,7 +74,11 @@ export function createBrowserServices() {
       resetPassword: unavailable,
       logout: unavailable,
     };
-    return { auth, permissions: unconfiguredPermissionService };
+    return {
+      auth,
+      permissions: unconfiguredPermissionService,
+      registrations: unconfiguredRegistrationService,
+    };
   }
   const auth = createMockAuth({
     storage: {
@@ -83,5 +93,9 @@ export function createBrowserServices() {
       return () => window.removeEventListener("storage", onStorage);
     },
   });
-  return { auth, permissions: unconfiguredPermissionService };
+  return {
+    auth,
+    permissions: unconfiguredPermissionService,
+    registrations: unconfiguredRegistrationService,
+  };
 }

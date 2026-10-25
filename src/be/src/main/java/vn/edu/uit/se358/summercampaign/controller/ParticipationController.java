@@ -22,6 +22,10 @@ public class ParticipationController {
     }
 
     private UUID resolveUserId(String headerUserId) {
+        var jwtUser = accessService.optionalUserId();
+        if (jwtUser.isPresent()) {
+            return jwtUser.get();
+        }
         if (headerUserId != null && !headerUserId.isBlank()) {
             try {
                 return UUID.fromString(headerUserId);

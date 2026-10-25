@@ -105,6 +105,8 @@ export function AppRoutes() {
   return renderTree();
 }
 
+const defaultCatalogService = createHttpCatalogService();
+
 function RouteTree({
   publicDemo,
   hm3Demo,
@@ -135,16 +137,21 @@ function RouteTree({
   };
 
   const defaultDependencies = {
-    service: createHttpCatalogService(),
+    service: defaultCatalogService,
+    header: headerProps,
     onSelectShift: async (selected: {
       campaignId: string;
       shiftId: string;
     }) => {
-      const returnTo = shiftRegistrationPath(
+      const target = shiftRegistrationPath(
         selected.campaignId,
         selected.shiftId,
       );
-      navigate(`${paths.login}?returnTo=${encodeURIComponent(returnTo)}`);
+      if (headerProps.session?.status === "active") {
+        navigate(target);
+      } else {
+        navigate(`${paths.login}?returnTo=${encodeURIComponent(target)}`);
+      }
     },
   };
 
