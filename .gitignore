@@ -38,12 +38,6 @@ coverage/
 *.local
 *.tsbuildinfo
 
-# Test & Cache
-.playwright-mcp/
-playwright-report/
-test-results/
-.npm-cache/
-
 # Java & Maven
 target/
 *.class

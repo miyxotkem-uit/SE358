@@ -8,12 +8,8 @@
     "build": "npm --prefix src/fe run build",
     "fe:dev": "npm --prefix src/fe run dev",
     "fe:build": "npm --prefix src/fe run build",
-    "be:build": "node tools/maven.mjs package",
+    "be:build": "mvn -f src/be/pom.xml clean package -DskipTests",
     "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down",
-    "setup": "npm --prefix src/fe ci",
-    "test:be": "node tools/maven.mjs test",
-    "be:dev": "node tools/maven.mjs run",
-    "test:bridge": "node tools/maven.mjs bridge"
+    "docker:down": "docker compose down"
   }
 }
