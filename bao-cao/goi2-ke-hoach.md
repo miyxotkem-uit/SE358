@@ -1,132 +1,141 @@
 # Kế hoạch dự án
 
-N02 · ĐT-E3 · N02-A Vận hành và chi phí, N02-B Chủ sản phẩm, N02-C Vận hành và chi phí, N02-D Phụ trách chất lượng, N02-E Phụ trách chất lượng + Quản trị dự án
+N02 · ĐT-E3 Cổng thông tin cho chiến dịch tình nguyện mùa hè · N02-A Vận hành và chi phí, N02-B Chủ sản phẩm, N02-C Vận hành và chi phí, N02-D Phụ trách chất lượng, N02-E Phụ trách chất lượng và Quản trị dự án (Sprint 1)
 
 ## 1. Điều lệ dự án
 
 ### 1.1. Mục tiêu
-Phát triển và triển khai thành công một cổng thông tin trực tuyến trong 9 tuần, cho phép tình nguyện viên đăng ký, điều phối viên quản lý thông tin dễ dàng và nhà tài trợ theo dõi được các số liệu tác động của chiến dịch.
+
+Trong 9 tuần trước ngày phát động, đưa vào hoạt động một cổng thông tin để điều phối viên công bố chiến dịch và ca, tình nguyện viên tự đăng ký đúng chỗ, nhà tài trợ xem số liệu đã công bố; sau khi nhóm rút, người không rành công nghệ vẫn tự vận hành các tác vụ thường ngày.
 
 ### 1.2. Phạm vi sơ bộ
-Hệ thống gồm 6 module và 7 tính năng trọng tâm (F01–F07) thuộc phạm vi sản phẩm khả thi tối thiểu (MVP):
-- **M1 — Tài khoản & Phân quyền (F01):** Đăng ký, đăng nhập, khôi phục tài khoản qua email; phân quyền Điều phối viên chính, Điều phối viên thường và Tình nguyện viên; bảo vệ phiên qua JWT.
-- **M2 — Quản lý Chiến dịch & Ca tình nguyện (F02):** Tạo, chỉnh sửa chiến dịch, hoạt động và các ca; quản lý trạng thái nháp (DRAFT), công bố (PUBLISHED), đóng nhận đăng ký và hủy ca kèm thông báo lý do.
-- **M2 — Cổng tra cứu công khai (F03):** Trang chủ giới thiệu chiến dịch, xem thông tin chi tiết và bộ lọc ca theo ngày/tình trạng chỗ trống qua API công khai mà không đòi hỏi đăng nhập.
-- **M3 — Đăng ký ca tình nguyện (F04):** Đăng ký giới hạn sức chứa, chống tranh chỗ đồng thời, kiểm tra xung đột trùng lịch; xuất danh sách tình nguyện viên ra file Excel/CSV cho điều phối viên.
-- **M4 — Lịch cá nhân & Điều chỉnh ca (F05):** Tình nguyện viên xem lịch ca đã đăng ký, thực hiện đổi ca (trong cùng chiến dịch) và hủy ca theo thời hạn quy định.
-- **M5 — Điểm danh theo ca (F06):** Điều phối viên ghi nhận điểm danh (có mặt / vắng), cập nhật kết quả có lưu lý do, chốt và mở lại điểm danh theo ca.
-- **M6 — Báo cáo & Thống kê tác động (F07):** Dashboard trực quan hiển thị tiến độ và chỉ số (lượt đăng ký, tỷ lệ hoàn tất), tạo bản chụp số liệu (snapshot tĩnh), xuất file XLSX và công bố báo cáo cho Nhà tài trợ.
-- **Tài liệu chuyển giao:** Video hoặc cẩm nang hướng dẫn sử dụng không đòi hỏi kiến thức IT chuyên sâu.
 
-**Ranh giới ngoài phạm vi (Ngoài MVP):** Không triển khai quyên góp/thanh toán trực tuyến, chứng nhận điện tử, danh sách chờ tự động (waitlist), quét mã QR điểm danh, tin nhắn SMS/email marketing hàng loạt và ứng dụng di động riêng.
+Bảy tính năng người dùng thấy được (trong khoảng 5–8 của môn học), chia 6 module:
+
+| Mã | Module | Tính năng |
+|---|---|---|
+| F01 | M1 Tài khoản | Đăng ký, đăng nhập, xác minh email; phân quyền điều phối chính, điều phối viên, tình nguyện viên |
+| F02 | M2 Chiến dịch | Tạo/sửa chiến dịch, hoạt động, ca; trạng thái nháp → công bố → đóng; hủy ca có lý do |
+| F03 | M2 Cổng công khai | Tra cứu chiến dịch/ca, lọc theo ngày và tình trạng còn chỗ, không cần đăng nhập |
+| F04 | M3 Đăng ký | Đăng ký ca giới hạn sức chứa, chống tranh chỗ đồng thời và trùng lịch; điều phối xem/xuất danh sách |
+| F05 | M4 Lịch cá nhân | Xem lịch, đổi ca trong cùng chiến dịch, hủy trước hạn |
+| F06 | M5 Điểm danh | Ghi có mặt/vắng, sửa có lý do, chốt và mở lại theo ca |
+| F07 | M6 Báo cáo | Chỉ số chiến dịch, snapshot, xuất XLSX, công bố cho nhà tài trợ |
+
+Phần có độ phức tạp thật là F04: nhiều người tranh chỗ cuối cùng, một người đăng ký hai ca trùng giờ, gửi lặp khi mất mạng. Sản phẩm chuyển giao kèm cẩm nang hoặc video cho người không chuyên IT.
+
+Ngoài phạm vi: quyên góp/thanh toán trực tuyến, chứng nhận điện tử, danh sách chờ, điểm danh QR, SMS/email hàng loạt, ứng dụng di động, tuyển chọn nhiều vòng.
 
 ### 1.3. Mốc chính
 
-| Mốc | Thời gian | Kết quả dự kiến |
-|---|---|---|
-| Hoàn tất Sprint 0 | Cuối tuần 4 | Khung chạy được, README đã được thử, backlog và kế hoạch Sprint 1 |
-| Hoàn tất Sprint 1 | Cuối tuần 6 | Luồng công bố chiến dịch và nhận đăng ký chạy được |
-| Hoàn tất Sprint 2 | Cuối tuần 8 | Quản lý, duyệt và phân công tình nguyện viên |
-| Hoàn tất Sprint 3 | Cuối tuần 10 | Báo cáo, thống kê và sản phẩm ổn định |
-| Hoàn thiện bàn giao | Tuần 11–12 | Kiểm thử, hướng dẫn vận hành, backlog còn lại |
-| Bàn giao cuối | Đầu tuần 13 | Gói 6 và sản phẩm cuối |
+| Mốc | Thời gian | Kết quả | Hạng mục |
+|---|---|---|---|
+| Sprint 0 | Tuần 3–4 | Khung FE/BE/DB chạy được, README đã có người ngoài thử, backlog và kế hoạch Sprint 1 | #1 |
+| Sprint 1 | Tuần 5–6 | F01–F04 lõi: tài khoản, chiến dịch/ca, tra cứu, đăng ký giữ chỗ an toàn | #2–#7 |
+| Sprint 2 | Tuần 7–8 | Xuất danh sách đăng ký, F05–F07 | #8–#11 |
+| Sprint 3 | Tuần 9–10 | Hồi quy F01–F07, xử lý review chéo và phiếu sự cố | #12 |
+| Hoàn thiện | Tuần 11–12 | README bàn giao, cẩm nang, backlog còn lại | #13 |
+| Bàn giao | Đầu tuần 13 | Gói 6 | — |
+
+Ngày phát động thực tế của chiến dịch chưa được xác nhận; khi có, nhóm ánh xạ lại đường găng và ghi vào Sổ NKQĐ.
 
 ### 1.4. Trần ngân sách và trần token
-- **Trần ngân sách:** 110.000.000 VNĐ. Phần lớn ngân sách tập trung vào thiết kế, tích hợp và triển khai. Tối thiểu hóa chi phí hạ tầng (hosting/domain) ở mức dưới 1.000.000 VNĐ/tháng.
-- **Trần token:** 100.000 API requests/tháng cho các dịch vụ backend as a service (BaaS) và Database (như Supabase hoặc Firebase) thuộc gói miễn phí/giá rẻ (nằm trong định mức trần 5% tương đương 5.500.000 VNĐ).
+
+- **Trần ngân sách đề tài:** 110.000.000 đ. Chi phí phát triển tính theo AC = giờ công × 150.000 đ + token/API thật + hạ tầng thật.
+- **Trần công cụ AI và token phát triển:** 5% × 110.000.000 đ = **5.500.000 đ** cho cả dự án. Chi phí thực ghi ở dòng "Token (đồng)" của từng PR và tổng hợp từ Sổ Ước lượng; công cụ bậc miễn phí ghi 0 đ. Công cụ đang dùng: Claude Code, Antigravity. <!-- điền: bậc sử dụng (miễn phí/trả phí) và giới hạn phiên/ngày của từng công cụ như đã khai ở Gói 1 -->
+- **Chi phí vận hành sau bàn giao** (tách khỏi trần token): mục tiêu dưới 1.000.000 đ/tháng. Phương án cơ sở Render Starter (7 USD) + Supabase Pro (25 USD) = 32 USD/tháng, khoảng 832.000 đ với tỷ giá giả định 26.000 đ/USD (giá tra ngày 19/10/2026), chưa gồm tên miền và phí phát sinh. Chỉ thuê sau khi đạt kiểm thử; chưa phát sinh chi phí hạ tầng.
 
 ### 1.5. Tiêu chí thành công đã làm rõ
-- Cổng thông tin đi vào hoạt động ổn định và không gặp sự cố sập server trước hoặc trong ngày phát động.
-- Điều phối viên (người không rành công nghệ) tự thay đổi được text/hình ảnh và xuất được danh sách TNV trong vòng dưới 3 phút mà không cần can thiệp code.
-- Chi phí duy trì hạ tầng sau khi dự án kết thúc không vượt quá mức ngân sách phi lợi nhuận cho phép (đã định tuyến dùng các dịch vụ miễn phí hoặc chi phí cực thấp).
+
+Định nghĩa thành công của đề bài là "chiến dịch chạy được và người không rành công nghệ vẫn tự vận hành được sau khi nhóm rút". Nhóm đo bằng:
+
+| # | Tiêu chí | Cách đo | Ngưỡng |
+|---|---|---|---|
+| S1 | Chiến dịch chạy được | Luồng công bố → tra cứu → đăng ký → điểm danh → báo cáo chạy trên bản phát hành bằng dữ liệu tổng hợp | Đủ F01–F07; tối thiểu 4 tính năng có hành vi thật ở Gói 6 |
+| S2 | Không sai chỗ | Ca T01 (hai người tranh chỗ cuối) và T02 (một người đăng ký hai ca trùng giờ) | 0 trường hợp vượt sức chứa hoặc trùng lịch |
+| S3 | Người không chuyên tự vận hành | Người tiếp nhận làm theo cẩm nang: sửa nội dung chiến dịch, xuất danh sách | Mỗi tác vụ dưới 3 phút, không sửa mã, không cần quyền quản trị nền tảng |
+| S4 | Chi phí duy trì thấp | Tổng hóa đơn tháng của phương án được chọn | Dưới 1.000.000 đ/tháng |
 
 ## 2. Các bên liên quan
 
-### 2.1. Danh sách các bên liên quan
-- **Chủ sản phẩm / Giảng viên** (Quyền lực Cao, Quan tâm Cao): Người quyết định xét duyệt phạm vi dự án, nghiệm thu sản phẩm cuối cùng và đánh giá quá trình làm việc.
-- **Điều phối viên chính / Điều phối viên** (Quyền lực Cao, Quan tâm Cao): Nhóm người trực tiếp sử dụng hệ thống để tạo chiến dịch, quản lý ca đăng ký, duyệt điểm danh, xuất danh sách và công bố báo cáo số liệu.
-- **Tình nguyện viên** (Quyền lực Thấp, Quan tâm Cao): Người dùng cuối thao tác đăng ký tài khoản, tìm kiếm chiến dịch, ghi danh vào các ca, theo dõi và hủy/đổi lịch cá nhân.
-- **Nhà tài trợ** (Quyền lực Vừa, Quan tâm Thấp/Vừa): Những người truy cập cổng thông tin để xem báo cáo thống kê, tỷ lệ hoàn tất và các số liệu chiến dịch đã được công bố.
-- **Người tiếp nhận vận hành** (Quyền lực Vừa, Quan tâm Cao): Cá nhân hoặc đội ngũ (không chuyên IT) sẽ nhận bàn giao hệ thống và duy trì các công việc quản trị sau khi dự án kết thúc.
-- **Nhóm phát triển** (Quyền lực Vừa, Quan tâm Cao): Những thành viên trực tiếp thực thi mã nguồn, kiểm thử, tích hợp các module quản lý chiến dịch và triển khai hệ thống.
+| Bên liên quan | Quyền lực | Quan tâm | Điều họ cần | Cách làm việc |
+|---|---|---|---|---|
+| Giảng viên | Cao | Cao | Quy trình đúng, bằng chứng thật | Nộp đúng thẻ, hỏi tại TH1/TH2 |
+| Chủ sản phẩm (N02-B) | Cao | Cao | Ưu tiên backlog, nghiệm thu theo tiêu chí | Chốt cam kết đầu sprint, nghiệm thu từng hạng mục |
+| Điều phối viên chiến dịch (persona) | Cao | Cao | Ít thời gian, không rành công nghệ: tạo ca, xem/xuất danh sách nhanh | Thử giao diện từ Sprint 1, thử cẩm nang ở Sprint 3 |
+| Tình nguyện viên (persona) | Thấp | Cao | Tìm ca, đăng ký chắc chắn có chỗ, đổi/hủy dễ | Kiểm thử luồng đăng ký và F05 |
+| Nhà tài trợ (persona) | Trung bình | Thấp | Xem số liệu tác động đã công bố, không cần tài khoản | Thông báo khi có báo cáo F07 |
+| Người tiếp nhận vận hành | Trung bình | Cao | Tự làm tác vụ thường ngày, biết đầu mối khi sự cố | Diễn tập bàn giao tuần 11–12 |
+| Nhóm review chéo (nhóm liền sau trong cụm) | Thấp | Trung bình | Đọc được mã và tài liệu | Cấp quyền đọc, trả lời từng phát hiện ở Gói 5 |
 
-### 2.2. Ma trận Quyền lực – Quan tâm
+**Ma trận quyền lực – quan tâm**
 
-| Quyền lực \ Quan tâm | Quan tâm Thấp / Vừa | Quan tâm Cao |
+| | Quan tâm thấp | Quan tâm cao |
 |---|---|---|
-| **Quyền lực Cao** | *(Không có)* | Chủ sản phẩm / Giảng viên<br>Điều phối viên chính / Điều phối viên |
-| **Quyền lực Vừa** | Nhà tài trợ | Người tiếp nhận vận hành<br>Nhóm phát triển |
-| **Quyền lực Thấp** | *(Không có)* | Tình nguyện viên |
+| **Quyền lực cao** | Giữ hài lòng: — | Quản lý chặt: Giảng viên, Chủ sản phẩm, Điều phối viên |
+| **Quyền lực thấp–trung bình** | Theo dõi: Nhà tài trợ, Nhóm review chéo | Thông báo đầy đủ: Tình nguyện viên, Người tiếp nhận vận hành |
 
 ## 3. Cách tiếp cận
 
-### 3.1. Cách tiếp cận đã chọn
-Sử dụng mô hình Agile/Scrum kết hợp chiến lược Buy-vs-Build thiên về sử dụng các nền tảng BaaS (Backend-as-a-Service) hoặc Headless CMS (như WordPress API, Strapi, hoặc Supabase).
+**Quy trình:** Scrum, ba sprint hai tuần. Chọn cách thích ứng vì một số quy tắc nghiệp vụ (hạn đổi/hủy, ma trận quyền, định nghĩa chỉ số) chưa chốt và còn ba đợt phiếu sự cố có thể đổi phạm vi; làm F04 sớm ở Sprint 1 để lộ rủi ro lõi trước.
 
-### 3.2. Căn cứ chọn
-- **Ngân sách & Thời gian eo hẹp (110 triệu, 9 tuần):** Không đủ thời gian và tiền bạc để tự code toàn bộ hệ thống từ đầu. Tận dụng BaaS/DB có sẵn giúp cắt giảm 60% thời gian làm hạ tầng dữ liệu và admin panel, cho phép nhóm tập trung vào Frontend (Trải nghiệm người dùng) và xử lý tranh chấp nghiệp vụ trên Java API.
-- **Yêu cầu của Điều phối viên:** Không rành công nghệ và không có IT hỗ trợ sau chuyển giao. Hệ thống có sẵn giao diện trực quan, thao tác xuất danh sách rõ ràng là lựa chọn an toàn và khả thi nhất để họ tự vận hành.
-- **Bảo trì & Toàn vẹn dữ liệu:** Tự động hóa kiểm tra dữ liệu và bảo mật phiên, đồng thời các quy tắc tranh chỗ được khóa chặt ở tầng DB, đáp ứng hoàn hảo tiêu chí "không có người vận hành chuyên trách".
+**Giải pháp kỹ thuật:** cân nhắc ba phương án theo ba ràng buộc của E3 (tiền ít, phải chạy trước ngày phát động, không có người vận hành chuyên trách).
+
+| Phương án | Được | Mất | Kết luận |
+|---|---|---|---|
+| A. CMS/biểu mẫu có sẵn (WordPress + plugin, Google Forms + Sheets) | Rẻ, nhanh, giao diện quản trị sẵn | Không bảo đảm chống vượt chỗ/trùng lịch khi đăng ký đồng thời; quyền theo chiến dịch và điểm danh phải vá bằng plugin | Loại: không đáp ứng F04 |
+| B. Supabase thuần, frontend gọi thẳng DB/RPC với RLS | Ít mã, chi phí thấp | Quy tắc khóa, chống gửi lặp nằm trong hàm SQL/RLS, khó kiểm thử tự động; RLS sai là lộ dữ liệu cá nhân | Loại |
+| C. Mua dịch vụ quản lý cho DB/Auth, tự xây API nghiệp vụ | Không tự xây mật khẩu/phiên; nghiệp vụ F04 nằm trong transaction kiểm thử được | Thêm chi phí hosting Java (khoảng 7 USD/tháng) và một thành phần phải bàn giao | **Chọn** |
+
+Phương án C: React + TypeScript + Vite (giao diện) → Java 21 + Spring Boot REST API (quyền, trạng thái, transaction, Idempotency-Key) → PostgreSQL trên Supabase, Supabase Auth cho đăng nhập; Flyway quản lý schema. Căn cứ: dịch vụ quản lý giảm việc vận hành cho người tiếp nhận; khóa và constraint của PostgreSQL trong một transaction bảo vệ chỗ kể cả khi chạy nhiều tiến trình; kiểm thử được bằng JUnit/Testcontainers. Rủi ro còn lại là ai giữ tài khoản và thanh toán sau bàn giao, được theo dõi trong sổ rủi ro Gói 4.
 
 ## 4. Định nghĩa Hoàn thành
 
-Để một tính năng hoặc một Sprint được coi là hoàn thành (Definition of Done), các tiêu chí sau phải được đáp ứng:
-- Giao diện React phải kết nối thành công với API Java và database thật trên môi trường thử nghiệm bằng tài khoản/dữ liệu tổng hợp.
-- Server backend phải thực hiện việc kiểm tra đầu vào, kiểm tra quyền và xác thực trạng thái.
-- Phải có migration (Flyway), constraint, hợp đồng lỗi rõ ràng và các ca kiểm thử tương ứng cho phần thay đổi.
-- Cơ chế chống gửi lặp: Các thao tác ghi nhạy cảm (đăng ký, đổi ca, điểm danh) phải hỗ trợ `Idempotency-Key` và bảng `RequestRecord` để tránh tạo trùng khi mạng gián đoạn.
-- Các luồng đồng thời (như tranh chỗ ca tình nguyện) phải được kiểm chứng chạy bằng nhiều transaction/kết nối PostgreSQL với đồng bộ thời điểm.
-- Không còn các lỗi nghiêm trọng đã biết: làm vượt số chỗ, mất đăng ký, sửa dữ liệu trái quy tắc hoặc làm lộ dữ liệu cá nhân (PII), lỗi IDOR.
-- Mỗi thành viên phải làm việc trên nhánh riêng, qua review chéo và do con người merge sau khi kiểm tra. Chủ sản phẩm phải nghiệm thu bằng kết quả thực tế.
-- Tài liệu README/API được cập nhật đầy đủ và có một lệnh kiểm thử in ra được số ca đạt/hỏng.
+Một hạng mục chỉ được đóng khi đạt đủ:
+
+| # | Điều kiện | Cách kiểm |
+|---|---|---|
+| D1 | Đạt mọi tiêu chí Cho trước – Khi – Thì của hạng mục | Chủ sản phẩm chạy thử từng tiêu chí trước khi đóng Issue |
+| D2 | Giao diện gọi API Java và PostgreSQL thật trên môi trường thử, dữ liệu tổng hợp; mock không thay tích hợp | Người review chạy theo README |
+| D3 | Backend kiểm đầu vào, quyền và trạng thái; lỗi trả mã rõ ràng | Có ca kiểm thử cho truy cập trái quyền và đầu vào sai |
+| D4 | Thay đổi schema qua migration Flyway; có constraint tương ứng | Migration chạy được trên DB rỗng |
+| D5 | Lệnh ghi nhạy cảm (đăng ký, đổi ca, điểm danh) dùng Idempotency-Key; luồng tranh chỗ kiểm bằng nhiều kết nối PostgreSQL đồng thời | Ca T01–T03 đạt |
+| D6 | Không còn lỗi đã biết làm vượt chỗ, mất đăng ký, sửa dữ liệu đã chốt trái quy tắc hoặc lộ dữ liệu cá nhân | Không có Issue lỗi mức nghiêm trọng đang mở cho hạng mục |
+| D7 | Làm trên nhánh riêng; PR theo mẫu có ba thông tin, `Đóng #`, số liệu thực tế và log tác tử; `kiem-pr` đạt | Kiểm tra tự động trên PR |
+| D8 | Thành viên khác người điều khiển đọc diff, chạy thử và duyệt; con người merge | Lịch sử duyệt trên PR |
+| D9 | README và một lệnh kiểm thử in số ca đạt/hỏng được cập nhật | Người review chạy lệnh |
 
 ## 5. Kế hoạch Sprint 1
 
-### 5.1. Lộ trình ba sprint phát triển
-- **Sprint 1 (Tuần 5–6):** Triển khai F01–F04: Từ tài khoản, tạo ca, công bố chiến dịch đến đăng ký tranh chỗ và xuất danh sách cho điều phối.
-- **Sprint 2 (Tuần 7–8):** Triển khai F05–F07: Đổi/hủy ca, điểm danh theo ca, tạo snapshot và công bố báo cáo số liệu chiến dịch.
-- **Sprint 3 (Tuần 9–10):** Ổn định toàn bộ F01–F07, chạy bộ hồi quy T01–T18, xử lý phiếu sự cố và kiểm chứng bàn giao.
+**Mục tiêu (tuần 5–6):** điều phối viên tạo và công bố ca, tình nguyện viên tra cứu và đăng ký được ca có giới hạn chỗ an toàn, chạy thật qua API Java và PostgreSQL.
 
-### 5.2. Mục tiêu và kế hoạch chi tiết Sprint 1
-Nằm trong tuần 5 và tuần 6 của môn học, Sprint 1 tập trung vào luồng công bố đến nhận đăng ký:
-- **Phạm vi đề xuất:** Hoàn thành các tính năng từ F01 đến F04.
-- **Kế hoạch Tuần 5:** Hoàn thiện module tài khoản (F01), ma trận quyền và quản lý chiến dịch (F02). Dựng module tra cứu (F03) trên API công khai và phát triển tính năng đăng ký (F04) dựa trên kết quả khung Sprint 0. Định nghĩa các DTO/lỗi và dữ liệu dùng chung.
-- **Kế hoạch Tuần 6:** Tích hợp F03 vào F04 và hoàn thiện danh sách xuất XLSX cho điều phối viên. Kiểm thử các ca tranh chỗ, trùng lịch, lỗi nháp/IDOR và chuẩn bị một bản chạy được vào cuối sprint.
-- **Tiêu chí mục tiêu:** Các tính năng F01–F04 phải có hành vi chạy thật qua API Java/DB. Hệ thống không lộ dữ liệu nháp trái quyền và vượt qua các ca kiểm thử trọng tâm (T01–T04, T08, T10–T11, T13).
-
-### 5.3. Phân vai và phân công hạng mục
-
-Phân vai thành viên nhóm N02:
-
-| Mã thành viên | Tài khoản GitHub | Vai trò đảm nhiệm |
-|---|---|---|
-| N02-A | innguyen | Vận hành và chi phí |
-| N02-B | nha-blip | Chủ sản phẩm |
-| N02-C | PeterBrr | Vận hành và chi phí |
-| N02-D | akdark2xx6 | Phụ trách chất lượng |
-| N02-E | miyxotkem | Phụ trách chất lượng + Quản trị dự án |
-
-Phân công các hạng mục trong Sprint 1:
-
-| Mã hạng mục | Tên hạng mục | Mô tả và tiêu chí chấp nhận | Người phụ trách | Người review |
+| Thứ tự | Hạng mục | Ước lượng thấp/khả năng nhất/cao (giờ) | Phụ trách | Review |
 |---|---|---|---|---|
-| F01 | Quản lý tài khoản và phân quyền | Quản lý phiên đăng nhập tình nguyện viên / điều phối viên, ma trận quyền và phân vai bảo mật | N02-A | N02-B |
-| F02 | Quản lý chiến dịch và tạo ca | Tạo chiến dịch, quản lý ca đăng ký, xuất bản công bố chiến dịch | N02-C | N02-D |
-| F03 | Tra cứu chiến dịch công khai | Trang chủ tìm kiếm chiến dịch, danh sách ca và thông tin chi tiết qua API | N02-D | N02-E |
-| F04 | Đăng ký tranh chỗ và xuất danh sách | Ghi danh ca tình nguyện, kiểm soát tranh chỗ đồng thời qua DB lock/transaction, xuất file XLSX cho điều phối | N02-E | N02-A |
+| 1 | #2 HM1 Đăng ký và đăng nhập (F01) | 3 / 5 / 8 | N02-A | N02-B |
+| 2 | #3 HM2 Phân quyền tình nguyện viên và điều phối viên (F01) | 4 / 6 / 10 | N02-A | N02-B |
+| 3 | #4 HM3 Quản lý chiến dịch và hoạt động (F02) | 4 / 6 / 9 | N02-E | N02-D |
+| 4 | #5 HM4 Quản lý và công bố ca hoạt động (F02) | 4 / 6 / 10 | N02-E | N02-D |
+| 5 | #6 HM5 Tra cứu và lọc cơ hội tình nguyện (F03) | 3 / 5 / 7 | N02-D | N02-E |
+| 6 | #7 HM6 Đăng ký ca và xác nhận chỗ an toàn (F04) | 6 / 9 / 14 | N02-E | N02-A |
+| | **Tổng** | **24 / 37 / 58** | | |
+
+Thứ tự ưu tiên theo phụ thuộc: F01 (danh tính, quyền) → F02 (chiến dịch, ca) → F03 → F04. F04 là rủi ro lớn nhất nên thử tranh chỗ ngay từ tuần 5 trên dữ liệu tổng hợp, không chờ xong giao diện F03. Xuất danh sách đăng ký (#8) để Sprint 2.
+
+- **Tuần 5:** #2, #3 và #4 xong trước giữa tuần để mở đường cho #5; chạy phiếu sự cố đợt 1 ngay khi có mã đợt.
+- **Tuần 6:** #6, #7; kiểm T01–T04, T08, T10–T11, T13; bản chạy được cuối sprint, nghiệm thu, retro.
+
+Một phần mã HM1–HM6 đã được làm trước (PR #15–#20) rồi được gỡ khỏi `main` ở PR #22 để nộp Gói 2 trước; mã còn ở nhánh `archive/sprint1-before-goi2`. Trong Sprint 1, mỗi hạng mục được tích hợp lại qua PR mới, review và nghiệm thu theo Mục 4.
+
+Quản trị dự án luân phiên: Sprint 1 N02-E. <!-- điền: người giữ vai Quản trị dự án ở Sprint 2 và Sprint 3 (phải khác nhau, đủ ba lượt) -->
 
 ## 6. Bằng chứng Sprint 0
 
-- **Khung chạy được:**
-  - *Frontend:* Ứng dụng React + TypeScript + Vite + Tailwind CSS với các luồng công khai và tình nguyện viên (mock fixtures). Chạy bằng lệnh `cd frontend && npm install && npm run dev` tại `http://localhost:5173`.
-  - *Backend & Cơ sở dữ liệu:* Khung Spring Boot 3 + Java 17 + PostgreSQL, thiết lập qua Docker Compose. Chạy bằng `docker-compose up -d` và `./mvnw spring-boot:run`.
-  - *Kiểm thử tự động:* Bộ kiểm thử tích hợp chạy bằng lệnh `node --experimental-strip-types --test src/features/registrations/volunteer-store.test.ts` trong thư mục `frontend`, kết quả 17/17 ca đạt (0 lỗi).
-- **PR và nhánh liên quan:**
-  - Nhánh frontend: `feat/public-volunteer-integration` (commit `b6bd0f7`), `feat/frontend-setup`.
-  - Nhánh backend: `be/ha-tang` (commit `85d353d`).
-- **Thử nghiệm độc lập:**
-  - Thành viên nhóm ngoài `N01-A` đã thử nghiệm clone kho, làm theo hướng dẫn trong `README.md`, khởi chạy thành công môi trường trên máy cục bộ và kiểm tra phản hồi từ giao diện và API.
+- **Khung chạy được:** PR #14 (Set up, đóng #1) dựng monorepo `src/fe` (React + TypeScript + Vite + Tailwind CSS), `src/be` (Java 21, Spring Boot 3.3, Flyway) và `docker-compose.yml` (PostgreSQL 16 + backend). Cây tệp trên `main` hiện trùng mốc Sprint 0 `61fe17b` (log `log-tac-tu/PR-22.md`).
+- **Lệnh chạy:** theo README: `docker compose up -d --build` (DB cổng 5436, API cổng 8080), `npm --prefix src/fe ci` rồi `npm run dev` (giao diện tại `http://localhost:5173`).
+- **Kết quả kiểm trong nhóm:** build frontend (`npm run build`) đạt trên commit `69e2bf7` ngày 31/10/2026. <!-- điền: kết quả chạy `docker compose up -d --build` và gọi `GET http://localhost:8080/api/v1/public/campaigns` (người chạy, ngày, commit) -->
+- **Kiểm thử tự động:** tại mốc Sprint 0 chưa có ca kiểm thử; từ Sprint 1 mỗi hạng mục bổ sung ca chạy bằng `mvn -f src/be/pom.xml test` theo D9.
+- **Người ngoài nhóm thử README:** <!-- điền: mã người thử (ví dụ N01-x), ngày, commit, thời gian chạy xong, vướng mắc và cách xử lý -->
 
 ## Phụ lục. Đặc tả dịch vụ giả lập
 
-*(Không áp dụng: Đề tài ĐT-E3 là đề tài loại E theo quy định môn học, không sử dụng dịch vụ giả lập bên thứ ba loại A).*
+Không áp dụng: ĐT-E3 thuộc loại E, không có dịch vụ giả lập bên thứ ba.

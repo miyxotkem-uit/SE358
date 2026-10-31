@@ -1,8 +1,62 @@
-# Kho dự án SE358
+# Cổng thông tin chiến dịch tình nguyện mùa hè (N02 · ĐT-E3)
 
-Kho mã của nhóm cho đồ án SE358 – Quản trị dự án phát triển phần mềm. Kho được tạo từ Kho mẫu SE358 khi nhóm nhận bài tập nhóm trên GitHub Classroom, nằm trong tổ chức GitHub của lớp. Giảng viên khoá nhánh chính và bảo vệ thẻ nộp bài sau hạn tạo kho (cuối tuần 2). Nhóm không tự đổi cấu hình kho.
+Ứng dụng web giúp điều phối viên công bố chiến dịch và ca, tình nguyện viên tra cứu và đăng ký ca có giới hạn chỗ, nhà tài trợ xem số liệu đã công bố. Phạm vi và kế hoạch: [`bao-cao/goi2-ke-hoach.md`](bao-cao/goi2-ke-hoach.md).
 
-Nhóm thay phần giới thiệu này bằng README của sản phẩm (cách cài đặt, cách chạy, cách chạy kiểm thử). Giữ lại các mục bên dưới hoặc chuyển sang `QUY-TRINH.md`.
+| Thành phần | Công nghệ | Thư mục |
+|---|---|---|
+| Giao diện | React, TypeScript, Vite, Tailwind CSS | `src/fe` |
+| API nghiệp vụ | Java 21, Spring Boot 3.3, Spring JDBC, Flyway | `src/be` |
+| Cơ sở dữ liệu | PostgreSQL 16 (Docker khi chạy cục bộ; Supabase khi triển khai) | `src/be/src/main/resources/db/migration`, `database/` |
+
+Trạng thái hiện tại: khung Sprint 0. Các tính năng F01–F07 được tích hợp dần từ Sprint 1.
+
+## Chạy trên máy sạch
+
+### Cần cài
+
+- Git
+- Docker Desktop (hoặc Docker Engine có Docker Compose v2), đang chạy
+- Node.js `20.19+` hoặc `22.12+` (yêu cầu của Vite), kèm npm
+
+Không cần cài Java hay Maven: backend được build trong Docker.
+
+### Các bước
+
+```bash
+git clone <địa chỉ kho>
+cd se358-N02
+
+# 1. Cơ sở dữ liệu + backend (lần đầu mất vài phút để tải image và build Maven)
+docker compose up -d --build
+docker compose ps            # postgres "healthy", backend "running"
+
+# 2. Kiểm tra API
+curl http://localhost:8080/api/v1/public/campaigns
+
+# 3. Giao diện
+npm --prefix src/fe ci
+npm run dev                  # mở http://localhost:5173
+```
+
+Không cần tạo tệp `.env` để chạy cục bộ: `docker-compose.yml` dùng giá trị mặc định (DB `summer_campaign_db`, người dùng `postgres`, cổng máy `5436`). Muốn đổi thì chép `.env.example` thành `.env` và sửa các biến `POSTGRES_*`. Không đưa khoá thật vào kho.
+
+Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đầu: `docker compose down -v`.
+
+### Lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Cổng 5436, 8080 hoặc 5173 đang bận | Tắt chương trình đang dùng cổng, hoặc đổi `POSTGRES_PORT` trong `.env` |
+| `docker compose` báo không kết nối được daemon | Mở Docker Desktop và chờ chạy xong |
+| Backend dừng ngay sau khi bật | Xem `docker compose logs backend`; chạy `docker compose down -v` rồi bật lại |
+
+### Kiểm thử
+
+Khung Sprint 0 chưa có ca kiểm thử tự động. Từ Sprint 1, lệnh chạy kiểm thử và số ca đạt/hỏng được ghi tại đây.
+
+## Quy trình của kho (Kho mẫu SE358)
+
+Kho được tạo từ Kho mẫu SE358 trên GitHub Classroom, nằm trong tổ chức GitHub của lớp. Giảng viên khoá nhánh chính và bảo vệ thẻ nộp bài. Nhóm không tự đổi cấu hình kho.
 
 ## Cấu trúc kho
 
