@@ -2,7 +2,7 @@ import { useEffect, useId, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { SiteHeader, type SiteHeaderProps } from "./SiteHeader";
-import { SiteFooter, type SiteFooterProps } from "./SiteFooter";
+import { SiteFooter } from "./SiteFooter";
 
 export interface SiteLayoutProps extends SiteHeaderProps {
   children?: ReactNode;
@@ -10,7 +10,6 @@ export interface SiteLayoutProps extends SiteHeaderProps {
   fullWidth?: boolean;
   surface?: boolean;
   outletContext?: unknown;
-  footerProps?: SiteFooterProps;
 }
 export default function SiteLayout({
   children,
@@ -18,7 +17,6 @@ export default function SiteLayout({
   fullWidth = false,
   surface = false,
   outletContext,
-  footerProps,
   ...headerProps
 }: SiteLayoutProps) {
   const id = useId();
@@ -56,7 +54,7 @@ export default function SiteLayout({
       >
         {children ?? <Outlet context={outletContext} />}
       </main>
-      <SiteFooter compact={footerProps?.compact ?? true} {...footerProps} />
+      <SiteFooter compact />
     </div>
   );
 }

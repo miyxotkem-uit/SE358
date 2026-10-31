@@ -14,9 +14,6 @@ export interface CampaignCardProps {
   image?: ImageSource;
   categoryLabel?: string;
   to: string;
-  imageClassName?: string;
-  showImagePlaceholder?: boolean;
-  state?: unknown;
 }
 
 /** Adapter của HM ánh xạ DTO sang các props này; card không tính trạng thái nghiệp vụ. */
@@ -30,24 +27,12 @@ export function CampaignCard({
   image,
   categoryLabel,
   to,
-  imageClassName = "h-48",
-  showImagePlaceholder = false,
-  state,
 }: CampaignCardProps) {
   return (
     <article className="min-w-0 overflow-hidden rounded-2xl border bg-card">
-      {image ? (
-        <ResponsiveImage
-          image={image}
-          className={`${imageClassName} w-full object-cover`}
-        />
-      ) : showImagePlaceholder ? (
-        <div
-          className={`${imageClassName} flex items-center justify-center bg-muted text-muted-foreground`}
-        >
-          Chưa có ảnh chiến dịch
-        </div>
-      ) : null}
+      {image && (
+        <ResponsiveImage image={image} className="h-48 w-full object-cover" />
+      )}
       <div className="space-y-3 p-5">
         <Badge tone={statusTone}>{statusLabel}</Badge>
         {categoryLabel && (
@@ -65,7 +50,6 @@ export function CampaignCard({
         </p>
         <Link
           to={to}
-          state={state}
           aria-label={`Xem chi tiết ${title}`}
           className="flex min-h-11 items-center justify-between gap-2 border-t pt-3 font-semibold text-brand-strong"
         >
