@@ -15,13 +15,11 @@ export interface SiteHeaderProps {
   session?: HeaderSession;
   /** Chỉ truyền các điểm đến đã có và được phép hiển thị. */
   navigation?: readonly HeaderNavigationItem[];
-  coordinatorBrand?: boolean;
   loginTo?: string;
   profileTo?: string;
   onLogout?: () => void;
   logoutPending?: boolean;
 }
-
 const sessionMessages = {
   checking: "Đang kiểm tra phiên…",
   error: "Chưa tải được phiên",
@@ -33,7 +31,6 @@ const sessionMessages = {
 export function SiteHeader({
   session = guestHeaderSession,
   navigation = [],
-  coordinatorBrand = false,
   loginTo,
   profileTo,
   onLogout,
@@ -43,7 +40,6 @@ export function SiteHeader({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const closeNavigation = () => setMenuOpen(false);
-
   function links() {
     return navigation.map((item) => (
       <NavLink
@@ -67,7 +63,6 @@ export function SiteHeader({
       </NavLink>
     ));
   }
-
   function account() {
     if (session.status === "active")
       return (
@@ -149,11 +144,10 @@ export function SiteHeader({
       <span className="text-sm text-muted-foreground">Khách</span>
     );
   }
-
   return (
     <header className="border-b bg-background">
       <div className="site-container flex min-h-[88px] items-center justify-between gap-3 py-3">
-        <Brand coordinator={coordinatorBrand} />
+        <Brand />
         {navigation.length > 0 && (
           <nav
             aria-label="Điều hướng chính"

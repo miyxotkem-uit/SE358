@@ -1,19 +1,10 @@
-import { lazy, Suspense, useState } from "react";
-import {
-  Link,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import SiteLayout from "@/components/layout/SiteLayout";
 import AuthLayout from "@/components/layout/AuthLayout";
 import { paths, shiftRegistrationPath } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
-import "@/features/campaign-management/hm3/navigation-guard";
-import type { Hm3DemoComposition } from "@/features/campaign-management/hm3/demo/Hm3DemoScope";
 import { useSessionHeader } from "@/features/auth/use-session-header";
 import { PermissionGate } from "@/features/permissions/PermissionGate";
 import { usePermissionHeader } from "@/features/permissions/use-permission-header";
@@ -35,52 +26,15 @@ const PublicDemoScope =
     ? lazy(() => import("@/features/campaigns/demo/PublicDemoScope"))
     : null;
 
-const Hm3DemoScope =
-  import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== "false"
-    ? lazy(() => import("@/features/campaign-management/hm3/demo/Hm3DemoScope"))
-    : null;
-
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
   : null;
 const PermissionsPage = lazy(
   () => import("@/features/permissions/PermissionsPage"),
 );
-const Hm3Route = lazy(
-  () => import("@/features/campaign-management/hm3/Hm3Route"),
-);
 
 export function AppRoutes() {
-  const { pathname } = useLocation();
-  const [demoStarted, setDemoStarted] = useState(false);
-  const enteringHm3Demo =
-    pathname === paths.coordinator ||
-    pathname === paths.coordinatorCampaigns ||
-    pathname.startsWith(paths.coordinatorCampaigns + "/");
-  if (Hm3DemoScope && enteringHm3Demo && !demoStarted) setDemoStarted(true);
-
-  const renderTree = (publicDemo?: PublicDemoComposition) => {
-    if (Hm3DemoScope && (demoStarted || enteringHm3Demo)) {
-      return (
-        <Suspense
-          fallback={
-            <p role="status" className="site-container py-10">
-              Đang tải bản xem HM3…
-            </p>
-          }
-        >
-          <Hm3DemoScope>
-            {(hm3Demo) => (
-              <RouteTree publicDemo={publicDemo} hm3Demo={hm3Demo} />
-            )}
-          </Hm3DemoScope>
-        </Suspense>
-      );
-    }
-    return <RouteTree publicDemo={publicDemo} />;
-  };
-
-  if (PublicDemoScope) {
+  if (PublicDemoScope)
     return (
       <Suspense
         fallback={
@@ -89,22 +43,13 @@ export function AppRoutes() {
           </p>
         }
       >
-        <PublicDemoScope>
-          {(publicDemo) => renderTree(publicDemo)}
-        </PublicDemoScope>
+        <PublicDemoScope>{(demo) => <RouteTree demo={demo} />}</PublicDemoScope>
       </Suspense>
     );
-  }
-  return renderTree();
+  return <RouteTree />;
 }
 
-function RouteTree({
-  publicDemo,
-  hm3Demo,
-}: {
-  publicDemo?: PublicDemoComposition;
-  hm3Demo?: Hm3DemoComposition;
-}) {
+function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
   const navigate = useNavigate();
   const sessionHeader = useSessionHeader();
   const permissionHeader = usePermissionHeader();
@@ -124,7 +69,7 @@ function RouteTree({
   const headerProps = {
     ...header,
     loginTo: paths.login,
-    ...(hm3Demo?.header ?? publicDemo?.header),
+    ...demo?.header,
   };
 
   const defaultDependencies = {
@@ -161,10 +106,7 @@ function RouteTree({
       )}
       <Route
         element={
-          <AuthLayout
-            {...headerProps}
-            navigation={headerProps.navigation ?? publicNavigation}
-          />
+          <AuthLayout {...headerProps} navigation={publicNavigation} />
         }
       >
         <Route path={paths.login} element={<LoginPage />} />
@@ -189,9 +131,8 @@ function RouteTree({
                 }
               >
                 <PublicRoute
-                  dependencies={publicDemo?.dependencies ?? defaultDependencies}
-                  previewControls={publicDemo?.controls}
-                  headerProps={headerProps}
+                  dependencies={demo?.dependencies ?? defaultDependencies}
+                  previewControls={demo?.controls}
                 />
               </Suspense>
             }
@@ -199,10 +140,7 @@ function RouteTree({
         ))}
       <Route
         element={
-          <SiteLayout
-            {...headerProps}
-            navigation={headerProps.navigation ?? publicNavigation}
-          />
+          <SiteLayout {...headerProps} navigation={publicNavigation} />
         }
       >
         {routeContracts
@@ -213,7 +151,7 @@ function RouteTree({
               path={contract.path}
               element={
                 <>
-                  {publicDemo?.handoffNotice}
+                  {demo?.handoffNotice}
                   <RoutePlaceholder contract={contract} />
                 </>
               }
@@ -235,38 +173,17 @@ function RouteTree({
         path={paths.coordinator}
         element={<Navigate to={paths.coordinatorCampaigns} replace />}
       />
-      {routeContracts
-        .filter((contract) => contract.hm === "HM3")
-        .map((contract) => (
-          <Route
-            key={contract.path}
-            path={contract.path}
-            element={
-              <Suspense
-                fallback={
-                  <p role="status" className="site-container py-10">
-                    Đang tải khu vực quản lý…
-                  </p>
-                }
-              >
-                {hm3Demo?.hm3 ?? <Hm3Route />}
-              </Suspense>
-            }
-          />
-        ))}
       <Route
         element={
           <SiteLayout
             {...headerProps}
             surface
-            navigation={headerProps.navigation ?? publicNavigation}
+            navigation={publicNavigation}
           />
         }
       >
         {routeContracts
-          .filter(
-            (route) => route.group === "coordinator" && route.hm !== "HM3",
-          )
+          .filter((route) => route.group === "coordinator")
           .map((contract) => (
             <Route
               key={contract.path}

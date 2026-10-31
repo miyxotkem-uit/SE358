@@ -38,7 +38,25 @@ coverage/
 *.local
 *.tsbuildinfo
 
-# Test & Cache
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment Variables
+.env
+.env.production
+.env.staging
+!.env.example
+
+# Temporary / OS
+Thumbs.db
 .playwright-mcp/
 playwright-report/
 test-results/
