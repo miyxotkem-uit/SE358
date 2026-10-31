@@ -42,7 +42,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/me").authenticated()
                 .requestMatchers(HttpMethod.PUT, "/api/v1/me").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/me/onboarding").authenticated()
-                .requestMatchers("/api/v1/coordinator/**").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/coordinator/permissions/context",
+                    "/api/v1/coordinator/permissions/snapshot", "/api/v1/coordinator/permission-operations/*",
+                    "/api/v1/coordinator/campaigns/*/access").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/coordinator/users/*/role",
+                    "/api/v1/coordinator/users/*/status", "/api/v1/coordinator/campaigns/*/assignments",
+                    "/api/v1/coordinator/assignments/*/revoke").authenticated()
+                // Other modules keep their main-branch code and are not exposed by HM1.
                 .anyRequest().denyAll()
             )
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}).authenticationEntryPoint((request,response,ex)-> {
