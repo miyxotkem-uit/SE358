@@ -60,9 +60,10 @@ test("route tĩnh tạo mới không bị hiểu là ID, route động giữ đ�
   await expect(
     page.getByRole("heading", { name: "Xác nhận đăng ký ca", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText(
-    "Không tìm thấy ca công khai",
-  );
+  await expect(page.getByRole("definition")).toHaveText([
+    "campaign-a",
+    "shift-c",
+  ]);
   await expect(
     page.getByRole("button", { name: "Xác nhận", exact: true }),
   ).toHaveCount(0);

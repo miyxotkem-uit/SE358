@@ -7,8 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.uit.se358.summercampaign.exception.BusinessException;
 import vn.edu.uit.se358.summercampaign.repository.CampaignRepository;
 import vn.edu.uit.se358.summercampaign.repository.ReportRepository;
-import vn.edu.uit.se358.summercampaign.security.AccessService;
-import vn.edu.uit.se358.summercampaign.service.ParticipationService;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -18,19 +16,10 @@ import java.util.UUID;
 public class PublicCampaignController {
     private final CampaignRepository campaignRepo;
     private final ReportRepository reportRepo;
-    private final ParticipationService participationService;
-    private final AccessService accessService;
 
-    public PublicCampaignController(
-        CampaignRepository campaignRepo,
-        ReportRepository reportRepo,
-        ParticipationService participationService,
-        AccessService accessService
-    ) {
+    public PublicCampaignController(CampaignRepository campaignRepo, ReportRepository reportRepo) {
         this.campaignRepo = campaignRepo;
         this.reportRepo = reportRepo;
-        this.participationService = participationService;
-        this.accessService = accessService;
     }
 
     /**
@@ -103,23 +92,5 @@ public class PublicCampaignController {
         return reportRepo.findPublishedReport(id)
             .<ResponseEntity<?>>map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.ok(reportRepo.calculateMetrics(id)));
-    }
-
-    /**
-     * F04 / HM6 / AC01, AC06: Snapshot ca phục vụ màn hình đăng ký tình nguyện viên.
-     */
-    @GetMapping("/{campaignId}/shifts/{shiftId}/registration")
-    public ResponseEntity<?> getShiftRegistration(
-        @PathVariable UUID campaignId,
-        @PathVariable UUID shiftId,
-        @RequestHeader(value = "X-User-Id", required = false) String headerUserId
-    ) {
-        UUID userId = accessService.optionalUserId().orElse(null);
-        if (userId == null && headerUserId != null && !headerUserId.isBlank()) {
-            try {
-                userId = UUID.fromString(headerUserId);
-            } catch (Exception ignored) {}
-        }
-        return ResponseEntity.ok(participationService.getShiftRegistrationView(campaignId, shiftId, userId));
     }
 }

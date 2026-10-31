@@ -54,7 +54,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGenericException(Exception ex) {
-        ex.printStackTrace();
         ApiError err = new ApiError(
             "INTERNAL_SERVER_ERROR",
             "Có lỗi hệ thống. Vui lòng thử lại sau.",
