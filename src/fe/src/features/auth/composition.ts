@@ -5,11 +5,9 @@ import { createApiClient } from "@/services/http/client";
 import { createApiConfig } from "@/services/config";
 import { createSupabaseAuth } from "./supabase-auth";
 import { paths } from "@/routes/paths";
-import { createHttpPermissionService } from "@/services/permissions/http";
-import { unconfiguredPermissionService } from "@/features/permissions/composition";
 
 /** Mock is an explicit development option; never silently fall back from real Auth. */
-export function createBrowserServices() {
+export function createBrowserAuth(): AuthPort {
   if (import.meta.env.VITE_AUTH_MODE !== "mock" || !import.meta.env.DEV) {
     const url = import.meta.env.VITE_SUPABASE_URL;
     const key =
@@ -37,12 +35,11 @@ export function createBrowserServices() {
           },
         },
       );
-      const auth = createSupabaseAuth({
+      return createSupabaseAuth({
         auth: client.auth,
         api,
         callbackUrl: new URL(paths.authCallback, window.location.origin).href,
       });
-      return { auth, permissions: createHttpPermissionService(api) };
     }
     const unavailable = async (): Promise<never> => {
       throw new AuthError(
@@ -50,7 +47,7 @@ export function createBrowserServices() {
         "Chưa cấu hình Supabase Auth. Kiểm tra VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY trong môi trường frontend.",
       );
     };
-    const auth: AuthPort = {
+    return {
       mode: "provider",
       restore: unavailable,
       login: unavailable,
@@ -63,9 +60,8 @@ export function createBrowserServices() {
       resetPassword: unavailable,
       logout: unavailable,
     };
-    return { auth, permissions: unconfiguredPermissionService };
   }
-  const auth = createMockAuth({
+  return createMockAuth({
     storage: {
       getItem: (key) => window.localStorage.getItem(key),
       setItem: (key, value) => window.localStorage.setItem(key, value),
@@ -78,5 +74,4 @@ export function createBrowserServices() {
       return () => window.removeEventListener("storage", onStorage);
     },
   });
-  return { auth, permissions: unconfiguredPermissionService };
 }

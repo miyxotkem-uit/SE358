@@ -9,7 +9,7 @@ if (!provider || new URL(provider).hostname !== "127.0.0.1")
 
 export default defineConfig({
   testDir: "./e2e",
-  testMatch: ["provider-bridge.spec.ts", "hm2-provider.spec.ts"],
+  testMatch: "provider-bridge.spec.ts",
   workers: 1,
   reporter: "list",
   use: {
@@ -24,7 +24,6 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       VITE_AUTH_MODE: "supabase",
-      VITE_PERMISSION_MODE: "http",
       VITE_SUPABASE_URL: provider,
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local_test_fixture",
       VITE_API_BASE_URL: "http://127.0.0.1:8089/api/v1",

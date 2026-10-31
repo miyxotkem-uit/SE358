@@ -16,8 +16,6 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   pending?: boolean;
-  /** Giữ dialog khi command chưa rõ kết quả, vẫn cho phép nút kiểm tra. */
-  dismissible?: boolean;
   destructive?: boolean;
   error?: string;
   children?: ReactNode;
@@ -33,7 +31,6 @@ export function ConfirmDialog({
   confirmLabel = "Xác nhận",
   cancelLabel = "Quay lại",
   pending = false,
-  dismissible = true,
   destructive = false,
   error,
   children,
@@ -43,10 +40,10 @@ export function ConfirmDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!pending && dismissible) onOpenChange(next);
+        if (!pending) onOpenChange(next);
       }}
     >
-      <DialogContent showCloseButton={!pending && dismissible}>
+      <DialogContent showCloseButton={!pending}>
         <DialogTitle className="pr-7 text-xl font-bold">{title}</DialogTitle>
         <DialogDescription className="mt-3 text-muted-foreground">
           {description}
@@ -61,7 +58,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant="outline"
-            disabled={pending || !dismissible}
+            disabled={pending}
             onClick={() => onOpenChange(false)}
           >
             {cancelLabel}

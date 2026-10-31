@@ -1,18 +1,15 @@
 import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "@/routes/AppRoutes";
 import { VolunteerSessionProvider } from "@/features/auth/VolunteerSessionProvider";
-import { createBrowserServices } from "@/features/auth/composition";
-import PermissionHost from "@/features/permissions/PermissionHost";
+import { createBrowserAuth } from "@/features/auth/composition";
 
-const { auth, permissions } = createBrowserServices();
+const auth = createBrowserAuth();
 
 export default function App() {
   return (
     <BrowserRouter>
       <VolunteerSessionProvider port={auth}>
-        <PermissionHost service={permissions}>
-          <AppRoutes />
-        </PermissionHost>
+        <AppRoutes />
       </VolunteerSessionProvider>
     </BrowserRouter>
   );
