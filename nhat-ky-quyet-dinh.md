@@ -52,11 +52,11 @@ Kể cả đường cơ sở bị thay đổi.
 ## QĐ-01 · Đưa main về mốc Sprint 0 để nộp Gói 2 trước, tích hợp lại Sprint 1 sau
 
 - Ngày: 31/10/2026 (lập kế hoạch 29/10/2026; mở Issue #21 và merge PR #22 ngày 31/10/2026)
-- Người quyết: <!-- điền: mã thành viên ra quyết định trong nhóm --> theo yêu cầu của giảng viên do N02-A truyền đạt
+- Người quyết: N02-A theo yêu cầu của giảng viên do N02-E truyền đạt
 
 ### Bối cảnh
 
-Nhóm làm trước và merge HM1–HM6 (PR #15–#20, 23–25/10/2026) khi Gói 2 chưa nộp. Theo yêu cầu giảng viên do N02-A truyền đạt, `main` tại thẻ `goi-2` chỉ được chứa nền Sprint 0; phần Sprint 1 tích hợp sau khi nộp Gói 2. Mốc Sprint 0 được chọn là `61fe17b` (merge PR #14). <!-- điền: đã xác nhận mốc 61fe17b với giảng viên chưa, ngày xác nhận -->
+Nhóm làm trước và merge HM1–HM6 (PR #15–#20, 23–25/10/2026) khi Gói 2 chưa nộp. Theo yêu cầu giảng viên do N02-E truyền đạt, `main` tại thẻ `goi-2` chỉ được chứa nền Sprint 0; phần Sprint 1 tích hợp sau khi nộp Gói 2. Mốc Sprint 0 được chọn là `61fe17b` (merge PR #14), đã được giảng viên xác nhận vào thứ Ba, ngày 27/10/2026.
 
 ### Phương án đã cân nhắc
 
