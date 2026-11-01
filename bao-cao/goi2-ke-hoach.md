@@ -44,7 +44,7 @@ Ngày phát động thực tế của chiến dịch chưa được xác nhận;
 - **Trần ngân sách đề tài:** 110.000.000 đ. Chi phí phát triển tính theo AC = giờ công × 150.000 đ + token/API thật + hạ tầng thật.
 - **Trần công cụ AI và token phát triển:** 5% × 110.000.000 đ = **5.500.000 đ** cho cả dự án. Chi phí thực ghi ở dòng "Token (đồng)" của từng PR và tổng hợp từ Sổ Ước lượng; công cụ bậc miễn phí ghi 0 đ. Công cụ đang dùng: Claude Code qua gói Claude Pro (trả phí), Antigravity.
   - **Claude Pro:** để lập kế hoạch, tạm ước tính năng lực 10 yêu cầu Claude Code trong một cửa sổ 5 giờ; đây là giả định dự trù của nhóm, chưa đo trên tài khoản và không phải hạn mức được nhà cung cấp bảo đảm. Theo [tài liệu chính thức của Claude](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan), Pro có hạn mức theo cửa sổ 5 giờ và theo tuần, dùng chung giữa Claude và Claude Code. Không quy đổi thành hạn mức cố định mỗi ngày; điều chỉnh kế hoạch theo mức sử dụng thực tế trong Settings → Usage. Khi hết hạn mức, chờ đặt lại hoặc chuyển sang công việc thủ công.
-  - **Antigravity:** <!-- điền: bậc sử dụng (miễn phí/trả phí) và giới hạn phiên/ngày như đã khai ở Gói 1 -->
+  - **Antigravity:** miễn phí
 - **Chi phí vận hành sau bàn giao** (tách khỏi trần token): mục tiêu dưới 1.000.000 đ/tháng. Phương án cơ sở Render Starter (7 USD) + Supabase Pro (25 USD) = 32 USD/tháng, khoảng 832.000 đ với tỷ giá giả định 26.000 đ/USD (giá tra ngày 19/10/2026), chưa gồm tên miền và phí phát sinh. Chỉ thuê sau khi đạt kiểm thử; chưa phát sinh chi phí hạ tầng.
 
 ### 1.5. Tiêu chí thành công đã làm rõ
