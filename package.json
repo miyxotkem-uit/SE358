@@ -1,0 +1,15 @@
+{
+  "name": "se358-cong-thong-tin-chien-dich-tinh-nguyen-mua-he",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SE358 - Cổng Thông Tin Chiến Dịch Tình Nguyện Mùa Hè (Monorepo: Spring Boot 3 + PostgreSQL + React Bootstrap)",
+  "scripts": {
+    "dev": "npm --prefix src/fe run dev",
+    "build": "npm --prefix src/fe run build",
+    "fe:dev": "npm --prefix src/fe run dev",
+    "fe:build": "npm --prefix src/fe run build",
+    "be:build": "mvn -f src/be/pom.xml clean package -DskipTests",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  }
+}

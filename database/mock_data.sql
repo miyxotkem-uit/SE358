@@ -5,11 +5,11 @@
 
 -- 1. Profiles người dùng mẫu
 INSERT INTO profiles (id, email, full_name, phone, role, status) VALUES
-('a0000000-0000-0000-0000-000000000001', 'admin.diephoi@uit.edu.vn', 'Nguyễn Văn Quản Trị (Điều phối chính)', '0901234567', 'PRIMARY_COORDINATOR', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000002', 'diephoi.bentre@uit.edu.vn', 'Trần Thị Điều Phối (Bến Tre)', '0912345678', 'COORDINATOR', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000003', 'tnv.nguyena@uit.edu.vn', 'Lê Hoàng Nam (TNV A)', '0987654321', 'VOLUNTEER', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000004', 'tnv.tranb@uit.edu.vn', 'Phạm Minh Trang (TNV B)', '0978123456', 'VOLUNTEER', 'ACTIVE'),
-('a0000000-0000-0000-0000-000000000005', 'tnv.lethic@uit.edu.vn', 'Đỗ Thành Đạt (TNV C)', '0965432109', 'VOLUNTEER', 'ACTIVE')
+('a0000000-0000-0000-0000-000000000001', 'admin.diephoi@example.com', 'Nguyễn Văn Quản Trị (Điều phối chính)', '0901234567', 'PRIMARY_COORDINATOR', 'ACTIVE'),
+('a0000000-0000-0000-0000-000000000002', 'diephoi.bentre@example.com', 'Trần Thị Điều Phối (Bến Tre)', '0912345678', 'COORDINATOR', 'ACTIVE'),
+('a0000000-0000-0000-0000-000000000003', 'tnv.nguyena@example.com', 'Lê Hoàng Nam (TNV A)', '0987654321', 'VOLUNTEER', 'ACTIVE'),
+('a0000000-0000-0000-0000-000000000004', 'tnv.tranb@example.com', 'Phạm Minh Trang (TNV B)', '0978123456', 'VOLUNTEER', 'ACTIVE'),
+('a0000000-0000-0000-0000-000000000005', 'tnv.lethic@example.com', 'Đỗ Thành Đạt (TNV C)', '0965432109', 'VOLUNTEER', 'ACTIVE')
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. Chiến dịch mẫu
