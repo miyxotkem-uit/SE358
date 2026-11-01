@@ -1,42 +1,36 @@
-# 🗄️ Hướng Dẫn Quản Lý Cơ Sở Dữ Liệu (Database Guide)
+# Hướng Dẫn Quản Lý Cơ Sở Dữ Liệu (Database Guide)
 
-Thư mục này chứa toàn bộ định nghĩa cơ sở dữ liệu và dữ liệu mẫu phục vụ cho **Cổng Thông Tin Chiến Dịch Tình Nguyện Mùa Hè (SE358)**.
-
----
-
-## 📁 Cấu Trúc Tệp
-
-* [`schema.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/schema.sql): Lược đồ CSDL chuẩn PostgreSQL, định nghĩa các bảng (`campaigns`, `teams`, `volunteers`, `sponsors`, `financial_records`, `news_posts`), Index tối ưu, Stored Procedure tra cứu an toàn và chính sách bảo mật **Row Level Security (RLS)**.
-* [`mock_data.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/mock_data.sql): Dữ liệu mẫu thực tế tiếng Việt cho chiến dịch Mùa Hè Xanh, bao gồm thông tin chiến dịch, các đội hình/mặt trận, tình nguyện viên ở các trạng thái duyệt, nhà tài trợ và sao kê thu chi minh bạch.
+Thư mục này chứa định nghĩa lược đồ cơ sở dữ liệu và dữ liệu mẫu phục vụ cho **Cổng Thông Tin Chiến Dịch Tình Nguyện Mùa Hè (SE358 – N02 · ĐT-E3)** ở mốc Sprint 0.
 
 ---
 
-## 🚀 Hướng Dẫn Khởi Tạo Nhanh Trên Supabase (Cloud - Miễn Phí)
+## Cấu Trúc Tệp
 
-Không cần cài đặt PostgreSQL hay Docker trên máy tính cá nhân. Hãy thực hiện 3 bước sau:
-
-1. **Tạo Project:**
-   * Truy cập [https://supabase.com](https://supabase.com) và đăng nhập bằng tài khoản Google/GitHub.
-   * Tạo 1 Project mới với tên: `se358-mua-he-xanh`.
-   * Đặt Database Password và chọn vùng `Singapore (Southeast Asia)` để có tốc độ truy cập nhanh nhất tại Việt Nam.
-
-2. **Chạy Lược đồ (`schema.sql`):**
-   * Trong thanh điều hướng bên trái Supabase, nhấn vào **SQL Editor**.
-   * Nhấn **New query**, dán toàn bộ nội dung file [`schema.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/schema.sql) vào và nhấn **Run**.
-
-3. **Nạp Dữ liệu Mẫu (`mock_data.sql`):**
-   * Tạo tiếp một query mới trong **SQL Editor**, dán toàn bộ nội dung file [`mock_data.sql`](file:///c:/Users/Thinh%20Phat/Documents/UIT/SE358_CongThongTinChoChienDichTinhNguyenMuaHe/database/mock_data.sql) vào và nhấn **Run**.
-
-4. **Kiểm tra kết quả:**
-   * Nhấn vào mục **Table Editor** ở menu bên trái. Bạn sẽ thấy đầy đủ 6 bảng đã có sẵn dữ liệu trực quan như bảng tính Excel.
+* [`schema.sql`](schema.sql) (đồng bộ với `src/be/src/main/resources/db/migration/V1__init_schema.sql`): Lược đồ PostgreSQL 16 định nghĩa các bảng nghiệp vụ cốt lõi (`profiles`, `campaigns`, `coordinator_assignments`, `activities`, `shifts`, `registrations`, `attendances`, `report_snapshots`, `request_records`, `audit_logs`), ràng buộc toàn vẹn (`CHECK`, `UNIQUE`, `FOREIGN KEY`) và các chỉ mục tối ưu truy vấn.
+* [`mock_data.sql`](mock_data.sql) (đồng bộ với `src/be/src/main/resources/db/migration/V2__seed_mock_data.sql`): Dữ liệu tổng hợp tiếng Việt cho chiến dịch Mùa Hè Xanh và Tiếp Sức Mùa Thi, bao gồm hồ sơ mẫu (`@example.com`), chiến dịch, phân công điều phối, hoạt động, ca tình nguyện, đăng ký và điểm danh.
 
 ---
 
-## 🛡️ Chính Sách Bảo Mật Dữ Liệu (Row Level Security)
+## Cách Khởi Tạo
 
-* **Public (Không đăng nhập):**
-  * Được quyền xem thông tin công khai: Chiến dịch, các đội hình, danh sách nhà tài trợ, sao kê tài chính, tin tức.
-  * Được quyền gửi hồ sơ (`INSERT` vào bảng `volunteers`).
-  * Được phép tra cứu kết quả hồ sơ của chính mình qua hàm `lookup_volunteer_result(mssv, phone)` mà không thể đọc lén hồ sơ của sinh viên khác.
-* **Điều phối viên / Ban Chỉ Huy (Authenticated):**
-  * Đăng nhập thông qua Supabase Auth để có quyền xem toàn bộ danh sách, xuất Excel, đổi trạng thái duyệt đơn (`APPROVED`, `REJECTED`).
+### 1. Chạy cục bộ qua Docker Compose (Khuyên dùng ở Sprint 0)
+
+Từ thư mục gốc của kho, bật **Docker Desktop** và chạy:
+
+```bash
+docker compose up -d --build
+```
+
+Container `summer-campaign-postgres` (cổng máy `5436`) sẽ tự động chạy `schema.sql` và `mock_data.sql` trong lần khởi tạo volume đầu tiên, đồng thời container `summer-campaign-backend` (cổng `8080`) kiểm chứng schema qua Flyway.
+
+Nếu cần xoá dữ liệu volume cũ để nạp lại từ đầu:
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+### 2. Khởi tạo trên Supabase PostgreSQL (Khi tích hợp môi trường thử nghiệm)
+
+1. Tạo project mới trên [https://supabase.com](https://supabase.com) (vùng `Southeast Asia - Singapore`).
+2. Mở **SQL Editor** trên Supabase Dashboard, chạy lần lượt nội dung [`schema.sql`](schema.sql) rồi đến [`mock_data.sql`](mock_data.sql) (hoặc để Flyway của Backend tự chạy migration từ `src/be/src/main/resources/db/migration`).

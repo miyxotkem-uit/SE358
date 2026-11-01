@@ -1,8 +1,80 @@
-# Kho dự án SE358
+# Cổng thông tin chiến dịch tình nguyện mùa hè (N02 · ĐT-E3)
 
-Kho mã của nhóm cho đồ án SE358 – Quản trị dự án phát triển phần mềm. Kho được tạo từ Kho mẫu SE358 khi nhóm nhận bài tập nhóm trên GitHub Classroom, nằm trong tổ chức GitHub của lớp. Giảng viên khoá nhánh chính và bảo vệ thẻ nộp bài sau hạn tạo kho (cuối tuần 2). Nhóm không tự đổi cấu hình kho.
+Ứng dụng web giúp điều phối viên công bố chiến dịch và ca, tình nguyện viên tra cứu và đăng ký ca có giới hạn chỗ, nhà tài trợ xem số liệu đã công bố. Phạm vi và kế hoạch: [`bao-cao/goi2-ke-hoach.md`](bao-cao/goi2-ke-hoach.md).
 
-Nhóm thay phần giới thiệu này bằng README của sản phẩm (cách cài đặt, cách chạy, cách chạy kiểm thử). Giữ lại các mục bên dưới hoặc chuyển sang `QUY-TRINH.md`.
+| Thành phần | Công nghệ | Thư mục |
+|---|---|---|
+| Giao diện | React, TypeScript, Vite, Tailwind CSS | `src/fe` |
+| API nghiệp vụ | Java 21, Spring Boot 3.3, Spring JDBC, Flyway | `src/be` |
+| Cơ sở dữ liệu | PostgreSQL 16 (Docker khi chạy cục bộ; Supabase khi triển khai) | `src/be/src/main/resources/db/migration`, `database/` |
+
+Trạng thái hiện tại: khung Sprint 0. Các tính năng F01–F07 được tích hợp dần từ Sprint 1.
+
+## Chạy trên máy sạch
+
+### Cần cài
+
+- Git
+- Docker Desktop (hoặc Docker Engine có Docker Compose v2), **đã bật và ở trạng thái Engine running**
+- Node.js `20.19+` hoặc `22.12+` (yêu cầu của Vite), kèm npm
+
+Không cần cài Java hay Maven trên máy chủ: backend được build và chạy bên trong Docker container.
+
+### Các bước
+
+```bash
+git clone <địa chỉ kho>
+cd se358-N02
+
+# 1. Cơ sở dữ liệu + backend (lần đầu mất vài phút để tải image và build Maven)
+docker compose up -d --build
+docker compose ps            # postgres "healthy" (cổng 5436), backend "running" (cổng 8080)
+
+# 2. Kiểm tra API (trả về HTTP 200 kèm JSON 2 chiến dịch đã công bố: TSMT-2026, MHX-2026)
+curl http://localhost:8080/api/v1/public/campaigns
+
+# 3. Giao diện (cài gói phụ thuộc, kiểm tra lint/build và mở máy chủ phát triển)
+npm --prefix src/fe ci
+npm --prefix src/fe run lint
+npm run fe:build
+npm run dev                  # mở http://localhost:5173
+```
+
+> **Lưu ý khi kiểm tra:**
+> - Backend chỉ phục vụ các đường dẫn `/api/v1/...`. Nếu mở trực tiếp gốc `http://localhost:8080/` trên trình duyệt sẽ nhận `HTTP 500` (`{"error":"INTERNAL_SERVER_ERROR","message":"No static resource ."}`); hãy truy cập `http://localhost:8080/api/v1/public/campaigns` để kiểm tra API.
+> - Tại mốc Sprint 0, giao diện ở `http://localhost:5173` là trang khung tĩnh (`Cổng thông tin tình nguyện` với hai nút `Xem chiến dịch` và `Đăng nhập`); việc nối luồng giao diện với API thuộc Sprint 1.
+
+Không cần tạo tệp `.env` để chạy cục bộ: `docker-compose.yml` dùng giá trị mặc định (DB `summer_campaign_db`, người dùng `postgres`, cổng máy `5436`). Muốn đổi thì chép `.env.example` thành `.env` và sửa các biến `POSTGRES_*`. Không đưa khoá thật vào kho.
+
+Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đầu: `docker compose down -v`.
+
+### Các endpoint API ở khung Sprint 0
+
+| Nhóm | Phương thức & Đường dẫn | Mô tả |
+|---|---|---|
+| Cổng công khai | `GET /api/v1/public/campaigns` | Danh sách chiến dịch đã công bố (`PUBLISHED`) |
+| Cổng công khai | `GET /api/v1/public/campaigns/{id}` | Chi tiết chiến dịch công khai và danh sách ca (`shifts`) |
+| Cổng công khai | `GET /api/v1/public/campaigns/{id}/reports` | Danh sách báo cáo/snapshot công khai cho nhà tài trợ |
+| Hồ sơ cá nhân | `GET /api/v1/me`, `POST /api/v1/me/onboarding` | Xem và hoàn tất hồ sơ người dùng (header `X-User-Id`) |
+| Đăng ký ca | `GET /api/v1/me/registrations`, `POST /api/v1/shifts/{id}/registrations`, `POST /api/v1/registrations/{id}/cancel` | Xem lịch cá nhân, đăng ký giữ chỗ (hỗ trợ `Idempotency-Key`), hủy đăng ký |
+| Điểm danh & Báo cáo | `GET /api/v1/shifts/{id}/attendance`, `PUT /api/v1/registrations/{id}/attendance`, `POST /api/v1/shifts/{id}/attendance/close`, `POST /api/v1/shifts/{id}/attendance/reopen`, `GET /api/v1/campaigns/{id}/report` | Khung API điểm danh theo ca và báo cáo chiến dịch |
+
+### Lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Cổng 5436, 8080 hoặc 5173 đang bận | Tắt chương trình đang dùng cổng, hoặc đổi `POSTGRES_PORT` trong `.env` |
+| `docker compose` báo không kết nối được daemon (`open //./pipe/dockerDesktopLinuxEngine`) | Mở ứng dụng **Docker Desktop**, chờ trạng thái *Engine running* rồi chạy lại lệnh |
+| Backend dừng ngay sau khi bật hoặc `Restarting (1)` | Xem `docker compose logs backend`; chạy `docker compose down -v && docker compose up -d --build` để xoá volume cũ và khởi tạo lại |
+| Mở `http://localhost:8080/` báo `HTTP 500 (No static resource .)` | Bình thường: Backend không phục vụ trang tĩnh ở `/`, hãy mở `http://localhost:8080/api/v1/public/campaigns` hoặc giao diện ở `http://localhost:5173` |
+
+### Kiểm thử
+
+Khung Sprint 0 kiểm tra bằng `npm --prefix src/fe run lint`, `npm run fe:build` và kiểm tra khởi chạy Flyway + gọi thử endpoint công khai qua Docker Compose. Từ Sprint 1, lệnh chạy kiểm thử tự động (`mvn -f src/be/pom.xml test`) và số ca đạt/hỏng được ghi tại đây.
+
+## Quy trình của kho (Kho mẫu SE358)
+
+Kho được tạo từ Kho mẫu SE358 trên GitHub Classroom, nằm trong tổ chức GitHub của lớp. Giảng viên khoá nhánh chính và bảo vệ thẻ nộp bài. Nhóm không tự đổi cấu hình kho.
 
 ## Cấu trúc kho
 
