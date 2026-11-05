@@ -2,6 +2,8 @@
 
 Ứng dụng web giúp điều phối viên công bố chiến dịch và ca, tình nguyện viên tra cứu và đăng ký ca có giới hạn chỗ, nhà tài trợ xem số liệu đã công bố. Phạm vi và kế hoạch: [`bao-cao/goi2-ke-hoach.md`](bao-cao/goi2-ke-hoach.md).
 
+Cách cấu hình, chạy và kiểm thử đăng nhập Supabase: [`docs/HM1-INTEGRATION.md`](docs/HM1-INTEGRATION.md).
+
 | Thành phần | Công nghệ | Thư mục |
 |---|---|---|
 | Giao diện | React, TypeScript, Vite, Tailwind CSS | `src/fe` |
