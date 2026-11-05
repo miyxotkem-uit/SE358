@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
-import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import SiteLayout from "@/components/layout/SiteLayout";
 import AuthLayout from "@/components/layout/AuthLayout";
-import { paths } from "./paths";
+import { paths, shiftRegistrationPath } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
 import { useSessionHeader } from "@/features/auth/use-session-header";
@@ -16,6 +16,15 @@ import {
   ForgotPasswordPage,
   ResetPasswordPage,
 } from "@/features/auth/RecoveryPages";
+import type { PublicDemoComposition } from "@/features/campaigns/demo/PublicDemoScope";
+import { createHttpCatalogService } from "@/features/campaigns/services/http-catalog-service";
+
+const PublicRoute = lazy(() => import("@/features/campaigns/PublicRoute"));
+const useMock = import.meta.env.VITE_USE_MOCK === "true";
+const PublicDemoScope =
+  useMock && import.meta.env.DEV
+    ? lazy(() => import("@/features/campaigns/demo/PublicDemoScope"))
+    : null;
 
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
@@ -23,10 +32,29 @@ const FoundationPage = import.meta.env.DEV
 const PermissionsPage = lazy(
   () => import("@/features/permissions/PermissionsPage"),
 );
+
 export function AppRoutes() {
+  if (PublicDemoScope)
+    return (
+      <Suspense
+        fallback={
+          <p role="status" className="site-container py-10">
+            Đang tải tra cứu công khai…
+          </p>
+        }
+      >
+        <PublicDemoScope>{(demo) => <RouteTree demo={demo} />}</PublicDemoScope>
+      </Suspense>
+    );
+  return <RouteTree />;
+}
+
+function RouteTree({ demo }: { demo?: PublicDemoComposition }) {
+  const navigate = useNavigate();
   const sessionHeader = useSessionHeader();
   const permissionHeader = usePermissionHeader();
   const publicNavigation = permissionHeader.navigation;
+
   const header =
     import.meta.env.DEV && import.meta.env.VITE_PERMISSION_MODE === "mock"
       ? permissionHeader
@@ -37,6 +65,27 @@ export function AppRoutes() {
               ? permissionHeader.session
               : sessionHeader.session,
         };
+
+  const headerProps = {
+    ...header,
+    loginTo: paths.login,
+    ...demo?.header,
+  };
+
+  const defaultDependencies = {
+    service: createHttpCatalogService(),
+    onSelectShift: async (selected: {
+      campaignId: string;
+      shiftId: string;
+    }) => {
+      const returnTo = shiftRegistrationPath(
+        selected.campaignId,
+        selected.shiftId,
+      );
+      navigate(`${paths.login}?returnTo=${encodeURIComponent(returnTo)}`);
+    },
+  };
+
   return (
     <Routes>
       {FoundationPage && (
@@ -55,7 +104,11 @@ export function AppRoutes() {
           }
         />
       )}
-      <Route element={<AuthLayout {...header} navigation={publicNavigation} />}>
+      <Route
+        element={
+          <AuthLayout {...headerProps} navigation={publicNavigation} />
+        }
+      >
         <Route path={paths.login} element={<LoginPage />} />
         <Route path={paths.register} element={<RegisterPage />} />
         <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
@@ -63,14 +116,45 @@ export function AppRoutes() {
         <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
       </Route>
-      <Route element={<SiteLayout {...header} navigation={publicNavigation} />}>
+      {routeContracts
+        .filter((contract) => contract.hm === "HM5")
+        .map((contract) => (
+          <Route
+            key={contract.path}
+            path={contract.path}
+            element={
+              <Suspense
+                fallback={
+                  <p role="status" className="site-container py-10">
+                    Đang tải trang…
+                  </p>
+                }
+              >
+                <PublicRoute
+                  dependencies={demo?.dependencies ?? defaultDependencies}
+                  previewControls={demo?.controls}
+                />
+              </Suspense>
+            }
+          />
+        ))}
+      <Route
+        element={
+          <SiteLayout {...headerProps} navigation={publicNavigation} />
+        }
+      >
         {routeContracts
-          .filter((route) => route.group === "public")
+          .filter((route) => route.group === "public" && route.hm !== "HM5")
           .map((contract) => (
             <Route
               key={contract.path}
               path={contract.path}
-              element={<RoutePlaceholder contract={contract} />}
+              element={
+                <>
+                  {demo?.handoffNotice}
+                  <RoutePlaceholder contract={contract} />
+                </>
+              }
             />
           ))}
         <Route
@@ -91,7 +175,11 @@ export function AppRoutes() {
       />
       <Route
         element={
-          <SiteLayout {...header} surface navigation={publicNavigation} />
+          <SiteLayout
+            {...headerProps}
+            surface
+            navigation={publicNavigation}
+          />
         }
       >
         {routeContracts
