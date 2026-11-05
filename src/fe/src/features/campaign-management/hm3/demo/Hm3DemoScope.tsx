@@ -102,6 +102,7 @@ export default function Hm3DemoScope({
             state: accessState,
             canCreate: scenario === "coordinator" || isPrimary,
           },
+          shiftsAvailable: true,
         }}
       />
     ),

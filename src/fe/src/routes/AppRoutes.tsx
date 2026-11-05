@@ -49,6 +49,9 @@ const PermissionsPage = lazy(
 const Hm3Route = lazy(
   () => import("@/features/campaign-management/hm3/Hm3Route"),
 );
+const Hm4Route = lazy(
+  () => import("@/features/campaign-management/hm4/Hm4Route"),
+);
 
 export function AppRoutes() {
   const { pathname } = useLocation();
@@ -254,6 +257,25 @@ function RouteTree({
             }
           />
         ))}
+      {routeContracts
+        .filter((contract) => contract.hm === "HM4")
+        .map((contract) => (
+          <Route
+            key={contract.path}
+            path={contract.path}
+            element={
+              <Suspense
+                fallback={
+                  <p role="status" className="site-container py-10">
+                    Đang tải khu vực quản lý ca…
+                  </p>
+                }
+              >
+                <Hm4Route />
+              </Suspense>
+            }
+          />
+        ))}
       <Route
         element={
           <SiteLayout
@@ -265,7 +287,10 @@ function RouteTree({
       >
         {routeContracts
           .filter(
-            (route) => route.group === "coordinator" && route.hm !== "HM3",
+            (route) =>
+              route.group === "coordinator" &&
+              route.hm !== "HM3" &&
+              route.hm !== "HM4",
           )
           .map((contract) => (
             <Route
