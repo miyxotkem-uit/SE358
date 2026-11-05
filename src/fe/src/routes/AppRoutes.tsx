@@ -29,6 +29,9 @@ import type { PublicDemoComposition } from "@/features/campaigns/demo/PublicDemo
 import { createHttpCatalogService } from "@/features/campaigns/services/http-catalog-service";
 
 const PublicRoute = lazy(() => import("@/features/campaigns/PublicRoute"));
+const RegistrationPage = lazy(
+  () => import("@/features/registrations/RegistrationPage"),
+);
 const useMock = import.meta.env.VITE_USE_MOCK === "true";
 const PublicDemoScope =
   useMock && import.meta.env.DEV
@@ -43,6 +46,7 @@ const Hm3DemoScope =
 const FoundationPage = import.meta.env.DEV
   ? lazy(() => import("@/dev/FoundationPage"))
   : null;
+
 const PermissionsPage = lazy(
   () => import("@/features/permissions/PermissionsPage"),
 );
@@ -101,6 +105,8 @@ export function AppRoutes() {
   return renderTree();
 }
 
+const defaultCatalogService = createHttpCatalogService();
+
 function RouteTree({
   publicDemo,
   hm3Demo,
@@ -131,16 +137,21 @@ function RouteTree({
   };
 
   const defaultDependencies = {
-    service: createHttpCatalogService(),
+    service: defaultCatalogService,
+    header: headerProps,
     onSelectShift: async (selected: {
       campaignId: string;
       shiftId: string;
     }) => {
-      const returnTo = shiftRegistrationPath(
+      const target = shiftRegistrationPath(
         selected.campaignId,
         selected.shiftId,
       );
-      navigate(`${paths.login}?returnTo=${encodeURIComponent(returnTo)}`);
+      if (headerProps.session?.status === "active") {
+        navigate(target);
+      } else {
+        navigate(`${paths.login}?returnTo=${encodeURIComponent(target)}`);
+      }
     },
   };
 
@@ -215,10 +226,18 @@ function RouteTree({
               key={contract.path}
               path={contract.path}
               element={
-                <>
-                  {publicDemo?.handoffNotice}
-                  <RoutePlaceholder contract={contract} />
-                </>
+                contract.path === paths.shiftRegistration ? (
+                  <Suspense
+                    fallback={<p role="status">Đang tải đăng ký ca…</p>}
+                  >
+                    <RegistrationPage />
+                  </Suspense>
+                ) : (
+                  <>
+                    {publicDemo?.handoffNotice}
+                    <RoutePlaceholder contract={contract} />
+                  </>
+                )
               }
             />
           ))}
