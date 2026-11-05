@@ -29,6 +29,7 @@ export default defineConfig({
     : {
         env: {
           VITE_AUTH_MODE: "mock",
+          VITE_USE_MOCK: "true",
           VITE_PERMISSION_MODE:
             process.env.HM2_PREVIEW === "1" ? "mock" : "http",
         },
