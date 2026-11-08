@@ -73,3 +73,29 @@ Chọn A. Issue #21 (ước lượng 0,5 / 1 / 2 giờ), PR #22: điều khiển
 ### Kết quả thực tế (điền sau)
 
 PR #22 merge ngày 31/10/2026. Theo `log-tac-tu/PR-22.md`: diff so với `main` trước revert gồm 266 tệp, 774 dòng thêm, 33.048 dòng xoá; cây tệp `main` trùng `61fe17b`. Đường cơ sở bị ảnh hưởng: Issue #2–#7 đã đóng trước khi Sprint 1 bắt đầu, trong khi mã của chúng đã bị gỡ khỏi `main`; Chủ sản phẩm quyết định mở lại hay giữ và ghi lý do. Giờ công tích hợp lại ở Sprint 1 ghi trong các PR mới, không chép lại số liệu của PR #15–#20.
+
+
+## QĐ-02 · Giữ nguyên lỗi phân quyền HM3/HM4 khi khôi phục Sprint 1, sửa ở PR riêng
+
+- Ngày: 08/11/2026
+- Người quyết: N02-A, sau khi N02-E (người review PR #27) nêu lỗi và đồng ý tách ngày 07/11/2026
+
+### Bối cảnh
+
+Khi review PR #27 (khôi phục HM1–HM6 vào `main`, Issue #26), N02-E phát hiện khu điều phối HM3/HM4 không kiểm tra đăng nhập: `Hm3Route.tsx` gán cứng quyền admin và `canCreate: true`, `hm3/supabase-service.ts` hardcode URL, anon key và `ADMIN_ID`, service HM3/HM4 ghi trực tiếp bằng anon key. Lỗi có sẵn từ code đã merge ở PR #15–#20; code FE và BE của PR #27 giống hệt bản lưu `4c82ace`. Test BE khi bật `test.supabaseSchema` còn 1 ca báo trả 200 thay vì 403 (`Hm1IntegrationTest.otherModulesAreNotExposedByHm1EvenWithSignedToken`).
+
+### Phương án đã cân nhắc
+
+| Phương án | Làm gì | Được | Mất |
+|---|---|---|---|
+| A. Khôi phục nguyên trạng, sửa ở PR riêng | Merge PR #27 như bản lưu, ghi nhận lỗi, sửa phân quyền ở PR khác (Issue #28) | `main` khớp bản lưu, dễ kiểm chứng PR #27 chỉ áp lại code cũ; phần sửa có review và log riêng | `main` mang lỗi phân quyền từ lúc merge #27 đến lúc merge PR sửa |
+| B. Sửa phân quyền ngay trong PR #27 | Thêm code sửa vào PR khôi phục | Không có khoảng thời gian `main` mang lỗi | PR lẫn "áp lại" với "viết mới", khó review; lệch bản lưu; kéo dài thời gian khôi phục |
+| C. Giữ nguyên và coi là cố ý cho demo | Chỉ ghi chú trong PR và sổ | Không tốn công | Dữ liệu thật mở cho người chưa đăng nhập; trái `V6` và `verify_supabase.sql`; không có lý do chấp nhận được |
+
+### Quyết định
+
+Chọn A. Issue #28 theo dõi việc sửa phân quyền (chặn route theo phiên đăng nhập, bỏ `ADMIN_ID` và khóa cứng, sửa test BE trên). Không sửa code trong PR #27, không đổi schema hay dữ liệu trên Supabase.
+
+### Kết quả thực tế (điền sau)
+
+Điền khi PR sửa phân quyền (Issue #28) được merge: ngày merge, số PR, kết quả test.

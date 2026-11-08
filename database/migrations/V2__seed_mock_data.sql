@@ -1,0 +1,2 @@
+-- Reserved version. Demo data is opt-in: database/mock_data.sql.
+-- Do not seed auth.users or application identities during schema migration.

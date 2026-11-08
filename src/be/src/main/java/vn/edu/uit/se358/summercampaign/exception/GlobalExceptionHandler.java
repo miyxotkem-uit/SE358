@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -50,13 +54,23 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGenericException(Exception ex) {
+        ex.printStackTrace();
         ApiError err = new ApiError(
             "INTERNAL_SERVER_ERROR",
-            ex.getMessage(),
+            "Có lỗi hệ thống. Vui lòng thử lại sau.",
             HttpStatus.INTERNAL_SERVER_ERROR.value(),
             Instant.now(),
             Map.of()
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(err);
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class,MissingRequestHeaderException.class})
+    public ResponseEntity<?> badInput(Exception ex) {
+        return ResponseEntity.badRequest().body(Map.of("error","VALIDATION_ERROR","message","Dữ liệu gửi lên không hợp lệ hoặc thiếu trường bắt buộc."));
+    }
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<?> integrity(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(409).body(Map.of("error","DATA_CONFLICT","message","Dữ liệu bị trùng hoặc không thỏa ràng buộc. Vui lòng kiểm tra lại."));
     }
 }
