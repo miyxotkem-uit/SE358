@@ -99,3 +99,45 @@ Chọn A. Issue #28 theo dõi việc sửa phân quyền (chặn route theo phi�
 ### Kết quả thực tế (điền sau)
 
 Điền khi PR sửa phân quyền (Issue #28) được merge: ngày merge, số PR, kết quả test.
+
+
+## QĐ-03 · Xử lý SC-08 (đợt 1)
+
+- Ngày: <!-- điền sau họp: ngày nhóm họp chốt -->
+- Phiếu: [phieu-su-co/dot1_N02_SC-08.md](phieu-su-co/dot1_N02_SC-08.md) (PR #29); log phiên [log-tac-tu/phieu-dot1.md](log-tac-tu/phieu-dot1.md)
+- Người quyết: <!-- điền sau họp: mã người quyết -->
+
+### Phân tích tác động có số liệu
+
+Theo phiếu, năm người dùng thật thuộc persona Điều phối viên chiến dịch thử F02 (HM3 #4, HM4 #5, N02-E phụ trách) trên `main` sau khôi phục. Kết quả: tính năng "bị hiểu sai và gần như không ai dùng được". Phiếu không đặt tỷ lệ người hiểu sai và ghi chờ giảng viên xác nhận, nên mục này không tự đặt tỷ lệ. Người dùng hiểu sai bốn chỗ: (1) tưởng "Lưu nháp" là đã công bố; (2) không biết phải tạo hoạt động trước rồi mới thêm ca; (3) không tìm thấy "Xem trước & công bố", vì liên kết chỉ có ở trang danh sách ca; (4) đọc "Đóng nhận đăng ký" thành hủy cả chiến dịch.
+
+| Mặt | Tác động | Số liệu và nguồn |
+|---|---|---|
+| Phạm vi | F02 là 1 trong 7 tính năng nhưng đứng đầu chuỗi dữ liệu: F03 chỉ hiện chiến dịch đã công bố, F04 chỉ đăng ký được ca đã công bố, #8 HM7, #10 HM9 và #11 HM10 đều thao tác trên chiến dịch và ca do F02 tạo. Điều phối viên không công bố được thì F03, F04 và Sprint 2 không có dữ liệu thật để chạy. Bốn chỗ hiểu sai rơi vào 5 trong 13 tiêu chí chấp nhận của F02 (HM3 AC01, AC02; HM4 AC01, AC02, AC05). | 13 AC: Issue #4 (6 AC), #5 (7 AC); phạm vi F01–F07: `bao-cao/goi2-ke-hoach.md` mục 1.2 |
+| Tiến độ | Từ 09/11 đến hạn Sprint 1 (15/11) còn 7 ngày tính cả hai đầu. Backlog còn lại #8–#13 ước lượng khả năng nhất 36 giờ công. Đường găng trong bản nháp lịch biểu dài 34,8 giờ công; nhánh sửa phân quyền (Issue #28) chỉ có dự trữ 3,7 giờ và HM7 có 11,5 giờ. Mọi việc làm lại F02 vượt 3,7 giờ mà giao cho người đang nằm trên đường găng sẽ đẩy lùi Gói 4 (29/11). | Hạn milestone Sprint 1/2/3: 15/11, 29/11, 13/12 (GitHub milestones); 36 giờ = 4,5 + 7,5 + 6 + 6 + 8 + 4 (`so-uoc-luong.csv`, run 42562592657, cột `uoc_kha_nang` #8–#13); đường găng và dự trữ: bản nháp `bao-cao/goi3-sprint1.md` trên nhánh `goi-3-tai-lieu`, chưa merge |
+| Chi phí | Công sức đã bỏ vào F02 là 7,5 giờ công = 1.125.000 đ, bằng 29,7% giờ công Sprint 1 (25,25 giờ = 3.787.500 đ); token 0 đ. Công làm lại ở cả ba phương án dưới đây đều dưới 1% trần 110.000.000 đ, nên ràng buộc thật là thời gian và người, không phải tiền. | Phiếu, mục "Số liệu"; đơn giá 150.000 đ/giờ: `bao-cao/goi2-ke-hoach.md` mục 1.4 |
+| Chất lượng | Issue #4, #5 đã đóng ngày 25/10 (output đạt), nhưng outcome không đạt. Tiêu chí thành công S3 yêu cầu "người không chuyên tự vận hành, mỗi tác vụ dưới 3 phút, không sửa mã" và S1 yêu cầu chạy được luồng "công bố → tra cứu → đăng ký"; buổi thử cho thấy cả hai đều chưa đạt ở bước công bố. Ngoài ra F02 còn **khiếm khuyết phân quyền đã biết** từ review PR #27 (N02-E phát hiện): khu `/dieu-phoi/chien-dich` không kiểm tra đăng nhập; `Hm3Route.tsx` gán cứng quyền admin và `canCreate: true`; `hm3/supabase-service.ts` hardcode URL, anon key và `ADMIN_ID`; service HM3/HM4 ghi thẳng bằng anon key, trái `V6` và `verify_supabase.sql`; test BE `Hm1IntegrationTest.otherModulesAreNotExposedByHm1EvenWithSignedToken` trả 200 thay vì 403. Lỗi này làm F02 chưa đạt D6 của Định nghĩa Hoàn thành (không lộ dữ liệu). | S1, S3: `bao-cao/goi2-ke-hoach.md` mục 1.5; D6: mục 4; phân quyền: Issue #28 (đang mở), QĐ-02, `log-tac-tu/PR-27.md` |
+
+### Ba phương án
+
+Giờ công dưới đây là **ước lượng đề xuất** (thấp / khả năng nhất / cao; te = (thấp + 4 × khả năng nhất + cao) / 6), nhóm sửa khi họp. A và B cộng thêm 1 giờ thử lại với năm người dùng cùng persona. Phương án A và B sửa cùng các tệp với Issue #28 (`Hm3Route.tsx`, `CampaignPage.tsx`, service HM3/HM4), nên phải làm cùng hoặc nối tiếp PR sửa phân quyền để tránh xung đột.
+
+| | A. Sửa trải nghiệm, giữ phạm vi | B. Thu hẹp F02 theo persona | C. Giữ giao diện, bù bằng hỗ trợ vận hành |
+|---|---|---|---|
+| Làm gì | Giữ mô hình chiến dịch → hoạt động → ca và 13 AC. Chỉ sửa giao diện: luồng theo bước ngay trên trang chiến dịch; nhãn trạng thái "Nháp – tình nguyện viên chưa thấy"; nút "Xem trước & công bố" có ở trang chiến dịch; đổi nhãn "Đóng nhận đăng ký" và thêm hộp xác nhận nêu rõ hệ quả. Không đổi API, schema. | Đổi phạm vi bản dành cho điều phối viên: mỗi chiến dịch tự có một hoạt động mặc định, ẩn tầng hoạt động khỏi giao diện, tạo ca thẳng trong chiến dịch; gộp lưu và công bố thành một bước có xem trước; đưa "Đóng nhận đăng ký toàn chiến dịch" khỏi giao diện điều phối viên. Sửa HM3 AC02 và HM4 AC05 trong backlog; BE thêm tạo hoạt động mặc định. | Không sửa giao diện F02 trong Sprint 1–2, giữ kế hoạch. Kéo phần cẩm nang (dự kiến Sprint 3) lên sớm: hướng dẫn ngắn có ảnh cho bốn chỗ hiểu sai, thêm dòng chú thích tĩnh trên màn hình; điều phối chính hoặc nhóm nhập hộ chiến dịch đầu tiên. Sửa phân quyền vẫn theo Issue #28. |
+| Tốn thêm | 3 / 5 / 8 giờ, te ≈ 5,2 giờ + 1 giờ thử lại ≈ 6,2 giờ ≈ 930.000 đ | 4 / 6 / 10 giờ, te ≈ 6,3 giờ + 1 giờ thử lại ≈ 7,3 giờ ≈ 1.095.000 đ | 1 / 2 / 3 giờ, te = 2 giờ ≈ 300.000 đ |
+| Tiến độ | Vượt dự trữ 3,7 giờ khoảng 2,5 giờ; không trễ Gói 4 chỉ khi giao cho người không nằm trên đường găng | Vượt dự trữ khoảng 3,6 giờ; HM7–HM10 phải theo giao diện mới, nên chốt trước khi bắt đầu Sprint 2 (16/11) | Nằm trong dự trữ 3,7 giờ; đường găng không đổi |
+| Được | Giữ trọn phạm vi và 7,5 giờ đã bỏ; xử lý trực tiếp bốn chỗ hiểu sai; đo lại được bằng buổi thử | Luồng ngắn nhất cho người không rành công nghệ, sát tiêu chí S3; ít màn hình hơn để làm cẩm nang và hỗ trợ sau bàn giao | Rẻ nhất, Sprint 2 đúng lịch; cẩm nang vốn phải làm cho S3 |
+| Mất | Mô hình ba tầng vẫn phức tạp, sửa nhãn có thể chưa đủ; tốn thêm 6,2 giờ trong tuần cuối Sprint 1 | Bỏ khả năng nhiều hoạt động trong một chiến dịch trên giao diện (dữ liệu vẫn hỗ trợ); bỏ một phần công sức (trang hoạt động); thay đổi phạm vi đã cam kết, phải cập nhật AC và báo Chủ sản phẩm | Outcome F02 gần như không đổi: điều phối viên vẫn cần người kèm, S3 có nguy cơ trượt ở Gói 6; là lựa chọn "bảo vệ công sức đã bỏ ra" mà phiếu yêu cầu nhóm cân nhắc vượt qua |
+
+### Phương án chọn và người quyết
+
+<!-- điền sau họp: phương án chọn (A, B, C hoặc phương án đã sửa), mã người quyết, ngày họp, căn cứ lúc chọn. Nếu buổi họp sửa hoặc thay một phương án, cập nhật bảng "Ba phương án" trước khi merge. -->
+
+### Cái phải đánh đổi
+
+<!-- điền sau họp, theo phương án đã chọn: điều chấp nhận mất; đường cơ sở bị đổi — backlog (Issue mới, ước lượng gốc, milestone; AC bị sửa), lịch biểu và đường găng (báo N02-E sửa `bao-cao/goi3-sprint1.md`), ngân sách (giờ công thêm × 150.000 đ). -->
+
+### Kết quả thực tế (điền sau)
+
+Điền ở Gói 4: phương án đã làm tới đâu, số PR, giờ công thực tế so với ước lượng trên, kết quả buổi thử lại (nếu có).
