@@ -38,7 +38,6 @@ interface CommandResponse {
   message?: string | null;
 }
 
-const HOUR = 3600_000;
 const allowed = (
   condition: boolean,
   reason: string,
@@ -126,9 +125,8 @@ export function createHttpHm4Service(
         row.status === "SCHEDULED" && Date.parse(row.endTime) <= now
           ? ("COMPLETED" as const)
           : row.status;
-      const deadlineAt = new Date(
-        Date.parse(row.startTime) - 48 * HOUR,
-      ).toISOString();
+      // Issue #5: hủy được tới trước giờ bắt đầu ca; backend kiểm lại (canCancel).
+      const deadlineAt = new Date(Date.parse(row.startTime)).toISOString();
       return {
         id: row.id,
         campaignId: row.campaignId,
@@ -153,10 +151,10 @@ export function createHttpHm4Service(
           cancel: allowed(
             status === "SCHEDULED" &&
               row.canCancel &&
-              now <= Date.parse(deadlineAt),
+              now < Date.parse(deadlineAt),
             status !== "SCHEDULED"
               ? "Ca đã hủy hoặc kết thúc."
-              : "Không đủ 48 giờ trước bắt đầu ca; giữ nguyên ca và đăng ký.",
+              : "Ca đã bắt đầu; không thể hủy, giữ nguyên ca và đăng ký.",
             deadlineAt,
           ),
         },

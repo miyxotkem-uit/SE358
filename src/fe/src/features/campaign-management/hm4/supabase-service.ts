@@ -179,9 +179,8 @@ export function createSupabaseHm4Service(): Hm4Service {
           row.status === "SCHEDULED" && Date.parse(row.end_time) <= now
             ? ("COMPLETED" as const)
             : row.status;
-        const deadlineAt = new Date(
-          Date.parse(row.start_time) - 48 * HOUR,
-        ).toISOString();
+        // Issue #5: hủy được tới trước giờ bắt đầu ca.
+        const deadlineAt = new Date(Date.parse(row.start_time)).toISOString();
 
         return {
           id: row.id,
@@ -205,10 +204,10 @@ export function createSupabaseHm4Service(): Hm4Service {
               "Ca đã hủy hoặc kết thúc, không thể sửa.",
             ),
             cancel: allowed(
-              status === "SCHEDULED" && now <= Date.parse(deadlineAt),
+              status === "SCHEDULED" && now < Date.parse(deadlineAt),
               status !== "SCHEDULED"
                 ? "Ca đã hủy hoặc kết thúc."
-                : "Không đủ 48 giờ trước bắt đầu ca; giữ nguyên ca và đăng ký.",
+                : "Ca đã bắt đầu; không thể hủy, giữ nguyên ca và đăng ký.",
               deadlineAt,
             ),
           },
@@ -323,7 +322,7 @@ export function createSupabaseHm4Service(): Hm4Service {
       try {
         let notice = "";
         let savedShiftId: string | undefined;
-        let affectedRegistrations = 0;
+        const affectedRegistrations = 0;
 
         if (payload.kind === "save-shift") {
           const actId =
