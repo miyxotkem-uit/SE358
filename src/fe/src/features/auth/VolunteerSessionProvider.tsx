@@ -40,6 +40,21 @@ export function VolunteerSessionProvider({
     }
   }, [port]);
 
+  /**
+   * Kiểm lại phiên nền (focus, sự kiện SDK, hết hạn): giữ phiên đang hiển thị tới khi có kết quả,
+   * không về "checking" để màn hình đang nhập (form, ảnh chọn) không bị gỡ rồi dựng lại.
+   */
+  const revalidate = useCallback(async () => {
+    const own = ++generation.current;
+    try {
+      const next = await port.restore();
+      if (generation.current === own) setSession(next);
+    } catch (error) {
+      if (generation.current === own)
+        setSession({ status: "error", message: authMessage(error) });
+    }
+  }, [port]);
+
   useEffect(() => {
     const version = generation;
     const own = ++version.current;
@@ -53,32 +68,32 @@ export function VolunteerSessionProvider({
           setSession({ status: "error", message: authMessage(error) });
       });
     const unsubscribe = port.subscribe?.(() => {
-      void refresh();
+      void revalidate();
     });
     return () => {
       version.current++;
       unsubscribe?.();
     };
-  }, [port, refresh]);
+  }, [port, revalidate]);
 
   useEffect(() => {
     if (session.status !== "active") return;
     const remaining = new Date(session.expiresAt).getTime() - Date.now();
     const timeout = window.setTimeout(
       () => {
-        void refresh();
+        void revalidate();
       },
       Math.min(Math.max(remaining, 0), 2_147_483_647),
     );
     const onFocus = () => {
-      void refresh();
+      void revalidate();
     };
     window.addEventListener("focus", onFocus);
     return () => {
       clearTimeout(timeout);
       window.removeEventListener("focus", onFocus);
     };
-  }, [session, refresh]);
+  }, [session, revalidate]);
 
   const login = async (input: Credentials) => {
     const own = ++generation.current;

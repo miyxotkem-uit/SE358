@@ -9,6 +9,7 @@ import { createHttpPermissionService } from "@/services/permissions/http";
 import { unconfiguredPermissionService } from "@/features/permissions/composition";
 import { createHttpRegistrationService } from "@/services/registrations/http";
 import { unconfiguredRegistrationService } from "@/features/registrations/composition";
+import { createHttpHm3Service } from "@/features/campaign-management/hm3/http-service";
 
 /** Mock is an explicit development option; never silently fall back from real Auth. */
 export function createBrowserServices() {
@@ -28,19 +29,17 @@ export function createBrowserServices() {
             autoRefreshToken: true,
           },
         });
-        const api = createApiClient(
-          createApiConfig(
-            import.meta.env.VITE_API_BASE_URL ||
-              `${window.location.origin}/api/v1`,
-          ),
-          {
-            getAccessToken: async () => {
-              const { data, error } = await client.auth.getSession();
-              if (error) throw error;
-              return data.session?.access_token ?? null;
-            },
-          },
-        );
+        const apiBaseUrl =
+          import.meta.env.VITE_API_BASE_URL ||
+          `${window.location.origin}/api/v1`;
+        const getAccessToken = async () => {
+          const { data, error } = await client.auth.getSession();
+          if (error) throw error;
+          return data.session?.access_token ?? null;
+        };
+        const api = createApiClient(createApiConfig(apiBaseUrl), {
+          getAccessToken,
+        });
         const auth = createSupabaseAuth({
           auth: client.auth,
           api,
@@ -50,6 +49,7 @@ export function createBrowserServices() {
           auth,
           permissions: createHttpPermissionService(api),
           registrations: createHttpRegistrationService(api),
+          campaignManagement: createHttpHm3Service(apiBaseUrl, getAccessToken),
         };
       } catch (err) {
         console.warn("Lỗi khởi tạo Supabase Client:", err);
@@ -78,6 +78,7 @@ export function createBrowserServices() {
       auth,
       permissions: unconfiguredPermissionService,
       registrations: unconfiguredRegistrationService,
+      campaignManagement: null,
     };
   }
   const auth = createMockAuth({
@@ -97,5 +98,6 @@ export function createBrowserServices() {
     auth,
     permissions: unconfiguredPermissionService,
     registrations: unconfiguredRegistrationService,
+    campaignManagement: null,
   };
 }
