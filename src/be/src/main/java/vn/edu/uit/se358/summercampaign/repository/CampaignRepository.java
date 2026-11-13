@@ -138,7 +138,7 @@ public class CampaignRepository {
 
         StringBuilder havingSql = new StringBuilder();
         if (Boolean.TRUE.equals(hasSlots)) {
-            havingSql.append(" HAVING (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) > 0");
+            havingSql.append(" HAVING (COALESCE(SUM(s.capacity), 0) - COALESCE(SUM(s.confirmed), 0)) > 0");
         }
 
         // 1. Tính tổng số items phù hợp điều kiện
@@ -146,8 +146,12 @@ public class CampaignRepository {
             SELECT COUNT(*) FROM (
                 SELECT c.id
                 FROM campaigns c
-                LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
-                LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
+                LEFT JOIN (
+                    -- Đếm đăng ký theo từng ca trước khi cộng lên chiến dịch, tránh SUM(capacity) bị nhân theo số đăng ký.
+                    SELECT sh.id, sh.campaign_id, sh.capacity,
+                           (SELECT COUNT(*) FROM registrations r WHERE r.shift_id = sh.id AND r.status = 'CONFIRMED') AS confirmed
+                    FROM shifts sh WHERE sh.status != 'CANCELLED'
+                ) s ON c.id = s.campaign_id
         """ + whereSql + """
                 GROUP BY c.id
         """ + havingSql + """
@@ -169,13 +173,17 @@ public class CampaignRepository {
             SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version,
                    COUNT(DISTINCT s.id) AS total_shifts,
                    COALESCE(SUM(s.capacity), 0) AS total_capacity,
-                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
-                   (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) AS remaining_slots,
+                   COALESCE(SUM(s.confirmed), 0) AS confirmed_count,
+                   (COALESCE(SUM(s.capacity), 0) - COALESCE(SUM(s.confirmed), 0)) AS remaining_slots,
                    (""" + RECEIVING_SHIFTS_SQL + """
                    ) AS receiving_shifts
             FROM campaigns c
-            LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
-            LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
+            LEFT JOIN (
+                -- Đếm đăng ký theo từng ca trước khi cộng lên chiến dịch, tránh SUM(capacity) bị nhân theo số đăng ký.
+                SELECT sh.id, sh.campaign_id, sh.capacity,
+                       (SELECT COUNT(*) FROM registrations r WHERE r.shift_id = sh.id AND r.status = 'CONFIRMED') AS confirmed
+                FROM shifts sh WHERE sh.status != 'CANCELLED'
+            ) s ON c.id = s.campaign_id
         """ + whereSql + """
             GROUP BY c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version
         """ + havingSql + orderSql + " LIMIT :limit OFFSET :offset";
@@ -276,11 +284,15 @@ public class CampaignRepository {
             SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version,
                    COUNT(DISTINCT s.id) AS total_shifts,
                    COALESCE(SUM(s.capacity), 0) AS total_capacity,
-                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
-                   (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) AS remaining_slots
+                   COALESCE(SUM(s.confirmed), 0) AS confirmed_count,
+                   (COALESCE(SUM(s.capacity), 0) - COALESCE(SUM(s.confirmed), 0)) AS remaining_slots
             FROM campaigns c
-            LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
-            LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
+            LEFT JOIN (
+                -- Đếm đăng ký theo từng ca trước khi cộng lên chiến dịch, tránh SUM(capacity) bị nhân theo số đăng ký.
+                SELECT sh.id, sh.campaign_id, sh.capacity,
+                       (SELECT COUNT(*) FROM registrations r WHERE r.shift_id = sh.id AND r.status = 'CONFIRMED') AS confirmed
+                FROM shifts sh WHERE sh.status != 'CANCELLED'
+            ) s ON c.id = s.campaign_id
             WHERE c.id = :campaignId AND c.status IN ('PUBLISHED', 'CLOSED')
             GROUP BY c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version
         """;

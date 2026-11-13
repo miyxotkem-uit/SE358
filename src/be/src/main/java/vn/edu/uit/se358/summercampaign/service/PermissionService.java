@@ -28,7 +28,7 @@ public class PermissionService {
     @Transactional public Map<String,Object> context() {
         lock(); var actor=access.current();
         boolean primary="PRIMARY_COORDINATOR".equals(actor.role());
-        // Tạm theo hướng 2 của L-06 (chờ nhóm chốt): mọi điều phối viên ACTIVE được tạo chiến dịch, khớp API tạo.
+        // L-06 (nhóm chốt 13/11/2026): điều phối viên chính và điều phối viên ACTIVE đều được tạo chiến dịch, khớp API tạo.
         boolean coordinator=primary || "COORDINATOR".equals(actor.role());
         List<String> managed=primary
             ? jdbc.query("SELECT id FROM campaigns ORDER BY id",(rs,n)->rs.getString(1))
