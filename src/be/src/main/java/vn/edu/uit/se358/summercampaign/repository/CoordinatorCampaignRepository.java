@@ -210,13 +210,16 @@ public class CoordinatorCampaignRepository {
                 Map.of("code", "Mã chiến dịch đã được sử dụng."));
         }
 
-        // Tự động phân công người tạo làm coordinator cho chiến dịch nếu chưa có
-        String assignSql = """
-            INSERT INTO coordinator_assignments (campaign_id, coordinator_id, assigned_by)
-            VALUES (:campaignId, :actorId, :actorId)
-            ON CONFLICT (campaign_id, coordinator_id) DO NOTHING
-        """;
-        jdbc.update(assignSql, Map.of("campaignId", id, "actorId", actorId));
+        // Chỉ phân công khi người tạo là COORDINATOR: trigger guard_coordinator_assignment từ chối
+        // mọi vai trò khác, còn PRIMARY_COORDINATOR đã quản lý mọi chiến dịch nên không cần phân công.
+        if ("COORDINATOR".equals(actorRole)) {
+            String assignSql = """
+                INSERT INTO coordinator_assignments (campaign_id, coordinator_id, assigned_by)
+                VALUES (:campaignId, :actorId, :actorId)
+                ON CONFLICT (campaign_id, coordinator_id) DO NOTHING
+            """;
+            jdbc.update(assignSql, Map.of("campaignId", id, "actorId", actorId));
+        }
 
         return findCampaignById(id, actorId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch vừa tạo.", HttpStatus.INTERNAL_SERVER_ERROR));

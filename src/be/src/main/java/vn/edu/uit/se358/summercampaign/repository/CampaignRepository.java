@@ -170,7 +170,9 @@ public class CampaignRepository {
                    COUNT(DISTINCT s.id) AS total_shifts,
                    COALESCE(SUM(s.capacity), 0) AS total_capacity,
                    COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
-                   (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) AS remaining_slots
+                   (COALESCE(SUM(s.capacity), 0) - COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED')) AS remaining_slots,
+                   (""" + RECEIVING_SHIFTS_SQL + """
+                   ) AS receiving_shifts
             FROM campaigns c
             LEFT JOIN shifts s ON c.id = s.campaign_id AND s.status != 'CANCELLED'
             LEFT JOIN registrations r ON s.id = r.shift_id AND r.status = 'CONFIRMED'
@@ -182,10 +184,48 @@ public class CampaignRepository {
         params.addValue("offset", offset);
 
         LocalDate today = LocalDate.now(VN_ZONE);
-        List<CampaignSummary> items = jdbc.query(querySql, params, (rs, i) -> mapCampaignSummary(rs, today));
+        List<CampaignSummary> items = jdbc.query(querySql, params, (rs, i) -> {
+            CampaignSummary summary = mapCampaignSummary(rs, today);
+            return rs.getInt("receiving_shifts") > 0 ? summary : withoutRegistration(summary);
+        });
 
         OffsetDateTime serverTime = OffsetDateTime.now(VN_ZONE);
         return new PageResponse<>(items, page, size, totalItems, totalPages, serverTime);
+    }
+
+    /**
+     * Số ca còn nhận hoặc sắp mở nhận đăng ký của chiến dịch {@code c}; khớp các mã OPEN/NOT_OPEN
+     * của {@link #computeAvailability}. Ca đã hủy, đã kết thúc, hết hạn hoặc đủ chỗ không được tính.
+     */
+    private static final String RECEIVING_SHIFTS_SQL = """
+        SELECT COUNT(*) FROM shifts os
+        WHERE os.campaign_id = c.id
+          AND os.status NOT IN ('CANCELLED', 'COMPLETED')
+          AND (os.end_time IS NULL OR now() < os.end_time)
+          AND now() < LEAST(COALESCE(os.registration_close_at, os.start_time), os.start_time)
+          AND ((os.registration_open_at IS NOT NULL AND now() < os.registration_open_at)
+               OR (SELECT COUNT(*) FROM registrations rr
+                   WHERE rr.shift_id = os.id AND rr.status = 'CONFIRMED') < os.capacity)
+        """;
+
+    /** Chiến dịch PUBLISHED nhưng không còn ca nào nhận đăng ký thì hiển thị "Đã đóng đăng ký". */
+    private static CampaignSummary withoutRegistration(CampaignSummary c) {
+        if (!"OPEN".equals(c.status())) return c;
+        return new CampaignSummary(c.id(), c.code(), c.title(), c.summary(), c.description(), c.location(),
+            c.startDate(), c.endDate(), "CLOSED", c.totalShifts(), c.totalCapacity(),
+            c.confirmedRegistrations(), c.remainingSlots(), c.categoryLabel(), c.images(), c.version());
+    }
+
+    /**
+     * Chi tiết công khai để hiển thị: trạng thái chiến dịch phản ánh việc còn ca nhận đăng ký hay không.
+     * Luồng đăng ký (ParticipationService) vẫn dùng {@link #findPublicCampaignDetail} để giữ mã lỗi theo từng ca.
+     */
+    public Optional<CampaignPublicDetail> findPublicCampaignDetailForDisplay(UUID campaignId) {
+        return findPublicCampaignDetail(campaignId).map(d -> d.shifts().stream()
+                .anyMatch(s -> "OPEN".equals(s.availability().code()) || "NOT_OPEN".equals(s.availability().code()))
+            ? d
+            : new CampaignPublicDetail(withoutRegistration(d.campaign()), d.tagline(), d.story(), d.audience(),
+                d.tags(), d.preparation(), d.activities(), d.shifts(), d.serverTime()));
     }
 
     private CampaignSummary mapCampaignSummary(ResultSet rs, LocalDate today) throws SQLException {

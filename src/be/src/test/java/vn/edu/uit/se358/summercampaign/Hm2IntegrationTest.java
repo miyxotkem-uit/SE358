@@ -55,7 +55,8 @@ class Hm2IntegrationTest {
         mvc.perform(get("/api/v1/coordinator/permissions/snapshot").header("X-User-Id",ADMIN).header("role","PRIMARY_COORDINATOR")).andExpect(status().isUnauthorized());
         for(var actor:List.of(USER,COORD)) {
             mvc.perform(get("/api/v1/coordinator/permissions/context").header("Authorization","Bearer "+token(actor)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.capabilities.viewAdministration").value(false));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.capabilities.viewAdministration").value(false))
+                .andExpect(jsonPath("$.capabilities.createCampaign").value(actor.equals(COORD)));
             mvc.perform(get("/api/v1/coordinator/permissions/snapshot").header("Authorization","Bearer "+token(actor))).andExpect(status().isForbidden());
             assertEquals(403,command(actor,"users/"+USER+"/role",key(),body("\"role\":\"PRIMARY_COORDINATOR\",",revision())).getResponse().getStatus());
         }

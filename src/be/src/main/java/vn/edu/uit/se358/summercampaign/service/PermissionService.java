@@ -28,6 +28,8 @@ public class PermissionService {
     @Transactional public Map<String,Object> context() {
         lock(); var actor=access.current();
         boolean primary="PRIMARY_COORDINATOR".equals(actor.role());
+        // Tạm theo hướng 2 của L-06 (chờ nhóm chốt): mọi điều phối viên ACTIVE được tạo chiến dịch, khớp API tạo.
+        boolean coordinator=primary || "COORDINATOR".equals(actor.role());
         List<String> managed=primary
             ? jdbc.query("SELECT id FROM campaigns ORDER BY id",(rs,n)->rs.getString(1))
             : "COORDINATOR".equals(actor.role())
@@ -35,7 +37,7 @@ public class PermissionService {
                 : List.of();
         return Map.of("account",Map.of("id",actor.id(),"fullName",actor.fullName(),"role",actor.role(),"status",actor.status()),
             "capabilities",Map.of("viewAdministration",primary,"changeRoles",primary,"changeAccountStatus",primary,
-                "assignmentCampaignIds",primary?managed:List.of(),"managedCampaignIds",managed,"createCampaign",primary));
+                "assignmentCampaignIds",primary?managed:List.of(),"managedCampaignIds",managed,"createCampaign",coordinator));
     }
     @Transactional public Map<String,Object> campaignAccess(UUID id) {
         lock(); access.campaign(id);
