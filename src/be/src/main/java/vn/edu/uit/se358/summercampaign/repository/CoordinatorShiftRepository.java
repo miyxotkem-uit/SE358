@@ -92,7 +92,7 @@ public class CoordinatorShiftRepository {
             LEFT JOIN activities a ON s.activity_id = a.id
             LEFT JOIN registrations r ON r.shift_id = s.id
             WHERE s.campaign_id = :campaignId
-              AND (:activityId IS NULL OR s.activity_id = :activityId)
+              AND (CAST(:activityId AS uuid) IS NULL OR s.activity_id = CAST(:activityId AS uuid))
             GROUP BY s.id, s.campaign_id, s.activity_id, a.name, s.name, s.location,
                      s.start_time, s.end_time, s.registration_open_at, s.registration_close_at,
                      s.transfer_cancel_deadline, s.capacity, s.status, s.cancellation_reason,
@@ -404,21 +404,28 @@ public class CoordinatorShiftRepository {
         ));
     }
 
-    private void saveAuditLog(UUID actorId, String action, String targetTable, UUID targetId, Map<String, Object> payload) {
+    /**
+     * Cột thật của audit_logs là target_type/details. Không nuốt lỗi SQL: trong giao dịch PostgreSQL,
+     * một câu lỗi làm hủy cả giao dịch, nuốt lỗi sẽ khiến API báo thành công trong khi dữ liệu bị hoàn tác.
+     */
+    private void saveAuditLog(UUID actorId, String action, String targetType, UUID targetId, Map<String, Object> payload) {
+        String json;
         try {
-            String json = objectMapper.writeValueAsString(payload);
-            String sql = """
-                INSERT INTO audit_logs (id, actor_id, action, target_table, target_id, payload)
-                VALUES (gen_random_uuid(), :actorId, :action, :targetTable, :targetId, :payload::jsonb)
-            """;
-            jdbc.update(sql, Map.of(
-                "actorId", actorId,
-                "action", action,
-                "targetTable", targetTable,
-                "targetId", targetId,
-                "payload", json
-            ));
-        } catch (Exception ignored) {}
+            json = objectMapper.writeValueAsString(payload);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            json = "{}";
+        }
+        String sql = """
+            INSERT INTO audit_logs (id, actor_id, action, target_type, target_id, details)
+            VALUES (gen_random_uuid(), :actorId, :action, :targetType, :targetId, :details::jsonb)
+        """;
+        jdbc.update(sql, Map.of(
+            "actorId", actorId,
+            "action", action,
+            "targetType", targetType,
+            "targetId", targetId,
+            "details", json
+        ));
     }
 
     private record CampaignMeta(LocalDate startDate, LocalDate endDate, String status) {}
