@@ -12,25 +12,25 @@ import {
 export const MOCK_PASSWORD = "DemoNo2!2026";
 export const MOCK_ACCOUNTS = [
   {
-    email: "volunteer@example.test",
+    email: "volunteer@example.com",
     fullName: "TNV demo",
     role: "VOLUNTEER",
     status: "ACTIVE",
   },
   {
-    email: "coordinator@example.test",
+    email: "coordinator@example.com",
     fullName: "Điều phối demo",
     role: "COORDINATOR",
     status: "ACTIVE",
   },
   {
-    email: "primary@example.test",
+    email: "primary@example.com",
     fullName: "Điều phối chính demo",
     role: "PRIMARY_COORDINATOR",
     status: "ACTIVE",
   },
   {
-    email: "inactive@example.test",
+    email: "inactive@example.com",
     fullName: "Tài khoản tạm khóa",
     role: "VOLUNTEER",
     status: "INACTIVE",

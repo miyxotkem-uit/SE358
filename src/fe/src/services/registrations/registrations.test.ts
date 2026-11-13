@@ -234,7 +234,7 @@ test("HM6 decoder whitelist, timestamp có múi giờ và receipt phải khớp 
   const shift = await service.getShift(selection);
   const decoded = decodeRegistrationShift({
     ...shift,
-    email: "private@example.test",
+    email: "private@example.com",
     contacts: ["secret"],
   });
   assert.ok(!("email" in decoded));

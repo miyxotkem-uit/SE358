@@ -7,7 +7,7 @@ import { readCallback } from "./callback.ts";
 
 const profile = {
   id: "a0000000-0000-0000-0000-000000000003",
-  email: "user@example.test",
+  email: "user@example.com",
   fullName: "Test volunteer",
   phone: null,
   role: "VOLUNTEER",
@@ -133,13 +133,13 @@ test("provider login gets business role from BE using the bearer token", async (
   const { port, calls, requests } = setup();
   assert.deepEqual(await port.restore(), { status: "guest" });
   const next = await port.login({
-    email: " USER@example.test ",
+    email: " USER@example.com ",
     password: "Password123",
   });
   assert.equal(next.status, "active");
   if (next.status === "active") assert.deepEqual(next.profile, profile);
   assert.deepEqual(calls[0].value, {
-    email: "user@example.test",
+    email: "user@example.com",
     password: "Password123",
   });
   const headers = new Headers(requests[0].headers);
@@ -150,14 +150,14 @@ test("provider login gets business role from BE using the bearer token", async (
 test("provider signup whitelists metadata and never creates a business session itself", async () => {
   const { port, calls, requests } = setup();
   const receipt = await port.register({
-    email: " USER@example.test ",
+    email: " USER@example.com ",
     password: "Password123",
     fullName: " User ",
     ...{ role: "PRIMARY_COORDINATOR" },
   });
   assert.equal(receipt.verified, false);
   assert.deepEqual(calls[0].value, {
-    email: "user@example.test",
+    email: "user@example.com",
     password: "Password123",
     options: {
       data: { full_name: "User" },
@@ -368,7 +368,7 @@ test("email confirmation check only reflects the current authenticated identity"
   await port.login({ email: profile.email, password: "Password123" });
   assert.equal(await port.verificationStatus(profile.email), true);
   assert.equal(
-    await port.verificationStatus("someone-else@example.test"),
+    await port.verificationStatus("someone-else@example.com"),
     false,
   );
 });

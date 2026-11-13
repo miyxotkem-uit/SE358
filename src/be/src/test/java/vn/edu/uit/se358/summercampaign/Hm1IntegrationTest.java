@@ -57,8 +57,8 @@ class Hm1IntegrationTest {
             if(supabase) s.execute("CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS; CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY,email text UNIQUE,raw_user_meta_data jsonb DEFAULT '{}');");
             s.execute(Files.readString(Path.of(System.getProperty("test.schema","../../database/schema.sql"))));
             if(supabase) {
-                s.execute("INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES ('"+USER+"','user@example.test','{\"full_name\":\"Test volunteer\"}'),('"+ADMIN+"','admin@example.test','{\"full_name\":\"Test primary\"}'),('"+Hm2IntegrationTest.COORD+"','coordinator@example.test','{\"full_name\":\"Test coordinator\"}'),('"+Hm2IntegrationTest.SECOND+"','second@example.test','{\"full_name\":\"Second primary\"}')");
-            } else s.execute("INSERT INTO profiles(id,email,full_name) VALUES ('"+USER+"','user@example.test','Test volunteer'),('"+ADMIN+"','admin@example.test','Test primary')");
+                s.execute("INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES ('"+USER+"','user@example.com','{\"full_name\":\"Test volunteer\"}'),('"+ADMIN+"','admin@example.com','{\"full_name\":\"Test primary\"}'),('"+Hm2IntegrationTest.COORD+"','coordinator@example.com','{\"full_name\":\"Test coordinator\"}'),('"+Hm2IntegrationTest.SECOND+"','second@example.com','{\"full_name\":\"Second primary\"}')");
+            } else s.execute("INSERT INTO profiles(id,email,full_name) VALUES ('"+USER+"','user@example.com','Test volunteer'),('"+ADMIN+"','admin@example.com','Test primary')");
             s.execute("UPDATE profiles SET role='PRIMARY_COORDINATOR' WHERE id='"+ADMIN+"'");
         }
         registry.add("spring.datasource.url",()->pg.getJdbcUrl("postgres","postgres"));
@@ -141,7 +141,7 @@ class Hm1IntegrationTest {
     }
     @Test void profileUpdateRejectsIdentityAndRoleFields() throws Exception {
         mvc.perform(put("/api/v1/me").header("Authorization","Bearer "+token(USER))
-            .contentType("application/json").content("{\"fullName\":\"Name\",\"phone\":null,\"email\":\"other@example.test\"}"))
+            .contentType("application/json").content("{\"fullName\":\"Name\",\"phone\":null,\"email\":\"other@example.com\"}"))
             .andExpect(status().isBadRequest());
         mvc.perform(put("/api/v1/me").header("Authorization","Bearer "+token(USER))
             .contentType("application/json").content("{\"fullName\":\"\",\"phone\":null}"))
