@@ -13,15 +13,18 @@ import { paths, shiftRegistrationPath } from "./paths";
 import { routeContracts } from "./route-contract";
 import { RoutePlaceholder } from "./RoutePlaceholder";
 import "@/features/campaign-management/hm3/navigation-guard";
+import "@/features/campaign-management/hm4/navigation-guard";
 import type { Hm3DemoComposition } from "@/features/campaign-management/hm3/demo/Hm3DemoScope";
 import { useSessionHeader } from "@/features/auth/use-session-header";
 import { PermissionGate } from "@/features/permissions/PermissionGate";
 import { usePermissionHeader } from "@/features/permissions/use-permission-header";
 import { usePermissions } from "@/features/permissions/permission-context";
-import { managementAccess } from "@/features/campaign-management/management-access";
+import {
+  managementAccess,
+  managementRedirect,
+} from "@/features/campaign-management/management-access";
 import type { Hm3Service } from "@/features/campaign-management/hm3/contracts";
 import type { Hm4Service } from "@/features/campaign-management/hm4/contracts";
-import { safeReturnTo } from "@/lib/navigation";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
@@ -46,6 +49,11 @@ const PublicDemoScope =
 const Hm3DemoScope =
   useMock && import.meta.env.DEV
     ? lazy(() => import("@/features/campaign-management/hm3/demo/Hm3DemoScope"))
+    : null;
+
+const Hm4DemoScope =
+  useMock && import.meta.env.DEV
+    ? lazy(() => import("@/features/campaign-management/hm4/demo/Hm4DemoScope"))
     : null;
 
 const FoundationPage = import.meta.env.DEV
@@ -133,13 +141,8 @@ const defaultCatalogService = createHttpCatalogService();
 function ManagementGuard({ children }: { children: ReactNode }) {
   const { access } = usePermissions();
   const { pathname, search } = useLocation();
-  if (access.status === "guest")
-    return (
-      <Navigate
-        replace
-        to={`${paths.login}?returnTo=${encodeURIComponent(safeReturnTo(pathname + search))}`}
-      />
-    );
+  const redirect = managementRedirect(access, pathname + search);
+  if (redirect) return <Navigate replace to={redirect} />;
   return children;
 }
 
@@ -377,16 +380,12 @@ function RouteTree({
                   </p>
                 }
               >
-                {useMock ? (
-                  <Hm4Route />
+                {Hm4DemoScope ? (
+                  <Hm4DemoScope>{(hm4Demo) => hm4Demo.hm4}</Hm4DemoScope>
                 ) : (
                   <ManagementGuard>
                     <Hm4Route
                       dependencies={hm4Dependencies}
-                      access={{
-                        principalKey: management.principalKey,
-                        state: management.state,
-                      }}
                       header={managementHeader}
                     />
                   </ManagementGuard>
