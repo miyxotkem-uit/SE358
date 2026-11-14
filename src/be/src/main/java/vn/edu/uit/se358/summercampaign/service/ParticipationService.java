@@ -3,7 +3,10 @@ package vn.edu.uit.se358.summercampaign.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.uit.se358.summercampaign.exception.BusinessException;
 import vn.edu.uit.se358.summercampaign.repository.CampaignRepository;
@@ -23,15 +26,20 @@ public class ParticipationService {
     private final CampaignRepository campaignRepo;
     private final ParticipationRepository participationRepo;
     private final ObjectMapper objectMapper;
+    /** Savepoint quanh lệnh chèn đăng ký: trigger CSDL chặn thì chỉ hoàn tác phần chèn, vẫn lưu được kết quả bị từ chối. */
+    private final TransactionTemplate savepoint;
 
     public ParticipationService(ProfileRepository profileRepo, 
                                 CampaignRepository campaignRepo, 
                                 ParticipationRepository participationRepo,
-                                ObjectMapper objectMapper) {
+                                ObjectMapper objectMapper,
+                                PlatformTransactionManager transactionManager) {
         this.profileRepo = profileRepo;
         this.campaignRepo = campaignRepo;
         this.participationRepo = participationRepo;
         this.objectMapper = objectMapper;
+        this.savepoint = new TransactionTemplate(transactionManager);
+        this.savepoint.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
     }
 
     public List<ParticipationRepository.RegistrationView> getMyRegistrations(UUID userId) {
@@ -231,7 +239,9 @@ public class ParticipationService {
         }
 
         // 6. Kiểm tra sức chứa (Capacity - AC02)
-        if (shift.remainingSlots() <= 0) {
+        // Đếm lại bằng câu lệnh mới sau khi đã giữ khóa ca: số đếm trong câu FOR UPDATE dùng ảnh chụp lúc bắt đầu chờ khóa,
+        // nên không thấy đăng ký vừa được giao dịch đi trước commit (L-21).
+        if (shift.capacity() - participationRepo.countConfirmed(shiftId) <= 0) {
             return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
                 Map.of("status", "rejected", "code", "FULL", "message", "Ca đã đủ số lượng tình nguyện viên."));
         }
@@ -251,7 +261,7 @@ public class ParticipationService {
         // 9. Thêm mới Registration và Attendance trong cùng transaction (AC01)
         UUID regId = UUID.randomUUID();
         try {
-            participationRepo.insertRegistrationAndAttendance(regId, shiftId, campaignId, userId);
+            savepoint.executeWithoutResult(status -> participationRepo.insertRegistrationAndAttendance(regId, shiftId, campaignId, userId));
         } catch (org.springframework.dao.DataIntegrityViolationException ex) {
             String msg = ex.getMessage();
             String code = "CONFLICT";
