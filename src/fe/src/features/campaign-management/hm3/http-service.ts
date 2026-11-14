@@ -20,12 +20,6 @@ import {
 } from "../../../services/http/client.ts";
 import { createApiConfig } from "../../../services/config.ts";
 
-interface ApiErrorResponse {
-  error?: string;
-  message?: string;
-  details?: Record<string, string>;
-}
-
 export function createHttpHm3Service(
   baseUrl =
     (import.meta as unknown as { env?: Record<string, string | undefined> })
@@ -42,13 +36,24 @@ export function createHttpHm3Service(
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         let code = "ERROR";
-        let message = err.message;
+        let message = err.serverMessage ?? err.message;
+        // Lỗi theo trường từ máy chủ (vd. trùng mã) gắn vào đúng ô; "date" là lỗi định dạng ngày.
         const fields: Record<string, string> = {};
+        for (const [key, value] of Object.entries(err.details ?? {}))
+          if (typeof value === "string")
+            fields[key === "date" ? "startDate" : key] = value;
 
-        if (err.status === 409) {
+        // Chỉ STALE_VERSION mới là xung đột phiên bản; 409 khác (DATA_CONFLICT, khoá trùng) phải hiện đúng lỗi.
+        if (err.status === 409 && err.code === "STALE_VERSION") {
           code = "STALE_VERSION";
           message =
             "Chiến dịch đã được cập nhật ở nơi khác. Dữ liệu bạn nhập vẫn được giữ lại.";
+        } else if (err.status === 409) {
+          code = err.code ?? "CONFLICT";
+          // Giữ lời nhắn cụ thể của máy chủ (vd. khoá idempotency bị dùng lại); chỉ dùng câu chung khi thiếu.
+          message =
+            err.serverMessage ??
+            "Dữ liệu bị trùng hoặc không thỏa ràng buộc. Vui lòng kiểm tra lại.";
         } else if (err.status === 403) {
           code = "FORBIDDEN";
           message = "Bạn không có quyền thực hiện thao tác này.";
@@ -57,17 +62,6 @@ export function createHttpHm3Service(
           message = "Không tìm thấy dữ liệu yêu cầu.";
         } else if (err.status === 400) {
           code = "VALIDATION";
-        }
-
-        try {
-          const parsed = JSON.parse(err.message) as ApiErrorResponse;
-          if (parsed.error) code = parsed.error;
-          if (parsed.message) message = parsed.message;
-          if (parsed.details && typeof parsed.details === "object") {
-            Object.assign(fields, parsed.details);
-          }
-        } catch {
-          // err.message is not JSON, use defaults
         }
 
         throw new Hm3Error(code, message, fields);
