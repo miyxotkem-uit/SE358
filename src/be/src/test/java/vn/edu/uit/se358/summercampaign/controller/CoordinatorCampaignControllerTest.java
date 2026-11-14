@@ -239,6 +239,6 @@ class CoordinatorCampaignControllerTest {
     }
 
     private Account account(String role) {
-        return new Account(actorId, "dpv@example.test", "Điều phối thử", null, role, "ACTIVE");
+        return new Account(actorId, "dpv@example.com", "Điều phối thử", null, role, "ACTIVE");
     }
 }

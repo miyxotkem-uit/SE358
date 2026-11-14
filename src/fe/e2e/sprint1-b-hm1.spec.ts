@@ -5,7 +5,7 @@ const key = "mhx.hm1.mock-auth.v1";
 const password = "DemoNo2!2026";
 async function signIn(
   page: Page,
-  email = "volunteer@example.test",
+  email = "volunteer@example.com",
   secret = password,
 ) {
   await expect(
@@ -45,7 +45,7 @@ test("HM1 form/keyboard/lỗi thông tin, ảnh đúng slot và không tràn", a
     "aria-invalid",
     "true",
   );
-  await signIn(page, "volunteer@example.test", "wrong");
+  await signIn(page, "volunteer@example.com", "wrong");
   await expect(page.getByRole("alert")).toContainText(
     "Email hoặc mật khẩu không đúng",
   );
@@ -94,7 +94,7 @@ test("HM1 đăng ký → link mock → login quay đúng ca, không tự đăng 
     .click();
   await expect(page.getByText(/Ca đã chọn vẫn được ghi nhớ/)).toBeVisible();
   await page.getByLabel("Tên hiển thị", { exact: true }).fill("TNV mới");
-  await page.getByLabel("Email", { exact: true }).fill("new@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("new@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByLabel("Xác nhận mật khẩu", { exact: true }).fill(password);
   await expect(page.getByLabel(/vai trò/i)).toHaveCount(0);
@@ -118,7 +118,7 @@ test("HM1 đăng ký → link mock → login quay đúng ca, không tự đăng 
   await expect(
     page.getByRole("status").filter({ hasText: "Email đã được xác thực" }),
   ).toBeVisible();
-  await signIn(page, "new@example.test");
+  await signIn(page, "new@example.com");
   await expect(page).toHaveURL(
     new RegExp("/chien-dich/camp-1/ca/shift-2/dang-ky\\?view=ca#ca-shift-2$"),
   );
@@ -133,7 +133,7 @@ test("HM1 đăng ký → link mock → login quay đúng ca, không tự đăng 
   expect(
     JSON.parse(raw).accounts.filter(
       (row: { profile: { email: string } }) =>
-        row.profile.email === "new@example.test",
+        row.profile.email === "new@example.com",
     ),
   ).toHaveLength(1);
   expect(writes).toEqual([]);
@@ -144,7 +144,7 @@ test("HM1 chưa xác thực, kiểm trạng thái, email unknown khác đã gử
 }) => {
   await page.goto("/dang-ky");
   await page.getByLabel("Tên hiển thị", { exact: true }).fill("Chưa xác thực");
-  await page.getByLabel("Email", { exact: true }).fill("pending@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("pending@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByLabel("Xác nhận mật khẩu", { exact: true }).fill(password);
   await page
@@ -165,14 +165,14 @@ test("HM1 chưa xác thực, kiểm trạng thái, email unknown khác đã gử
   // Mở lại trang bỏ countdown UI; mock vẫn kiểm cooldown theo lần gửi đã lưu.
   const verifyUrl = page.url();
   await page.goto("/dang-nhap");
-  await signIn(page, "pending@example.test");
+  await signIn(page, "pending@example.com");
   await expect(page.getByRole("alert")).toContainText(
     "Email chưa được xác thực",
   );
   await page.goto(verifyUrl);
   await page.evaluate((storageKey) => {
     const db = JSON.parse(localStorage.getItem(storageKey)!);
-    db.sentAt["verified:pending@example.test"] = Date.now() - 61_000;
+    db.sentAt["verified:pending@example.com"] = Date.now() - 61_000;
     localStorage.setItem(storageKey, JSON.stringify(db));
   }, key);
   await page
@@ -198,7 +198,7 @@ test("HM1 forgot/reset dùng link thật của mock; không lộ email có tồn
   page,
 }) => {
   await page.goto("/quen-mat-khau");
-  await page.getByLabel("Email", { exact: true }).fill("absent@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("absent@example.com");
   await page.getByRole("button", { name: "Gửi hướng dẫn khôi phục" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Nếu địa chỉ email có tài khoản",
@@ -208,7 +208,7 @@ test("HM1 forgot/reset dùng link thật của mock; không lộ email có tồn
     .click();
   await page
     .getByLabel("Email", { exact: true })
-    .fill("volunteer@example.test");
+    .fill("volunteer@example.com");
   await page.getByRole("button", { name: "Gửi hướng dẫn khôi phục" }).click();
   await page
     .getByText("Hộp thư mock · chỉ dành cho thử nghiệm", { exact: true })
@@ -234,7 +234,7 @@ test("HM1 forgot/reset dùng link thật của mock; không lộ email có tồn
   await expect(page.getByRole("status")).toContainText("Đã lưu mật khẩu mới");
   await signIn(page);
   await expect(page.getByRole("alert")).toContainText("không đúng");
-  await signIn(page, "volunteer@example.test", "ChangedNo2123!");
+  await signIn(page, "volunteer@example.com", "ChangedNo2123!");
   await expect(page).toHaveURL(/\/$/);
   await page.goto(recovery!);
   await expect(page.getByRole("alert")).toContainText("đã được sử dụng");
@@ -284,7 +284,7 @@ test("HM1 callback giả/thiếu và link hết hạn không cấp phiên", asyn
   await page.goto("/quen-mat-khau");
   await page
     .getByLabel("Email", { exact: true })
-    .fill("volunteer@example.test");
+    .fill("volunteer@example.com");
   await page.getByRole("button", { name: "Gửi hướng dẫn khôi phục" }).click();
   await page
     .getByText("Hộp thư mock · chỉ dành cho thử nghiệm", { exact: true })
@@ -308,7 +308,7 @@ test("HM1 returnTo ngoài bị chặn; restore/logout đồng bộ hai tab, khô
   context,
 }) => {
   await page.goto("/dang-nhap?returnTo=https%3A%2F%2Fevil.test");
-  await signIn(page, "coordinator@example.test");
+  await signIn(page, "coordinator@example.com");
   await expect(page).toHaveURL(/\/$/);
   await expect(
     page.getByRole("button", { name: "Tài khoản Điều phối demo" }),
@@ -346,12 +346,12 @@ test("HM1 tài khoản khóa và phiên hết hạn không hiển thị tài kho
   page,
 }) => {
   await page.goto("/dang-nhap");
-  await signIn(page, "inactive@example.test");
+  await signIn(page, "inactive@example.com");
   await expect(page.getByRole("alert")).toContainText("tạm khóa");
   await expect(page.getByRole("button", { name: /^Tài khoản / })).toHaveCount(
     0,
   );
-  await signIn(page, "primary@example.test");
+  await signIn(page, "primary@example.com");
   await expect(
     page.getByRole("button", { name: "Tài khoản Điều phối chính demo" }),
   ).toBeVisible();

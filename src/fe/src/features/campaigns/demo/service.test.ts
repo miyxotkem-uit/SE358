@@ -132,11 +132,11 @@ test("thời điểm mở bao gồm, hạn đóng exclusive, bắt đầu/đã h
 test("hai ca trùng tên giữ ID khác nhau, projection không lộ contact/note hoặc reference quản lý", async () => {
   const data = createCatalogFixtures();
   Object.assign(data.campaigns[0], {
-    privateContact: "never@example.test",
+    privateContact: "never@example.com",
     internalNotes: "PRIVATE_TEST_MARKER",
   });
   Object.assign(data.shifts[0], {
-    coordinatorEmail: "never@example.test",
+    coordinatorEmail: "never@example.com",
     internalNotes: "PRIVATE_TEST_MARKER",
   });
   const { service } = createCatalogDemo({
@@ -154,7 +154,7 @@ test("hai ca trùng tên giữ ID khác nhau, projection không lộ contact/not
     await service.list(defaultSearch, signal()),
   ]) {
     assert.ok(!JSON.stringify(result).includes("PRIVATE_TEST_MARKER"));
-    assert.ok(!JSON.stringify(result).includes("never@example.test"));
+    assert.ok(!JSON.stringify(result).includes("never@example.com"));
     assert.ok(!JSON.stringify(result).includes("featuredRank"));
   }
   detail.campaign.title = "Không được ghi ngược";

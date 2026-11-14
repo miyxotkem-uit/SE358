@@ -34,7 +34,7 @@ test("HM2 real login grants and revokes campaign access for an unchanged signed 
   page,
   browser,
 }) => {
-  await login(page, "admin@example.test");
+  await login(page, "admin@example.com");
   await page
     .getByRole("link", { name: "Quản trị điều phối", exact: true })
     .click();
@@ -45,14 +45,14 @@ test("HM2 real login grants and revokes campaign access for an unchanged signed 
   const secondary = await browser.newContext();
   try {
     const coordinator = await secondary.newPage();
-    await login(coordinator, "coordinator@example.test");
+    await login(coordinator, "coordinator@example.com");
     expect(
       await accessFromSession(
         coordinator,
         `coordinator/campaigns/${campaignId}/access`,
       ),
     ).toBe(403);
-    await selectAccount(page, "coordinator@example.test", "Test coordinator");
+    await selectAccount(page, "coordinator@example.com", "Test coordinator");
     const grant = page.waitForResponse(
       (response) =>
         response.url().endsWith(`/campaigns/${campaignId}/assignments`) &&
@@ -90,7 +90,7 @@ test("HM2 real login grants and revokes campaign access for an unchanged signed 
         `coordinator/campaigns/${campaignId}/access`,
       ),
     ).toBe(403);
-    await selectAccount(page, "admin@example.test", "Test primary");
+    await selectAccount(page, "admin@example.com", "Test primary");
     await expect(
       page.getByRole("button", { name: "Tạm khóa tài khoản", exact: true }),
     ).toBeDisabled();
@@ -112,7 +112,7 @@ test("HM2 real login grants and revokes campaign access for an unchanged signed 
 test("HM2 volunteer never receives administration data with forged primary metadata", async ({
   page,
 }) => {
-  await login(page, "user@example.test");
+  await login(page, "user@example.com");
   await page.goto("/dieu-phoi/phan-quyen");
   await expect(
     page.getByRole("heading", { name: "Không đủ quyền truy cập", exact: true }),

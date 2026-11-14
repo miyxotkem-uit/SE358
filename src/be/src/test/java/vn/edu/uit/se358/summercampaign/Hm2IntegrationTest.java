@@ -37,7 +37,7 @@ class Hm2IntegrationTest {
         jdbc.execute("TRUNCATE audit_logs,request_records,coordinator_assignments,campaigns CASCADE");
         jdbc.update("UPDATE profiles SET role='PRIMARY_COORDINATOR',status='ACTIVE' WHERE id=?",ADMIN);
         jdbc.update("UPDATE profiles SET role='VOLUNTEER',status='ACTIVE' WHERE id=?",USER);
-        jdbc.update("INSERT INTO profiles(id,email,full_name,role) VALUES (?,'coordinator@example.test','Test coordinator','COORDINATOR'),(?,'second@example.test','Second primary','PRIMARY_COORDINATOR') ON CONFLICT(id) DO UPDATE SET role=excluded.role,status='ACTIVE'",COORD,SECOND);
+        jdbc.update("INSERT INTO profiles(id,email,full_name,role) VALUES (?,'coordinator@example.com','Test coordinator','COORDINATOR'),(?,'second@example.com','Second primary','PRIMARY_COORDINATOR') ON CONFLICT(id) DO UPDATE SET role=excluded.role,status='ACTIVE'",COORD,SECOND);
         jdbc.update("INSERT INTO campaigns(id,code,title,location,start_date,end_date,created_by) VALUES (?,'A','Campaign A','Test','2026-01-01','2026-12-31',?),(?,'B','Campaign B','Test','2026-01-01','2026-12-31',?)",A,ADMIN,B,ADMIN);
     }
     String token(UUID actor) throws Exception { return Hm1IntegrationTest.token(actor); }

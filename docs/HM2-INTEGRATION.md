@@ -64,7 +64,7 @@ $env:HM2_PREVIEW='0'
 npm.cmd --prefix src/fe run test:e2e -- e2e/sprint1-b-hm1.spec.ts --project=desktop --project=mobile
 ```
 
-`npm.cmd run test:bridge` tạo PostgreSQL tạm, JWKS/HTTP Auth giả lập và Spring Boot thật. Trong terminal khác, đặt `HM1_BRIDGE_SUPABASE_URL` bằng URL bridge in ra rồi chạy `npm.cmd --prefix src/fe run test:provider`. Fixture có ba tài khoản `admin@example.test`, `coordinator@example.test`, `user@example.test`, mật khẩu giả `LocalBridge123!`. Chỉ chạy trong test classpath trên loopback, không có trong production JAR. Dừng bridge sau kiểm tra.
+`npm.cmd run test:bridge` tạo PostgreSQL tạm, JWKS/HTTP Auth giả lập và Spring Boot thật. Trong terminal khác, đặt `HM1_BRIDGE_SUPABASE_URL` bằng URL bridge in ra rồi chạy `npm.cmd --prefix src/fe run test:provider`. Fixture có ba tài khoản `admin@example.com`, `coordinator@example.com`, `user@example.com`, mật khẩu giả `LocalBridge123!`. Chỉ chạy trong test classpath trên loopback, không có trong production JAR. Dừng bridge sau kiểm tra.
 
 Để kiểm cùng schema Supabase chuẩn đã có ở checkout nhánh DB, chạy từ `src/be`:
 

@@ -7,7 +7,7 @@ for (const outcome of ["accepted", "rejected"] as const) {
   }) => {
     const user = {
       id: "a0000000-0000-0000-0000-000000000003",
-      email: "callback@example.test",
+      email: "callback@example.com",
       aud: "authenticated",
       role: "authenticated",
       app_metadata: {},
@@ -183,7 +183,7 @@ test("HM1 browser → Supabase SDK → signed JWT → real Spring Boot → Postg
   await expect(
     page.getByRole("button", { name: "Đăng nhập", exact: true }),
   ).toBeEnabled();
-  await page.getByLabel("Email", { exact: true }).fill("user@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("user@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill("LocalBridge123!");
   const profileResponse = page.waitForResponse(
     (response) =>
