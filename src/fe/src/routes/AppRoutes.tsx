@@ -386,10 +386,6 @@ function RouteTree({
                   <ManagementGuard>
                     <Hm4Route
                       dependencies={hm4Dependencies}
-                      access={{
-                        principalKey: management.principalKey,
-                        state: management.state,
-                      }}
                       header={managementHeader}
                     />
                   </ManagementGuard>
