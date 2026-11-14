@@ -67,3 +67,66 @@ test("http-service xử lý HTTP 409 thành Hm3Error STALE_VERSION", async () =>
     globalThis.fetch = globalFetch;
   }
 });
+
+const draftPayload = {
+  idempotencyKey: "test-key",
+  payload: {
+    id: null,
+    version: null,
+    draft: {
+      code: "CD1",
+      title: "Test",
+      description: null,
+      location: "TP.HCM",
+      startDate: "2026-07-01",
+      endDate: "2026-07-31",
+    },
+  },
+};
+
+test("http-service gắn lỗi theo trường của máy chủ vào đúng ô (trùng mã)", async () => {
+  const globalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    Response.json(
+      {
+        error: "VALIDATION",
+        message: "Mã chiến dịch đã được sử dụng.",
+        details: { code: "Mã chiến dịch đã được sử dụng." },
+      },
+      { status: 400 },
+    );
+  try {
+    const service = createHttpHm3Service("http://localhost:8080/api/v1");
+    await assert.rejects(
+      service.saveCampaign(draftPayload as never),
+      (err) =>
+        err instanceof Hm3Error &&
+        err.code === "VALIDATION" &&
+        err.message === "Mã chiến dịch đã được sử dụng." &&
+        err.fields.code === "Mã chiến dịch đã được sử dụng.",
+    );
+  } finally {
+    globalThis.fetch = globalFetch;
+  }
+});
+
+test("http-service giữ lời nhắn của máy chủ cho 409 khác STALE_VERSION", async () => {
+  const globalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    Response.json(
+      { error: "KEY_REUSED", message: "Khoá yêu cầu đã dùng cho nội dung khác." },
+      { status: 409 },
+    );
+  try {
+    const service = createHttpHm3Service("http://localhost:8080/api/v1");
+    await assert.rejects(
+      service.saveCampaign(draftPayload as never),
+      (err) =>
+        err instanceof Hm3Error &&
+        err.code === "KEY_REUSED" &&
+        err.message === "Khoá yêu cầu đã dùng cho nội dung khác.",
+    );
+  } finally {
+    globalThis.fetch = globalFetch;
+  }
+});

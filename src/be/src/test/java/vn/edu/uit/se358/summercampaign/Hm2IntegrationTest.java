@@ -62,6 +62,18 @@ class Hm2IntegrationTest {
         }
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM audit_logs",Integer.class));
     }
+    /** L-05: điều phối viên chính tạo chiến dịch không bị tự gán phân công (trigger chỉ nhận COORDINATOR); điều phối viên thì được gán. */
+    @Test void primaryCreatesCampaignWithoutSelfAssignmentWhileCoordinatorIsAssigned() throws Exception {
+        for(var actor:List.of(ADMIN,COORD)) {
+            var code=actor.equals(ADMIN)?"KT-L05-P":"KT-L05-C";
+            mvc.perform(post("/api/v1/coordinator/campaigns").header("Authorization","Bearer "+token(actor)).header("X-User-Id",actor)
+                    .header("Idempotency-Key",key()).contentType("application/json")
+                    .content("{\"draft\":{\"code\":\""+code+"\",\"title\":\"Kiem thu L-05\",\"description\":null,\"location\":\"Test\",\"startDate\":\"2028-07-01\",\"endDate\":\"2028-07-31\"}}"))
+                .andExpect(status().isOk());
+            var id=jdbc.queryForObject("SELECT id FROM campaigns WHERE code=?",UUID.class,code);
+            assertEquals(actor.equals(ADMIN)?0:1,jdbc.queryForObject("SELECT count(*) FROM coordinator_assignments WHERE campaign_id=?",Integer.class,id));
+        }
+    }
     @Test void grantAndRevokeAreAuditedAndOldTokenLosesCampaignAccessImmediately() throws Exception {
         var oldToken=token(COORD);
         var grant=command(ADMIN,"campaigns/"+A+"/assignments",key(),body("\"coordinatorId\":\""+COORD+"\",",revision()));
