@@ -37,7 +37,7 @@ Mốc trạng thái 13/11. Thời lượng kỳ vọng tính theo PERT, te = (th
 
 | Việc | te (giờ) | Phụ thuộc | Dự kiến | Dự trữ (giờ) |
 |---|---|---|---|---|
-| Dọn email giả `@example.test` (ước lượng tạm 1/1/1,5) | 1,1 | — | 13–14/11 | 39,9 |
+| #39 Dọn email giả `@example.test` (PR #40) | 1,1 | — | 13–14/11 | 39,9 |
 | #31 Màn quản lý ca qua API (PR #36) | 8,3 | — | 13–15/11 | 0 |
 | #32 Tạo chiến dịch, trạng thái công khai (PR #37) | 6,3 | — | 13–15/11 | 16,0 |
 | #33 Phiên, quyền, điều hướng (PR #35) | 5,2 | — | 13–15/11 | 6,8 |
