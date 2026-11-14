@@ -25,6 +25,10 @@ export function VolunteerSessionProvider({
   const [logoutPending, setLogoutPending] = useState(false);
   const generation = useRef(0);
   const logoutLock = useRef(false);
+  const current = useRef<SessionState>(session);
+  useEffect(() => {
+    current.current = session;
+  }, [session]);
 
   const refresh = useCallback(async (): Promise<SessionSnapshot | null> => {
     const own = ++generation.current;
@@ -43,6 +47,7 @@ export function VolunteerSessionProvider({
   /**
    * Kiểm lại phiên nền (focus, sự kiện SDK, hết hạn): giữ phiên đang hiển thị tới khi có kết quả,
    * không về "checking" để màn hình đang nhập (form, ảnh chọn) không bị gỡ rồi dựng lại.
+   * Lỗi tạm thời (mạng) khi đang có phiên thì giữ phiên hiện tại; hết hạn thật sẽ do API trả 401.
    */
   const revalidate = useCallback(async () => {
     const own = ++generation.current;
@@ -50,7 +55,7 @@ export function VolunteerSessionProvider({
       const next = await port.restore();
       if (generation.current === own) setSession(next);
     } catch (error) {
-      if (generation.current === own)
+      if (generation.current === own && current.current.status !== "active")
         setSession({ status: "error", message: authMessage(error) });
     }
   }, [port]);
@@ -129,7 +134,15 @@ export function VolunteerSessionProvider({
 
   return (
     <AuthContext.Provider
-      value={{ port, session, logoutPending, refresh, login, logout }}
+      value={{
+        port,
+        session,
+        logoutPending,
+        refresh,
+        revalidate,
+        login,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

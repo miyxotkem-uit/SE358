@@ -99,6 +99,15 @@ function PermissionState({
     }
     await fetchAccess();
   }, [beforeRefresh, fetchAccess, setAccess]);
+  /** Sự kiện nền từ service: tải lại quyền nhưng giữ nội dung đang hiển thị (L-04). */
+  const refreshInBackground = useCallback(async () => {
+    try {
+      await beforeRefresh?.();
+    } catch {
+      // Giữ quyền hiện tại; lần tải sau hoặc API sẽ báo lỗi phiên nếu có.
+    }
+    await fetchAccess();
+  }, [beforeRefresh, fetchAccess]);
   useEffect(() => {
     const version = generation;
     // Bắt đầu từ checking; tải bất đồng bộ để không setState đồng bộ trong effect.
@@ -107,7 +116,7 @@ function PermissionState({
       if (live) return fetchAccess();
     });
     const unsubscribe = service.subscribe?.(() => {
-      void refresh();
+      void refreshInBackground();
     });
     const onFocus = () => {
       void fetchAccess();
@@ -119,7 +128,7 @@ function PermissionState({
       unsubscribe?.();
       window.removeEventListener("focus", onFocus);
     };
-  }, [fetchAccess, refresh, service]);
+  }, [fetchAccess, refreshInBackground, service]);
   return (
     <PermissionContext.Provider
       value={{ session, access, service, refresh, logout: onLogout }}
