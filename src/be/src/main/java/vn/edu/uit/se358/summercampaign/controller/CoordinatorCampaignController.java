@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.uit.se358.summercampaign.exception.BusinessException;
 import vn.edu.uit.se358.summercampaign.repository.CoordinatorCampaignRepository;
 import vn.edu.uit.se358.summercampaign.repository.CoordinatorCampaignRepository.*;
+import vn.edu.uit.se358.summercampaign.security.AccessService;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -16,10 +17,12 @@ import java.util.*;
 public class CoordinatorCampaignController {
 
     private final CoordinatorCampaignRepository repo;
+    private final AccessService access;
     private final ObjectMapper objectMapper;
 
-    public CoordinatorCampaignController(CoordinatorCampaignRepository repo, ObjectMapper objectMapper) {
+    public CoordinatorCampaignController(CoordinatorCampaignRepository repo, AccessService access, ObjectMapper objectMapper) {
         this.repo = repo;
+        this.access = access;
         this.objectMapper = objectMapper;
     }
 
@@ -73,10 +76,9 @@ public class CoordinatorCampaignController {
         @RequestParam(defaultValue = "") String q,
         @RequestParam(defaultValue = "ALL") String status,
         @RequestParam(defaultValue = "1") int page,
-        @RequestParam(defaultValue = "10") int pageSize,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr
+        @RequestParam(defaultValue = "10") int pageSize
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
         if (page < 1 || pageSize < 1 || pageSize > 100) {
             throw new BusinessException("VALIDATION", "Phân trang không hợp lệ.", HttpStatus.BAD_REQUEST);
         }
@@ -85,10 +87,10 @@ public class CoordinatorCampaignController {
 
     @GetMapping("/campaigns/{id}")
     public ResponseEntity<ManagedCampaignDto> getCampaign(
-        @PathVariable UUID id,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr
+        @PathVariable UUID id
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
+        access.campaign(id);
         ManagedCampaignDto dto = repo.findCampaignById(id, actorId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch.", HttpStatus.NOT_FOUND));
         return ResponseEntity.ok(dto);
@@ -97,10 +99,9 @@ public class CoordinatorCampaignController {
     @PostMapping("/campaigns")
     public ResponseEntity<CommandOutcomeResponse> createCampaign(
         @RequestBody SaveCampaignRequest request,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
 
         // Idempotency check
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
@@ -137,10 +138,10 @@ public class CoordinatorCampaignController {
     public ResponseEntity<CommandOutcomeResponse> updateCampaign(
         @PathVariable UUID id,
         @RequestBody SaveCampaignRequest request,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
+        access.campaign(id);
 
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             Optional<String> cached = repo.findRequestRecord(actorId, idempotencyKey);
@@ -176,10 +177,10 @@ public class CoordinatorCampaignController {
 
     @GetMapping("/campaigns/{id}/activities")
     public ResponseEntity<List<ManagedActivityDto>> listActivities(
-        @PathVariable UUID id,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr
+        @PathVariable UUID id
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
+        access.campaign(id);
         repo.findCampaignById(id, actorId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch.", HttpStatus.NOT_FOUND));
 
@@ -190,10 +191,10 @@ public class CoordinatorCampaignController {
     public ResponseEntity<CommandOutcomeResponse> createActivity(
         @PathVariable UUID id,
         @RequestBody SaveActivityRequest request,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
+        access.campaign(id);
 
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             Optional<String> cached = repo.findRequestRecord(actorId, idempotencyKey);
@@ -229,10 +230,10 @@ public class CoordinatorCampaignController {
         @PathVariable UUID id,
         @PathVariable UUID activityId,
         @RequestBody SaveActivityRequest request,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
+        access.campaign(id);
 
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             Optional<String> cached = repo.findRequestRecord(actorId, idempotencyKey);
@@ -265,10 +266,9 @@ public class CoordinatorCampaignController {
 
     @GetMapping("/requests/{key}")
     public ResponseEntity<CommandOutcomeResponse> checkIdempotency(
-        @PathVariable String key,
-        @RequestHeader(value = "X-User-Id", defaultValue = "a0000000-0000-0000-0000-000000000001") String userIdStr
+        @PathVariable String key
     ) {
-        UUID actorId = parseUuid(userIdStr, "X-User-Id không hợp lệ");
+        UUID actorId = actor();
         Optional<String> cached = repo.findRequestRecord(actorId, key);
         if (cached.isPresent()) {
             try {
@@ -326,11 +326,12 @@ public class CoordinatorCampaignController {
         }
     }
 
-    private UUID parseUuid(String str, String errMsg) {
-        try {
-            return UUID.fromString(str);
-        } catch (Exception e) {
-            throw new BusinessException("BAD_REQUEST", errMsg, HttpStatus.BAD_REQUEST);
+    /** Danh tính lấy từ JWT đã xác minh; chỉ điều phối viên ACTIVE được vào khu quản lý. */
+    private UUID actor() {
+        var account = access.current();
+        if (!"PRIMARY_COORDINATOR".equals(account.role()) && !"COORDINATOR".equals(account.role())) {
+            throw new BusinessException("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.", HttpStatus.FORBIDDEN);
         }
+        return account.id();
     }
 }

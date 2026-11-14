@@ -74,7 +74,8 @@ public class CoordinatorCampaignRepository {
         params.addValue("actorId", actorId);
 
         if (!isAdmin) {
-            whereClause.append(" AND (c.created_by = :actorId OR ca.coordinator_id IS NOT NULL) ");
+            // Phạm vi theo phân công, khớp AccessService.campaign(id): bị gỡ phân công thì không còn thấy chiến dịch.
+            whereClause.append(" AND ca.coordinator_id IS NOT NULL ");
         }
 
         if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
@@ -107,7 +108,7 @@ public class CoordinatorCampaignRepository {
                    c.start_date, c.end_date, c.status, c.version,
                    COUNT(DISTINCT a.id) AS activity_count,
                    COUNT(DISTINCT s.id) AS shift_count,
-                   (:isAdmin OR c.created_by = :actorId OR ca.coordinator_id IS NOT NULL) AS can_edit,
+                   (:isAdmin OR ca.coordinator_id IS NOT NULL) AS can_edit,
                    CASE 
                        WHEN c.status = 'CLOSED' THEN false
                        WHEN c.start_date <= CURRENT_DATE THEN false
@@ -143,7 +144,7 @@ public class CoordinatorCampaignRepository {
                    c.start_date, c.end_date, c.status, c.version,
                    COUNT(DISTINCT a.id) AS activity_count,
                    COUNT(DISTINCT s.id) AS shift_count,
-                   (:isAdmin OR c.created_by = :actorId OR ca.coordinator_id IS NOT NULL) AS can_edit,
+                   (:isAdmin OR ca.coordinator_id IS NOT NULL) AS can_edit,
                    CASE 
                        WHEN c.status = 'CLOSED' THEN false
                        WHEN c.start_date <= CURRENT_DATE THEN false
