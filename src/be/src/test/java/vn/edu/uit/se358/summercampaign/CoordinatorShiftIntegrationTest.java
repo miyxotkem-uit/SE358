@@ -53,16 +53,16 @@ public class CoordinatorShiftIntegrationTest {
         jdbc.update("UPDATE profiles SET role = 'PRIMARY_COORDINATOR', status = 'ACTIVE' WHERE id = ?", ADMIN);
         jdbc.update("UPDATE profiles SET role = 'VOLUNTEER', status = 'ACTIVE' WHERE id = ?", USER);
 
-        // Tạo chiến dịch nháp DRAFT diễn ra trong tháng 07/2026
+        // Tạo chiến dịch nháp DRAFT diễn ra trong tháng 07/2028 (ngày cố định trong tương lai để ca chưa bắt đầu khi chạy test)
         jdbc.update("""
             INSERT INTO campaigns (id, code, title, location, start_date, end_date, status, created_by, version)
-            VALUES (?, 'MHX2026', 'Chiến dịch Mùa Hè Xanh', 'Bến Tre', '2026-07-01', '2026-07-31', 'DRAFT', ?, 0)
+            VALUES (?, 'MHX2026', 'Chiến dịch Mùa Hè Xanh', 'Bến Tre', '2028-07-01', '2028-07-31', 'DRAFT', ?, 0)
         """, CAMPAIGN_ID, ADMIN);
 
         // Tạo hoạt động
         jdbc.update("""
-            INSERT INTO activities (id, campaign_id, name, description, version)
-            VALUES (?, ?, 'Hoạt động Xây cầu', 'Xây cầu giao thông nông thôn', 0)
+            INSERT INTO activities (id, campaign_id, name, description)
+            VALUES (?, ?, 'Hoạt động Xây cầu', 'Xây cầu giao thông nông thôn')
         """, ACTIVITY_ID, CAMPAIGN_ID);
     }
 
@@ -87,6 +87,39 @@ public class CoordinatorShiftIntegrationTest {
     }
 
     @Test
+    @DisplayName("Sửa ca không gắn được sang hoạt động của chiến dịch khác")
+    void testUpdateShiftWithForeignActivity_Returns404() throws Exception {
+        UUID otherCampaign = UUID.fromString("c0000000-0000-0000-0000-000000000002");
+        UUID otherActivity = UUID.fromString("d0000000-0000-0000-0000-000000000002");
+        UUID shiftId = UUID.fromString("f0000000-0000-0000-0000-000000000009");
+        jdbc.update("""
+            INSERT INTO campaigns (id, code, title, location, start_date, end_date, status, created_by, version)
+            VALUES (?, 'KHAC', 'Chiến dịch khác', 'Cần Thơ', '2028-07-01', '2028-07-31', 'DRAFT', ?, 0)
+        """, otherCampaign, ADMIN);
+        jdbc.update("INSERT INTO activities (id, campaign_id, name, description) VALUES (?, ?, 'Hoạt động khác', null)",
+            otherActivity, otherCampaign);
+        jdbc.update("""
+            INSERT INTO shifts (id, campaign_id, activity_id, name, location, start_time, end_time,
+                                registration_open_at, registration_close_at, transfer_cancel_deadline, capacity, status, version)
+            VALUES (?, ?, ?, 'Ca A', 'Bến Tre', '2028-07-05T07:00:00+07:00', '2028-07-05T11:00:00+07:00',
+                    '2026-06-15T00:00:00+07:00', '2028-07-04T18:00:00+07:00', '2028-07-04T18:00:00+07:00', 10, 'SCHEDULED', 0)
+        """, shiftId, CAMPAIGN_ID, ACTIVITY_ID);
+
+        mvc.perform(put("/api/v1/coordinator/campaigns/" + CAMPAIGN_ID + "/activities/" + otherActivity + "/shifts/" + shiftId)
+                .header("Authorization", "Bearer " + token(ADMIN))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"version": 0, "draft": {"name": "Ca A", "location": "Bến Tre",
+                      "startTime": "2028-07-05T07:00:00+07:00", "endTime": "2028-07-05T11:00:00+07:00",
+                      "registrationOpenAt": "2026-06-15T00:00:00+07:00", "registrationCloseAt": "2028-07-04T18:00:00+07:00",
+                      "transferCancelDeadline": "2028-07-04T18:00:00+07:00", "capacity": 10}}
+                """))
+            .andExpect(status().isNotFound());
+
+        org.junit.jupiter.api.Assertions.assertEquals(ACTIVITY_ID, jdbc.queryForObject("SELECT activity_id FROM shifts WHERE id = ?", UUID.class, shiftId));
+    }
+
+    @Test
     @DisplayName("Tạo ca thành công và danh sách ca hiển thị đúng")
     void testCreateShiftAndList() throws Exception {
         String shiftDraftJson = """
@@ -94,11 +127,11 @@ public class CoordinatorShiftIntegrationTest {
               "draft": {
                 "name": "Ca sáng đổ bê tông",
                 "location": "Xã An Khánh, Bến Tre",
-                "startTime": "2026-07-05T07:00:00+07:00",
-                "endTime": "2026-07-05T11:30:00+07:00",
+                "startTime": "2028-07-05T07:00:00+07:00",
+                "endTime": "2028-07-05T11:30:00+07:00",
                 "registrationOpenAt": "2026-06-15T00:00:00+07:00",
-                "registrationCloseAt": "2026-07-04T18:00:00+07:00",
-                "transferCancelDeadline": "2026-07-04T18:00:00+07:00",
+                "registrationCloseAt": "2028-07-04T18:00:00+07:00",
+                "transferCancelDeadline": "2028-07-04T18:00:00+07:00",
                 "capacity": 25
               }
             }
@@ -134,11 +167,11 @@ public class CoordinatorShiftIntegrationTest {
               "draft": {
                 "name": "Ca quá hạn",
                 "location": "Bến Tre",
-                "startTime": "2026-08-05T07:00:00+07:00",
-                "endTime": "2026-08-05T11:30:00+07:00",
+                "startTime": "2028-08-05T07:00:00+07:00",
+                "endTime": "2028-08-05T11:30:00+07:00",
                 "registrationOpenAt": "2026-06-15T00:00:00+07:00",
-                "registrationCloseAt": "2026-07-04T18:00:00+07:00",
-                "transferCancelDeadline": "2026-07-04T18:00:00+07:00",
+                "registrationCloseAt": "2028-07-04T18:00:00+07:00",
+                "transferCancelDeadline": "2028-07-04T18:00:00+07:00",
                 "capacity": 20
               }
             }
@@ -161,8 +194,8 @@ public class CoordinatorShiftIntegrationTest {
             INSERT INTO shifts (id, campaign_id, activity_id, name, location, start_time, end_time,
                                 registration_open_at, registration_close_at, transfer_cancel_deadline,
                                 capacity, status, version)
-            VALUES (?, ?, ?, 'Ca thử', 'Trụ sở xã', '2026-07-10T07:00:00+07:00', '2026-07-10T11:00:00+07:00',
-                    '2026-06-20T00:00:00+07:00', '2026-07-09T18:00:00+07:00', '2026-07-09T18:00:00+07:00',
+            VALUES (?, ?, ?, 'Ca thử', 'Trụ sở xã', '2028-07-10T07:00:00+07:00', '2028-07-10T11:00:00+07:00',
+                    '2026-06-20T00:00:00+07:00', '2028-07-09T18:00:00+07:00', '2028-07-09T18:00:00+07:00',
                     15, 'SCHEDULED', 0)
         """, shiftId, CAMPAIGN_ID, ACTIVITY_ID);
 
@@ -171,12 +204,17 @@ public class CoordinatorShiftIntegrationTest {
                 .header("Authorization", "Bearer " + token(ADMIN)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.status").value("PUBLISHED"));
+        // L-13: trạng thái phải được lưu thật trong CSDL.
+        org.junit.jupiter.api.Assertions.assertEquals("PUBLISHED",
+            jdbc.queryForObject("SELECT status FROM campaigns WHERE id = ?", String.class, CAMPAIGN_ID));
 
         // Đóng chiến dịch
         mvc.perform(post("/api/v1/coordinator/campaigns/" + CAMPAIGN_ID + "/close")
                 .header("Authorization", "Bearer " + token(ADMIN)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.status").value("CLOSED"));
+        org.junit.jupiter.api.Assertions.assertEquals("CLOSED",
+            jdbc.queryForObject("SELECT status FROM campaigns WHERE id = ?", String.class, CAMPAIGN_ID));
     }
 
     @Test
@@ -187,10 +225,13 @@ public class CoordinatorShiftIntegrationTest {
             INSERT INTO shifts (id, campaign_id, activity_id, name, location, start_time, end_time,
                                 registration_open_at, registration_close_at, transfer_cancel_deadline,
                                 capacity, status, version)
-            VALUES (?, ?, ?, 'Ca chuẩn bị hủy', 'Trụ sở xã', '2026-07-20T07:00:00+07:00', '2026-07-20T11:00:00+07:00',
-                    '2026-06-20T00:00:00+07:00', '2026-07-19T18:00:00+07:00', '2026-07-19T18:00:00+07:00',
+            VALUES (?, ?, ?, 'Ca chuẩn bị hủy', 'Trụ sở xã', '2028-07-20T07:00:00+07:00', '2028-07-20T11:00:00+07:00',
+                    '2026-06-20T00:00:00+07:00', '2028-07-19T18:00:00+07:00', '2028-07-19T18:00:00+07:00',
                     15, 'SCHEDULED', 0)
         """, shiftId, CAMPAIGN_ID, ACTIVITY_ID);
+
+        // Trigger guard_registration_write chỉ nhận đăng ký khi chiến dịch đã công bố.
+        jdbc.update("UPDATE campaigns SET status = 'PUBLISHED' WHERE id = ?", CAMPAIGN_ID);
 
         // Giả lập 1 đăng ký CONFIRMED
         UUID regId = UUID.randomUUID();
@@ -216,5 +257,12 @@ public class CoordinatorShiftIntegrationTest {
         // Kiểm tra database: registration phải chuyển sang CANCELLED
         String regStatus = jdbc.queryForObject("SELECT status FROM registrations WHERE id = ?", String.class, regId);
         org.junit.jupiter.api.Assertions.assertEquals("CANCELLED", regStatus);
+        // L-13: trạng thái ca phải được lưu thật, không chỉ trả về trong phản hồi.
+        String shiftStatus = jdbc.queryForObject("SELECT status FROM shifts WHERE id = ?", String.class, shiftId);
+        org.junit.jupiter.api.Assertions.assertEquals("CANCELLED", shiftStatus);
+        Integer auditRows = jdbc.queryForObject(
+            "SELECT count(*) FROM audit_logs WHERE action = 'CANCEL_SHIFT' AND target_type = 'shifts' AND target_id = ?",
+            Integer.class, shiftId);
+        org.junit.jupiter.api.Assertions.assertEquals(1, auditRows);
     }
 }

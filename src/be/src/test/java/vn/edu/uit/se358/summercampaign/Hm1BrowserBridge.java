@@ -32,10 +32,10 @@ public final class Hm1BrowserBridge {
         var properties=new LinkedHashMap<String,Object>();
         Hm1IntegrationTest.properties((name,supplier)->properties.put(name,supplier.get()));
         try(var connection=DriverManager.getConnection(Hm1IntegrationTest.pg.getJdbcUrl("postgres","postgres"),"postgres","postgres"); var sql=connection.createStatement()) {
-            sql.execute("INSERT INTO profiles(id,email,full_name,role) VALUES ('"+Hm2IntegrationTest.COORD+"','coordinator@example.test','Test coordinator','COORDINATOR')");
+            sql.execute("INSERT INTO profiles(id,email,full_name,role) VALUES ('"+Hm2IntegrationTest.COORD+"','coordinator@example.com','Test coordinator','COORDINATOR')");
             sql.execute("INSERT INTO campaigns(id,code,title,location,start_date,end_date,created_by) VALUES ('"+Hm2IntegrationTest.A+"','A','Campaign A','Test','2026-01-01','2026-12-31','"+Hm1IntegrationTest.ADMIN+"'),('"+Hm2IntegrationTest.B+"','B','Campaign B','Test','2026-01-01','2026-12-31','"+Hm1IntegrationTest.ADMIN+"')");
         }
-        var identities=Map.of("user@example.test",Hm1IntegrationTest.USER,"admin@example.test",Hm1IntegrationTest.ADMIN,"coordinator@example.test",Hm2IntegrationTest.COORD);
+        var identities=Map.of("user@example.com",Hm1IntegrationTest.USER,"admin@example.com",Hm1IntegrationTest.ADMIN,"coordinator@example.com",Hm2IntegrationTest.COORD);
         Hm1IntegrationTest.jwks.createContext("/auth/v1/token",exchange->{
             if("OPTIONS".equals(exchange.getRequestMethod())) { reply(exchange,204,null); return; }
             try {
@@ -53,7 +53,7 @@ public final class Hm1BrowserBridge {
                 reply(exchange,200,payload);
             } catch(Exception ex) { reply(exchange,400,Map.of("msg","Invalid test request")); }
         });
-        Hm1IntegrationTest.jwks.createContext("/auth/v1/user",exchange->reply(exchange,200,user(Hm1IntegrationTest.USER,"user@example.test")));
+        Hm1IntegrationTest.jwks.createContext("/auth/v1/user",exchange->reply(exchange,200,user(Hm1IntegrationTest.USER,"user@example.com")));
         Hm1IntegrationTest.jwks.createContext("/auth/v1/logout",exchange->reply(exchange,204,null));
         properties.put("server.address","127.0.0.1"); properties.put("server.port",8089);
         properties.put("app.cors.allowed-origins","http://127.0.0.1:5189");

@@ -29,7 +29,7 @@ function setup() {
   };
 }
 const input = {
-  email: "new@example.test",
+  email: "new@example.com",
   fullName: "TNV mới",
   password: MOCK_PASSWORD,
 };
@@ -70,30 +70,30 @@ test("HM1 đăng ký không cấp role/phiên; callback kiểm state, dùng mộ
 
 test("HM1 tài khoản khóa, sai mật khẩu, hết hạn và logout không để lại profile cũ", async () => {
   const { port, advance } = setup();
-  await port.login({ email: "primary@example.test", password: MOCK_PASSWORD });
+  await port.login({ email: "primary@example.com", password: MOCK_PASSWORD });
   await assert.rejects(
-    port.login({ email: "volunteer@example.test", password: "wrong" }),
+    port.login({ email: "volunteer@example.com", password: "wrong" }),
     /không đúng/,
   );
   assert.equal((await port.restore()).status, "guest");
   assert.equal(
     (
       await port.login({
-        email: "inactive@example.test",
+        email: "inactive@example.com",
         password: MOCK_PASSWORD,
       })
     ).status,
     "inactive",
   );
   await port.login({
-    email: "coordinator@example.test",
+    email: "coordinator@example.com",
     password: MOCK_PASSWORD,
   });
   advance(3_600_001);
   assert.equal((await port.restore()).status, "expired");
   assert.equal((await port.restore()).status, "expired");
   await port.login({
-    email: "volunteer@example.test",
+    email: "volunteer@example.com",
     password: MOCK_PASSWORD,
   });
   await port.logout();
@@ -123,14 +123,14 @@ test("HM1 email unknown đã ghi nhận link; kiểm trạng thái, cooldown và
 test("HM1 khôi phục cần credential hợp lệ; reset một lần, mật khẩu cũ và phiên trước bị loại", async () => {
   const { port, advance } = setup();
   await port.login({
-    email: "volunteer@example.test",
+    email: "volunteer@example.com",
     password: MOCK_PASSWORD,
   });
-  await port.requestRecovery("volunteer@example.test");
+  await port.requestRecovery("volunteer@example.com");
   assert.equal(await port.canResetPassword(), false);
   await assert.rejects(port.resetPassword("NewDemo123!"), /hết hạn/);
   const ticket = credential(
-    port.demoLink("volunteer@example.test", "recovery"),
+    port.demoLink("volunteer@example.com", "recovery"),
   );
   await port.completeCallback(ticket);
   assert.equal((await port.restore()).status, "guest");
@@ -138,24 +138,24 @@ test("HM1 khôi phục cần credential hợp lệ; reset một lần, mật kh�
   await port.resetPassword("NewDemo123!");
   await assert.rejects(port.resetPassword("Other123!"), /hết hạn/);
   await assert.rejects(
-    port.login({ email: "volunteer@example.test", password: MOCK_PASSWORD }),
+    port.login({ email: "volunteer@example.com", password: MOCK_PASSWORD }),
     /không đúng/,
   );
   assert.equal(
     (
       await port.login({
-        email: "volunteer@example.test",
+        email: "volunteer@example.com",
         password: "NewDemo123!",
       })
     ).status,
     "active",
   );
   advance(60_001);
-  await port.requestRecovery("volunteer@example.test");
+  await port.requestRecovery("volunteer@example.com");
   advance(30 * 60_000 + 1);
   await assert.rejects(
     port.completeCallback(
-      credential(port.demoLink("volunteer@example.test", "recovery")),
+      credential(port.demoLink("volunteer@example.com", "recovery")),
     ),
     /hết hạn/,
   );
@@ -163,8 +163,8 @@ test("HM1 khôi phục cần credential hợp lệ; reset một lần, mật kh�
 
 test("HM1 email không có tài khoản nhận receipt trung tính; dữ liệu hỏng không thành phiên active", async () => {
   const { port, data } = setup();
-  assert.ok((await port.requestRecovery("absent@example.test")).retryAt);
-  assert.equal(port.demoLink("absent@example.test", "recovery"), null);
+  assert.ok((await port.requestRecovery("absent@example.com")).retryAt);
+  assert.equal(port.demoLink("absent@example.com", "recovery"), null);
   data.set(MOCK_AUTH_KEY, "broken");
   await assert.rejects(port.restore(), /Dữ liệu mock bị hỏng/);
 });
@@ -172,7 +172,7 @@ test("HM1 email không có tài khoản nhận receipt trung tính; dữ liệu 
 test("HM1 profile decoder giữ enum/nullable, whitelist mở rộng; onboarding chỉ gửi displayName", async () => {
   const profile = {
     id: "subject",
-    email: "demo@example.test",
+    email: "demo@example.com",
     fullName: "Demo",
     phone: null,
     role: "VOLUNTEER",

@@ -153,6 +153,14 @@ public class ParticipationRepository {
         return odt != null ? odt.withOffsetSameInstant(java.time.ZoneOffset.ofHours(7)) : OffsetDateTime.now(java.time.ZoneOffset.ofHours(7));
     }
 
+    /** Số đăng ký CONFIRMED hiện tại của ca (câu lệnh riêng, thấy dữ liệu vừa commit). */
+    public int countConfirmed(UUID shiftId) {
+        Integer count = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM registrations WHERE shift_id = :shiftId AND status = 'CONFIRMED'",
+            new MapSqlParameterSource("shiftId", shiftId), Integer.class);
+        return count == null ? 0 : count;
+    }
+
     public boolean isAlreadyRegistered(UUID userId, UUID shiftId) {
         String sql = "SELECT COUNT(*) FROM registrations WHERE user_id = :userId AND shift_id = :shiftId AND status = 'CONFIRMED'";
         Integer count = jdbc.queryForObject(sql, new MapSqlParameterSource().addValue("userId", userId).addValue("shiftId", shiftId), Integer.class);

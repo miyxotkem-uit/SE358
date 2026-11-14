@@ -14,12 +14,10 @@ export function RegistrationProvider({
   journal?: RegistrationContextValue["journal"];
   children: ReactNode;
 }) {
-  const identity =
-    value.session.status === "active"
-      ? value.session.account.id
-      : value.session.status;
+  // Không đặt key theo phiên ở đây: Provider bọc cả cây route, đổi key sẽ gỡ mọi trang
+  // (form đăng nhập mất dữ liệu và thông báo lỗi). Trang đăng ký tự key theo danh tính.
   return (
-    <RegistrationContext.Provider key={identity} value={{ ...value, journal }}>
+    <RegistrationContext.Provider value={{ ...value, journal }}>
       {children}
     </RegistrationContext.Provider>
   );

@@ -83,7 +83,7 @@ test("HM2 khách/ĐPV/TNV/khóa không đọc dữ liệu quản trị; header g
     page.getByRole("heading", { name: "Không đủ quyền truy cập", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("primary@example.test", { exact: true }),
+    page.getByText("primary@example.com", { exact: true }),
   ).toHaveCount(0);
   if (info.project.name !== "desktop")
     await page.getByRole("button", { name: "Mở menu", exact: true }).click();
@@ -197,7 +197,7 @@ test("HM2 tìm/rỗng/phân trang/chọn và dialog role có keyboard, focus, ac
   });
   await pagination.getByRole("button", { name: "Sau", exact: true }).click();
   await expect(pagination).toContainText("Trang 2/2");
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await expect(
     page.getByRole("region", { name: "Phân công chiến dịch", exact: true }),
   ).toBeVisible();
@@ -229,7 +229,7 @@ test("HM2 last PRIMARY bị khóa thao tác account nhưng được revoke phân
   page,
 }) => {
   await primary(page);
-  await choose(page, "primary@example.test", "ĐPV chính demo");
+  await choose(page, "primary@example.com", "ĐPV chính demo");
   await expect(
     page.getByRole("button", {
       name: "Đổi vai trò toàn hệ thống",
@@ -277,7 +277,7 @@ test("HM2 đổi role không đổi assignment; giao/thu hồi không đổi rol
   page,
 }) => {
   await primary(page);
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await openRole(page, "Điều phối viên chính");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -288,7 +288,7 @@ test("HM2 đổi role không đổi assignment; giao/thu hồi không đổi rol
   await expect(
     page.getByRole("button", { name: "Tìm người dùng", exact: true }),
   ).toBeVisible();
-  await choose(page, "primary@example.test", "ĐPV chính demo");
+  await choose(page, "primary@example.com", "ĐPV chính demo");
   await select(
     page,
     "Chọn chiến dịch để giao phân công",
@@ -307,7 +307,7 @@ test("HM2 đổi role không đổi assignment; giao/thu hồi không đổi rol
     }),
   ).toBeVisible();
   // Tự giao phân công làm tải lại quyền; chọn lại tài khoản trước khi kiểm trùng.
-  await choose(page, "primary@example.test", "ĐPV chính demo");
+  await choose(page, "primary@example.com", "ĐPV chính demo");
   await expect(
     page.getByRole("button", { name: "Giao phân công", exact: true }),
   ).toBeDisabled();
@@ -317,7 +317,7 @@ test("HM2 unknown sau commit giữ snapshot cũ, khóa đóng, đối soát rồ
   page,
 }) => {
   await primary(page);
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await prepare(page, "Mất phản hồi sau cập nhật");
   await openRole(page, "Điều phối viên chính");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
@@ -346,7 +346,7 @@ test("HM2 lỗi gửi, pending và từ chối không báo thành công sớm ho
   page,
 }) => {
   await primary(page);
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await prepare(page, "Lỗi mạng trước gửi");
   await page
     .getByRole("button", { name: "Tạm khóa tài khoản", exact: true })
@@ -400,7 +400,7 @@ test("HM2 capability giới hạn cùng role và lỗi tải có retry, đổi p
   page,
 }) => {
   await primary(page);
-  await choose(page, "limited@example.test", "ĐPV chính giới hạn");
+  await choose(page, "limited@example.com", "ĐPV chính giới hạn");
   await page
     .getByRole("button", { name: "Kích hoạt tài khoản", exact: true })
     .click();
@@ -410,7 +410,7 @@ test("HM2 capability giới hạn cùng role và lỗi tải có retry, đổi p
   await expect(
     page.getByRole("button", { name: "Tìm người dùng", exact: true }),
   ).toBeVisible();
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await expect(
     page.getByRole("button", {
       name: "Đổi vai trò toàn hệ thống",
@@ -427,19 +427,19 @@ test("HM2 capability giới hạn cùng role và lỗi tải có retry, đổi p
     .click();
   await expect(page.getByRole("alert")).toContainText("Chưa tải được quyền");
   await expect(
-    page.getByText("coordinator@example.test", { exact: true }),
+    page.getByText("coordinator@example.com", { exact: true }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Thử lại", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Tìm người dùng", exact: true }),
   ).toBeVisible();
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await select(page, "Phiên demo HM2", "Tình nguyện viên (mock)");
   await expect(
     page.getByRole("heading", { name: "Không đủ quyền truy cập", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("coordinator@example.test", { exact: true }),
+    page.getByText("coordinator@example.com", { exact: true }),
   ).toHaveCount(0);
 });
 
@@ -447,7 +447,7 @@ test("HM2 dữ liệu stale bị từ chối và đóng/tải lại, không áp 
   page,
 }) => {
   await primary(page);
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await openRole(page, "Điều phối viên chính");
   // Snapshot thay đổi ở nguồn trong khi dialog đang mở; không gửi event giả để ép UI.
   await page.evaluate((key) => {
@@ -498,7 +498,7 @@ test("HM2 unknown qua reload giữ key và đối soát receipt cũ", async ({
   page,
 }) => {
   await primary(page);
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await prepare(page, "Mất phản hồi sau cập nhật");
   await openRole(page, "Điều phối viên chính");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
@@ -535,7 +535,7 @@ test("HM2 unknown qua reload giữ key và đối soát receipt cũ", async ({
       ),
     )
     .toBeNull();
-  await choose(page, "coordinator@example.test", "Điều phối demo");
+  await choose(page, "coordinator@example.com", "Điều phối demo");
   await expect(
     page.getByRole("region", { name: "Người dùng được chọn", exact: true }),
   ).toContainText("Điều phối viên chính");
@@ -545,13 +545,13 @@ test("HM2 tự đổi quyền bị unknown gỡ dữ liệu private rồi cho đ
   page,
 }) => {
   await primary(page);
-  await choose(page, "limited@example.test", "ĐPV chính giới hạn");
+  await choose(page, "limited@example.com", "ĐPV chính giới hạn");
   await page
     .getByRole("button", { name: "Kích hoạt tài khoản", exact: true })
     .click();
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await choose(page, "primary@example.test", "ĐPV chính demo");
+  await choose(page, "primary@example.com", "ĐPV chính demo");
   await prepare(page, "Mất phản hồi sau cập nhật");
   await openRole(page, "Điều phối viên");
   await page.getByRole("button", { name: "Xác nhận", exact: true }).click();
@@ -559,7 +559,7 @@ test("HM2 tự đổi quyền bị unknown gỡ dữ liệu private rồi cho đ
     page.getByRole("heading", { name: "Không đủ quyền truy cập", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("primary@example.test", { exact: true }),
+    page.getByText("primary@example.com", { exact: true }),
   ).toHaveCount(0);
   await page
     .getByRole("button", { name: "Kiểm tra thao tác trước đó", exact: true })

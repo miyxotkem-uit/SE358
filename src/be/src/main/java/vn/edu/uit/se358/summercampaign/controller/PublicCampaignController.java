@@ -86,7 +86,7 @@ public class PublicCampaignController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<CampaignRepository.CampaignPublicDetail> getCampaignDetail(@PathVariable UUID id) {
-        return campaignRepo.findPublicCampaignDetail(id)
+        return campaignRepo.findPublicCampaignDetailForDisplay(id)
             .map(ResponseEntity::ok)
             .orElseThrow(() -> new BusinessException(
                 "NOT_FOUND",
