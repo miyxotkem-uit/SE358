@@ -20,6 +20,7 @@ import { usePermissionHeader } from "@/features/permissions/use-permission-heade
 import { usePermissions } from "@/features/permissions/permission-context";
 import { managementAccess } from "@/features/campaign-management/management-access";
 import type { Hm3Service } from "@/features/campaign-management/hm3/contracts";
+import type { Hm4Service } from "@/features/campaign-management/hm4/contracts";
 import { safeReturnTo } from "@/lib/navigation";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
@@ -63,8 +64,10 @@ const Hm4Route = lazy(
 
 export function AppRoutes({
   campaignManagement = null,
+  shiftManagement = null,
 }: {
   campaignManagement?: Hm3Service | null;
+  shiftManagement?: Hm4Service | null;
 } = {}) {
   const { pathname } = useLocation();
   const [demoStarted, setDemoStarted] = useState(false);
@@ -90,6 +93,7 @@ export function AppRoutes({
                 publicDemo={publicDemo}
                 hm3Demo={hm3Demo}
                 campaignManagement={campaignManagement}
+                shiftManagement={shiftManagement}
               />
             )}
           </Hm3DemoScope>
@@ -100,6 +104,7 @@ export function AppRoutes({
       <RouteTree
         publicDemo={publicDemo}
         campaignManagement={campaignManagement}
+        shiftManagement={shiftManagement}
       />
     );
   };
@@ -142,10 +147,12 @@ function RouteTree({
   publicDemo,
   hm3Demo,
   campaignManagement,
+  shiftManagement,
 }: {
   publicDemo?: PublicDemoComposition;
   hm3Demo?: Hm3DemoComposition;
   campaignManagement: Hm3Service | null;
+  shiftManagement: Hm4Service | null;
 }) {
   const navigate = useNavigate();
   const sessionHeader = useSessionHeader();
@@ -190,6 +197,20 @@ function RouteTree({
           }
         : undefined,
     [campaignManagement, management],
+  );
+  const hm4Dependencies = useMemo(
+    () =>
+      shiftManagement
+        ? {
+            service: shiftManagement,
+            access: {
+              principalKey: management.principalKey,
+              state: management.state,
+            },
+            hm3Available: true,
+          }
+        : undefined,
+    [shiftManagement, management],
   );
 
   const defaultDependencies = {
@@ -361,6 +382,7 @@ function RouteTree({
                 ) : (
                   <ManagementGuard>
                     <Hm4Route
+                      dependencies={hm4Dependencies}
                       access={{
                         principalKey: management.principalKey,
                         state: management.state,

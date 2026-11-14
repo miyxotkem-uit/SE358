@@ -8,8 +8,13 @@ import PermissionHost from "@/features/permissions/PermissionHost";
 import { RegistrationProvider } from "@/features/registrations/RegistrationProvider";
 import { registrationSessionFromAuth } from "@/features/registrations/composition";
 
-const { auth, permissions, registrations, campaignManagement } =
-  createBrowserServices();
+const {
+  auth,
+  permissions,
+  registrations,
+  campaignManagement,
+  shiftManagement,
+} = createBrowserServices();
 
 const RegistrationDevHost =
   import.meta.env.DEV &&
@@ -65,7 +70,10 @@ export default function App() {
       <VolunteerSessionProvider port={auth}>
         <PermissionHost service={permissions}>
           <RegistrationHost>
-            <AppRoutes campaignManagement={campaignManagement} />
+            <AppRoutes
+              campaignManagement={campaignManagement}
+              shiftManagement={shiftManagement}
+            />
           </RegistrationHost>
         </PermissionHost>
       </VolunteerSessionProvider>

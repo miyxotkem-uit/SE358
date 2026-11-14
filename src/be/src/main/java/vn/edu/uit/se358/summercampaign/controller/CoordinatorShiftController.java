@@ -59,10 +59,11 @@ public class CoordinatorShiftController {
         return ResponseEntity.ok(shift);
     }
 
-    @PostMapping("/campaigns/{campaignId}/activities/{activityId}/shifts")
+    /** Ca có thể không gắn hoạt động (giao diện HM4 cho phép), nên có thêm đường dẫn không có activityId. */
+    @PostMapping({"/campaigns/{campaignId}/activities/{activityId}/shifts", "/campaigns/{campaignId}/shifts"})
     public ResponseEntity<CommandOutcomeResponse> createShift(
         @PathVariable UUID campaignId,
-        @PathVariable UUID activityId,
+        @PathVariable(required = false) UUID activityId,
         @RequestBody SaveShiftRequest request,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
@@ -86,10 +87,10 @@ public class CoordinatorShiftController {
         return ResponseEntity.ok(outcome);
     }
 
-    @PutMapping("/campaigns/{campaignId}/activities/{activityId}/shifts/{shiftId}")
+    @PutMapping({"/campaigns/{campaignId}/activities/{activityId}/shifts/{shiftId}", "/campaigns/{campaignId}/shifts/{shiftId}"})
     public ResponseEntity<CommandOutcomeResponse> updateShift(
         @PathVariable UUID campaignId,
-        @PathVariable UUID activityId,
+        @PathVariable(required = false) UUID activityId,
         @PathVariable UUID shiftId,
         @RequestBody SaveShiftRequest request,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
