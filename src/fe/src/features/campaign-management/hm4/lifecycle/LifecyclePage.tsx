@@ -252,7 +252,7 @@ export default function LifecyclePage({
               Hủy {shift.registeredCount} đăng ký hiệu lực của ca này. Chỉ cập
               nhật sau khi hệ thống xác nhận kết quả.
             </p>
-            <p>Chỉ được hủy khi còn ít nhất 48 giờ trước bắt đầu ca.</p>
+            <p>Chỉ được hủy trước hạn hủy ca dưới đây.</p>
             {permission.deadlineAt && (
               <p>Hạn hủy ca: {dateTime(permission.deadlineAt)} (GMT+7).</p>
             )}

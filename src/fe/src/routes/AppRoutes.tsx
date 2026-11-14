@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import {
   Link,
   Navigate,
@@ -17,6 +17,11 @@ import type { Hm3DemoComposition } from "@/features/campaign-management/hm3/demo
 import { useSessionHeader } from "@/features/auth/use-session-header";
 import { PermissionGate } from "@/features/permissions/PermissionGate";
 import { usePermissionHeader } from "@/features/permissions/use-permission-header";
+import { usePermissions } from "@/features/permissions/permission-context";
+import { managementAccess } from "@/features/campaign-management/management-access";
+import type { Hm3Service } from "@/features/campaign-management/hm3/contracts";
+import type { Hm4Service } from "@/features/campaign-management/hm4/contracts";
+import { safeReturnTo } from "@/lib/navigation";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
@@ -39,7 +44,7 @@ const PublicDemoScope =
     : null;
 
 const Hm3DemoScope =
-  import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== "false"
+  useMock && import.meta.env.DEV
     ? lazy(() => import("@/features/campaign-management/hm3/demo/Hm3DemoScope"))
     : null;
 
@@ -57,7 +62,13 @@ const Hm4Route = lazy(
   () => import("@/features/campaign-management/hm4/Hm4Route"),
 );
 
-export function AppRoutes() {
+export function AppRoutes({
+  campaignManagement = null,
+  shiftManagement = null,
+}: {
+  campaignManagement?: Hm3Service | null;
+  shiftManagement?: Hm4Service | null;
+} = {}) {
   const { pathname } = useLocation();
   const [demoStarted, setDemoStarted] = useState(false);
   const enteringHm3Demo =
@@ -78,13 +89,24 @@ export function AppRoutes() {
         >
           <Hm3DemoScope>
             {(hm3Demo) => (
-              <RouteTree publicDemo={publicDemo} hm3Demo={hm3Demo} />
+              <RouteTree
+                publicDemo={publicDemo}
+                hm3Demo={hm3Demo}
+                campaignManagement={campaignManagement}
+                shiftManagement={shiftManagement}
+              />
             )}
           </Hm3DemoScope>
         </Suspense>
       );
     }
-    return <RouteTree publicDemo={publicDemo} />;
+    return (
+      <RouteTree
+        publicDemo={publicDemo}
+        campaignManagement={campaignManagement}
+        shiftManagement={shiftManagement}
+      />
+    );
   };
 
   if (PublicDemoScope) {
@@ -107,12 +129,30 @@ export function AppRoutes() {
 
 const defaultCatalogService = createHttpCatalogService();
 
+/** Khách vào khu quản lý được chuyển sang đăng nhập; quyền thật do BE kiểm lại. */
+function ManagementGuard({ children }: { children: ReactNode }) {
+  const { access } = usePermissions();
+  const { pathname, search } = useLocation();
+  if (access.status === "guest")
+    return (
+      <Navigate
+        replace
+        to={`${paths.login}?returnTo=${encodeURIComponent(safeReturnTo(pathname + search))}`}
+      />
+    );
+  return children;
+}
+
 function RouteTree({
   publicDemo,
   hm3Demo,
+  campaignManagement,
+  shiftManagement,
 }: {
   publicDemo?: PublicDemoComposition;
   hm3Demo?: Hm3DemoComposition;
+  campaignManagement: Hm3Service | null;
+  shiftManagement: Hm4Service | null;
 }) {
   const navigate = useNavigate();
   const sessionHeader = useSessionHeader();
@@ -135,6 +175,43 @@ function RouteTree({
     loginTo: paths.login,
     ...(hm3Demo?.header ?? publicDemo?.header),
   };
+  const managementHeader = {
+    ...headerProps,
+    coordinatorBrand: true,
+    navigation: headerProps.navigation ?? publicNavigation,
+  };
+  const { access } = usePermissions();
+  const management = useMemo(() => managementAccess(access), [access]);
+  const hm3Dependencies = useMemo(
+    () =>
+      campaignManagement
+        ? {
+            service: campaignManagement,
+            listTitle: management.listTitle,
+            access: {
+              principalKey: management.principalKey,
+              state: management.state,
+              canCreate: management.canCreate,
+            },
+            shiftsAvailable: true,
+          }
+        : undefined,
+    [campaignManagement, management],
+  );
+  const hm4Dependencies = useMemo(
+    () =>
+      shiftManagement
+        ? {
+            service: shiftManagement,
+            access: {
+              principalKey: management.principalKey,
+              state: management.state,
+            },
+            hm3Available: true,
+          }
+        : undefined,
+    [shiftManagement, management],
+  );
 
   const defaultDependencies = {
     service: defaultCatalogService,
@@ -205,7 +282,10 @@ function RouteTree({
                 <PublicRoute
                   dependencies={publicDemo?.dependencies ?? defaultDependencies}
                   previewControls={publicDemo?.controls}
-                  headerProps={headerProps}
+                  headerProps={{
+                    ...headerProps,
+                    navigation: headerProps.navigation ?? publicNavigation,
+                  }}
                 />
               </Suspense>
             }
@@ -271,7 +351,14 @@ function RouteTree({
                   </p>
                 }
               >
-                {hm3Demo?.hm3 ?? <Hm3Route />}
+                {hm3Demo?.hm3 ?? (
+                  <ManagementGuard>
+                    <Hm3Route
+                      dependencies={hm3Dependencies}
+                      header={managementHeader}
+                    />
+                  </ManagementGuard>
+                )}
               </Suspense>
             }
           />
@@ -290,7 +377,20 @@ function RouteTree({
                   </p>
                 }
               >
-                <Hm4Route />
+                {useMock ? (
+                  <Hm4Route />
+                ) : (
+                  <ManagementGuard>
+                    <Hm4Route
+                      dependencies={hm4Dependencies}
+                      access={{
+                        principalKey: management.principalKey,
+                        state: management.state,
+                      }}
+                      header={managementHeader}
+                    />
+                  </ManagementGuard>
+                )}
               </Suspense>
             }
           />

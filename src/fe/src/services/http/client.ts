@@ -6,18 +6,25 @@ export class ApiError extends Error {
   kind: ApiErrorKind;
   status?: number;
   code?: string;
+  /** Lời nhắn máy chủ gửi kèm (trường `message`), nếu có. */
+  serverMessage?: string;
+  /** Lỗi theo trường máy chủ gửi kèm (trường `details`), nếu có. */
+  details?: Record<string, unknown>;
 
   constructor(
     kind: ApiErrorKind,
     message: string,
     status?: number,
     code?: string,
+    extra: { serverMessage?: string; details?: Record<string, unknown> } = {},
   ) {
     super(message);
     this.name = "ApiError";
     this.kind = kind;
     this.status = status;
     this.code = code;
+    this.serverMessage = extra.serverMessage;
+    this.details = extra.details;
   }
 }
 
@@ -86,15 +93,24 @@ export function createApiClient(
       }
       if (!response.ok) {
         let code: string | undefined;
+        const extra: {
+          serverMessage?: string;
+          details?: Record<string, unknown>;
+        } = {};
         try {
           const body: unknown = await response.json();
-          if (
-            body &&
-            typeof body === "object" &&
-            "error" in body &&
-            typeof body.error === "string"
-          )
-            code = body.error;
+          if (body && typeof body === "object") {
+            if ("error" in body && typeof body.error === "string")
+              code = body.error;
+            if ("message" in body && typeof body.message === "string")
+              extra.serverMessage = body.message;
+            if (
+              "details" in body &&
+              body.details &&
+              typeof body.details === "object"
+            )
+              extra.details = body.details as Record<string, unknown>;
+          }
         } catch {
           /* Non-JSON gateway errors keep their HTTP status. */
         }
@@ -103,6 +119,7 @@ export function createApiClient(
           `Yêu cầu bị từ chối (${response.status}).`,
           response.status,
           code,
+          extra,
         );
       }
       try {

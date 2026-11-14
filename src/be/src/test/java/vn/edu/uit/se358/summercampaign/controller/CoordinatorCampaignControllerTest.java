@@ -16,6 +16,8 @@ import vn.edu.uit.se358.summercampaign.exception.BusinessException;
 import vn.edu.uit.se358.summercampaign.exception.GlobalExceptionHandler;
 import vn.edu.uit.se358.summercampaign.repository.CoordinatorCampaignRepository;
 import vn.edu.uit.se358.summercampaign.repository.CoordinatorCampaignRepository.*;
+import vn.edu.uit.se358.summercampaign.security.AccessService;
+import vn.edu.uit.se358.summercampaign.security.AccountRepository.Account;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -35,6 +37,9 @@ class CoordinatorCampaignControllerTest {
     @Mock
     private CoordinatorCampaignRepository repo;
 
+    @Mock
+    private AccessService access;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @InjectMocks
@@ -45,7 +50,8 @@ class CoordinatorCampaignControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new CoordinatorCampaignController(repo, objectMapper);
+        controller = new CoordinatorCampaignController(repo, access, objectMapper);
+        lenient().when(access.current()).thenReturn(account("PRIMARY_COORDINATOR"));
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
@@ -74,7 +80,6 @@ class CoordinatorCampaignControllerTest {
             .thenReturn(new PageResult<>(List.of(item), 1, 10, 1));
 
         mockMvc.perform(get("/api/v1/coordinator/campaigns")
-                .header("X-User-Id", actorId.toString())
                 .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.page").value(1))
@@ -119,7 +124,6 @@ class CoordinatorCampaignControllerTest {
             .thenReturn(created);
 
         mockMvc.perform(post("/api/v1/coordinator/campaigns")
-                .header("X-User-Id", actorId.toString())
                 .header("Idempotency-Key", "idemp-key-123")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
@@ -147,7 +151,6 @@ class CoordinatorCampaignControllerTest {
         );
 
         mockMvc.perform(post("/api/v1/coordinator/campaigns")
-                .header("X-User-Id", actorId.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isBadRequest())
@@ -173,7 +176,6 @@ class CoordinatorCampaignControllerTest {
             .thenThrow(new BusinessException("STALE_VERSION", "Chiến dịch đã được cập nhật ở nơi khác.", HttpStatus.CONFLICT));
 
         mockMvc.perform(put("/api/v1/coordinator/campaigns/" + campaignId)
-                .header("X-User-Id", actorId.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isConflict())
@@ -191,10 +193,52 @@ class CoordinatorCampaignControllerTest {
         """;
         when(repo.findRequestRecord(eq(actorId), eq("test-key-abc"))).thenReturn(Optional.of(cachedJson));
 
-        mockMvc.perform(get("/api/v1/coordinator/requests/test-key-abc")
-                .header("X-User-Id", actorId.toString()))
+        mockMvc.perform(get("/api/v1/coordinator/requests/test-key-abc"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("confirmed"))
             .andExpect(jsonPath("$.snapshot.code").value("CD-SAVED"));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/coordinator/campaigns - tình nguyện viên bị từ chối 403")
+    void listCampaigns_VolunteerForbidden() throws Exception {
+        when(access.current()).thenReturn(account("VOLUNTEER"));
+
+        mockMvc.perform(get("/api/v1/coordinator/campaigns"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/coordinator/campaigns/{id} - điều phối viên ngoài phạm vi bị từ chối 403")
+    void getCampaign_OutOfScopeForbidden() throws Exception {
+        when(access.current()).thenReturn(account("COORDINATOR"));
+        doThrow(new BusinessException("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.", HttpStatus.FORBIDDEN))
+            .when(access).campaign(campaignId);
+
+        mockMvc.perform(get("/api/v1/coordinator/campaigns/" + campaignId))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+
+        verify(repo, never()).findCampaignById(any(), any());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/coordinator/campaigns - bỏ qua X-User-Id, chỉ dùng danh tính đã xác minh")
+    void listCampaigns_IgnoresUserIdHeader() throws Exception {
+        UUID other = UUID.fromString("b0000000-0000-0000-0000-000000000002");
+        when(repo.listCampaigns(eq(actorId), anyString(), eq("ALL"), eq(1), eq(10)))
+            .thenReturn(new PageResult<>(List.of(), 1, 10, 0));
+
+        mockMvc.perform(get("/api/v1/coordinator/campaigns").header("X-User-Id", other.toString()))
+            .andExpect(status().isOk());
+
+        verify(repo, never()).listCampaigns(eq(other), any(), any(), anyInt(), anyInt());
+    }
+
+    private Account account(String role) {
+        return new Account(actorId, "dpv@example.test", "Điều phối thử", null, role, "ACTIVE");
     }
 }

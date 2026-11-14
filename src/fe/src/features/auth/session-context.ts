@@ -11,6 +11,8 @@ export interface AuthContextValue {
   session: SessionState;
   logoutPending: boolean;
   refresh(): Promise<SessionSnapshot | null>;
+  /** Kiểm lại phiên nền, không về "checking" nên không gỡ màn hình đang nhập. */
+  revalidate(): Promise<void>;
   login(input: Credentials): Promise<SessionSnapshot>;
   logout(): Promise<void>;
 }

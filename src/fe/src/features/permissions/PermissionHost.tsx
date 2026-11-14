@@ -16,7 +16,7 @@ export default function PermissionHost({
   service: PermissionService;
   children: ReactNode;
 }) {
-  const { session, logout, refresh } = useVolunteerSession();
+  const { session, logout, revalidate } = useVolunteerSession();
   const accountId = session.status === "active" ? session.profile.id : null;
   const permissionSession = useMemo(
     () =>
@@ -26,9 +26,10 @@ export default function PermissionHost({
       }),
     [session.status, accountId],
   );
+  // L-04: kiểm lại phiên nền, không dùng refresh() vì nó đặt phiên về "checking" và gỡ cây route.
   const beforeRefresh = useCallback(async () => {
-    await refresh();
-  }, [refresh]);
+    await revalidate();
+  }, [revalidate]);
   if (Preview)
     return (
       <Suspense fallback={<p role="status">Đang tải bản thử HM2…</p>}>
