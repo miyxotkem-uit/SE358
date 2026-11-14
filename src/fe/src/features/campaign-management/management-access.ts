@@ -1,4 +1,15 @@
 import type { PermissionLoad } from "@/features/permissions/permission-context";
+import { safeReturnTo } from "../../lib/navigation.ts";
+import { paths } from "../../routes/paths.ts";
+
+/** Khách vào khu điều phối bị chuyển sang đăng nhập; vai trò sai do trang HM3/HM4 chặn bằng `managementAccess`. */
+export function managementRedirect(
+  access: PermissionLoad,
+  location: string,
+): string | null {
+  if (access.status !== "guest") return null;
+  return `${paths.login}?returnTo=${encodeURIComponent(safeReturnTo(location))}`;
+}
 
 export interface ManagementAccess {
   principalKey: string;
@@ -22,10 +33,11 @@ export function managementAccess(access: PermissionLoad): ManagementAccess {
   const { account, capabilities } = access.context;
   const coordinator =
     account.role === "PRIMARY_COORDINATOR" || account.role === "COORDINATOR";
+  const allowed = account.status === "ACTIVE" && coordinator;
   return {
     principalKey: `${account.id}:${account.role}`,
-    state: account.status === "ACTIVE" && coordinator ? "ready" : "forbidden",
-    canCreate: capabilities.createCampaign,
+    state: allowed ? "ready" : "forbidden",
+    canCreate: allowed && capabilities.createCampaign,
     listTitle:
       account.role === "PRIMARY_COORDINATOR"
         ? "Chiến dịch quản lý"

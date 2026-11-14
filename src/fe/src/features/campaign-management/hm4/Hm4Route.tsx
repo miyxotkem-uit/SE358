@@ -2,11 +2,8 @@ import SiteLayout from "@/components/layout/SiteLayout";
 import type { SiteHeaderProps } from "@/components/layout/SiteHeader";
 import Hm4Page from "./Hm4Page";
 import type { Hm4Dependencies } from "./contracts";
-import { createSupabaseHm4Dependencies } from "./supabase-service";
 
-const defaultDependencies = createSupabaseHm4Dependencies();
-
-/** B inject quyền và header của phiên tại router chung; không tự bật mock trong production. */
+/** Router chung inject service HTTP, quyền và header của phiên; thiếu service thì trang báo chưa sẵn sàng, không tự gọi Supabase. */
 export default function Hm4Route({
   dependencies,
   access,
@@ -16,8 +13,8 @@ export default function Hm4Route({
   access?: Hm4Dependencies["access"];
   header?: SiteHeaderProps;
 }) {
-  const base = dependencies ?? defaultDependencies;
-  const deps = access ? { ...base, access } : base;
+  const deps =
+    dependencies && access ? { ...dependencies, access } : dependencies;
   return (
     <SiteLayout surface {...header}>
       <Hm4Page dependencies={deps} />
