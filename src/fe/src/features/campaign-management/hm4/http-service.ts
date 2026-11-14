@@ -47,6 +47,15 @@ const allowed = (
   reason: condition ? undefined : reason,
   deadlineAt,
 });
+/** Tên trường lỗi của backend (DTO) → tên ô trên form HM4. */
+const FIELD_NAMES: Record<string, string> = {
+  startTime: "startsAt",
+  endTime: "endsAt",
+  registrationOpenAt: "registrationOpensAt",
+  registrationCloseAt: "registrationClosesAt",
+};
+/** Mã lỗi backend → mã form HM4 đang xử lý (form nhắc tải lại khi gặp "STALE"). */
+const ERROR_CODES: Record<string, string> = { STALE_VERSION: "STALE" };
 /** Đường dẫn HM4 dùng "_" cho ca không gắn hoạt động. */
 const realActivity = (id: string | null) => (id && id !== "_" ? id : null);
 const shiftBase = (campaignId: string, activityId: string | null) =>
@@ -61,6 +70,13 @@ export function createHttpHm4Service(
 ): Hm4Service {
   const base = baseUrl.replace(/\/+$/, "") + "/";
   const receipts = new Map<string, CommandOutcome<Hm4Result>>();
+  /** Lệnh chưa có kết quả cuối, giữ để kiểm tra lại bằng đúng khoá idempotency. */
+  const commands = new Map<string, Hm4Command>();
+  /** Lệnh máy chủ đã nhận nhưng chưa tải lại được dữ liệu. */
+  const sentResults = new Map<
+    string,
+    { notice: string; savedShiftId?: string; affected?: number }
+  >();
 
   async function request<T>(
     path: string,
@@ -89,7 +105,10 @@ export function createHttpHm4Service(
         details?: Record<string, unknown>;
       };
       const fields = Object.fromEntries(
-        Object.entries(body.details ?? {}).map(([k, v]) => [k, String(v)]),
+        Object.entries(body.details ?? {}).map(([k, v]) => [
+          FIELD_NAMES[k] ?? k,
+          String(v),
+        ]),
       );
       throw new Hm4Error(
         response.status === 401
@@ -98,7 +117,9 @@ export function createHttpHm4Service(
             ? "FORBIDDEN"
             : response.status === 404
               ? "NOT_FOUND"
-              : (body.error ?? "REJECTED"),
+              : body.error
+                ? (ERROR_CODES[body.error] ?? body.error)
+                : "REJECTED",
         body.message ??
           `Máy chủ từ chối yêu cầu (${response.status}). Tải lại và thử lại.`,
         fields,
@@ -296,27 +317,73 @@ export function createHttpHm4Service(
     };
   }
 
+  async function confirm(
+    key: string,
+    campaignId: string,
+    sent: { notice: string; savedShiftId?: string; affected?: number },
+  ): Promise<CommandOutcome<Hm4Result>> {
+    const outcome: CommandOutcome<Hm4Result> = {
+      status: "confirmed",
+      snapshot: {
+        snapshot: await load(campaignId),
+        notice: sent.notice,
+        savedShiftId: sent.savedShiftId,
+        affectedRegistrations: sent.affected,
+      },
+    };
+    receipts.set(key, outcome);
+    commands.delete(key);
+    sentResults.delete(key);
+    return outcome;
+  }
+
   return {
     load: (campaignId, signal) => load(campaignId, signal),
     async execute(
       identity: CommandIdentity<Hm4Command>,
     ): Promise<CommandOutcome<Hm4Result>> {
+      const key = identity.idempotencyKey;
+      commands.set(key, identity.payload);
       // Hm4Error (4xx) được ném để form hiện lỗi theo trường; lỗi mạng ném tiếp thành "chưa rõ".
-      const sent = await send(identity.payload, identity.idempotencyKey);
-      const outcome: CommandOutcome<Hm4Result> = {
-        status: "confirmed",
-        snapshot: {
-          snapshot: await load(identity.payload.campaignId),
-          notice: sent.notice,
-          savedShiftId: sent.savedShiftId,
-          affectedRegistrations: sent.affected,
-        },
-      };
-      receipts.set(identity.idempotencyKey, outcome);
-      return outcome;
+      let sent;
+      try {
+        sent = await send(identity.payload, key);
+      } catch (error) {
+        if (error instanceof Hm4Error) commands.delete(key);
+        throw error;
+      }
+      sentResults.set(key, sent);
+      try {
+        return await confirm(key, identity.payload.campaignId, sent);
+      } catch {
+        // Lệnh đã ghi xong; lỗi khi tải lại không được biến thành "bị từ chối" (người dùng sẽ lưu lại và tạo trùng).
+        return { status: "unknown" };
+      }
     },
     async check(idempotencyKey: string) {
-      return receipts.get(idempotencyKey) ?? { status: "unknown" };
+      const receipt = receipts.get(idempotencyKey);
+      if (receipt) return receipt;
+      const command = commands.get(idempotencyKey);
+      if (!command) return { status: "unknown" };
+      let sent = sentResults.get(idempotencyKey);
+      if (!sent) {
+        // Gửi lại đúng lệnh với cùng khoá: backend phát lại kết quả đã lưu, không ghi lần hai.
+        try {
+          sent = await send(command, idempotencyKey);
+        } catch (error) {
+          if (error instanceof Hm4Error) {
+            commands.delete(idempotencyKey);
+            return {
+              status: "rejected",
+              code: error.code,
+              message: error.message,
+            };
+          }
+          throw error;
+        }
+        sentResults.set(idempotencyKey, sent);
+      }
+      return confirm(idempotencyKey, command.campaignId, sent);
     },
   };
 }

@@ -205,6 +205,18 @@ public class CoordinatorShiftRepository {
             throw new BusinessException("VALIDATION", "Ca không thuộc chiến dịch chỉ định.", HttpStatus.BAD_REQUEST);
         }
 
+        // Hoạt động trong đường dẫn phải thuộc cùng chiến dịch (giống createShift), tránh gắn ca sang chiến dịch khác.
+        if (activityId != null) {
+            Integer actCount = jdbc.queryForObject(
+                "SELECT count(*) FROM activities WHERE id = :activityId AND campaign_id = :campaignId",
+                Map.of("activityId", activityId, "campaignId", campaignId),
+                Integer.class
+            );
+            if (actCount == null || actCount == 0) {
+                throw new BusinessException("NOT_FOUND", "Hoạt động không thuộc chiến dịch này.", HttpStatus.NOT_FOUND);
+            }
+        }
+
         if (expectedVersion != null && current.version() != expectedVersion) {
             throw new BusinessException("STALE_VERSION", "Ca tình nguyện đã được cập nhật ở nơi khác. Vui lòng tải lại trang.", HttpStatus.CONFLICT);
         }
