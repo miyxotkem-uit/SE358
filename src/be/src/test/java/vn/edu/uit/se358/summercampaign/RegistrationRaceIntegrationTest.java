@@ -63,7 +63,7 @@ public class RegistrationRaceIntegrationTest {
         jdbc.update("UPDATE profiles SET role = 'PRIMARY_COORDINATOR', status = 'ACTIVE' WHERE id = ?", ADMIN);
         jdbc.update("UPDATE profiles SET role = 'VOLUNTEER', status = 'ACTIVE' WHERE id = ?", USER);
         jdbc.update("""
-            INSERT INTO profiles (id, email, full_name, role) VALUES (?, 'race@example.test', 'TNV thứ hai', 'VOLUNTEER')
+            INSERT INTO profiles (id, email, full_name, role) VALUES (?, 'race@example.com', 'TNV thứ hai', 'VOLUNTEER')
             ON CONFLICT (id) DO UPDATE SET role = 'VOLUNTEER', status = 'ACTIVE'
         """, SECOND);
         jdbc.update("""
