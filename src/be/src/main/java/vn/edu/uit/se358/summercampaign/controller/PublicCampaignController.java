@@ -6,7 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.uit.se358.summercampaign.exception.BusinessException;
 import vn.edu.uit.se358.summercampaign.repository.CampaignRepository;
-import vn.edu.uit.se358.summercampaign.repository.ReportRepository;
+import vn.edu.uit.se358.summercampaign.service.ReportService;
 import vn.edu.uit.se358.summercampaign.security.AccessService;
 import vn.edu.uit.se358.summercampaign.service.ParticipationService;
 
@@ -17,18 +17,18 @@ import java.util.UUID;
 @RequestMapping("/api/v1/public/campaigns")
 public class PublicCampaignController {
     private final CampaignRepository campaignRepo;
-    private final ReportRepository reportRepo;
+    private final ReportService reportService;
     private final ParticipationService participationService;
     private final AccessService accessService;
 
     public PublicCampaignController(
         CampaignRepository campaignRepo,
-        ReportRepository reportRepo,
+        ReportService reportService,
         ParticipationService participationService,
         AccessService accessService
     ) {
         this.campaignRepo = campaignRepo;
-        this.reportRepo = reportRepo;
+        this.reportService = reportService;
         this.participationService = participationService;
         this.accessService = accessService;
     }
@@ -96,13 +96,12 @@ public class PublicCampaignController {
     }
 
     /**
-     * F07: Xem báo cáo tổng kết đã công bố (không cần đăng nhập, không lộ thông tin cá nhân).
+     * F07 / HM10 AC06: chỉ trả snapshot PUBLISHED (không DRAFT/WITHDRAWN, không tính số liệu trực tiếp),
+     * không cần đăng nhập và chỉ có trường tổng hợp. Chưa có bản công bố ⇒ 404.
      */
     @GetMapping("/{id}/reports")
-    public ResponseEntity<?> getPublicReport(@PathVariable UUID id) {
-        return reportRepo.findPublishedReport(id)
-            .<ResponseEntity<?>>map(ResponseEntity::ok)
-            .orElseGet(() -> ResponseEntity.ok(reportRepo.calculateMetrics(id)));
+    public ReportService.PublicReportDto getPublicReport(@PathVariable UUID id) {
+        return reportService.published(id);
     }
 
     /**
