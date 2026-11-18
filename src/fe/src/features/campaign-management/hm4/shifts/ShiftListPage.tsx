@@ -5,7 +5,10 @@ import { FilterBar } from "@/components/shared/FilterBar";
 import { Pagination } from "@/components/shared/Pagination";
 import { ShiftCard } from "@/components/shared/ShiftCard";
 import { ResourceState } from "@/components/shared/ResourceState";
-import { campaignManagePath } from "@/routes/paths";
+import {
+  campaignManagePath,
+  coordinatorRegistrationsPath,
+} from "@/routes/paths";
 import type { Hm4Snapshot } from "../contracts";
 import { ActionLink, Heading, SnapshotTime } from "../Hm4UI";
 import {
@@ -68,6 +71,9 @@ export default function ShiftListPage({
                 Tạo ca
               </ActionLink>
             )}
+            <ActionLink to={coordinatorRegistrationsPath(campaign.id)}>
+              Danh sách đăng ký
+            </ActionLink>
             {campaign.status === "DRAFT" && (
               <ActionLink
                 to={`${campaignManagePath(campaign.id)}/cong-bo`}

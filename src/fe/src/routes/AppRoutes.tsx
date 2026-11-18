@@ -25,6 +25,7 @@ import {
 } from "@/features/campaign-management/management-access";
 import type { Hm3Service } from "@/features/campaign-management/hm3/contracts";
 import type { Hm4Service } from "@/features/campaign-management/hm4/contracts";
+import type { OperationsServices } from "@/features/campaign-management/operations";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
@@ -69,13 +70,21 @@ const Hm3Route = lazy(
 const Hm4Route = lazy(
   () => import("@/features/campaign-management/hm4/Hm4Route"),
 );
+const OperationsRoute = lazy(
+  () => import("@/features/campaign-management/OperationsRoute"),
+);
+const RegistrationListPage = lazy(
+  () => import("@/features/campaign-management/hm7/RegistrationListPage"),
+);
 
 export function AppRoutes({
   campaignManagement = null,
   shiftManagement = null,
+  operations = null,
 }: {
   campaignManagement?: Hm3Service | null;
   shiftManagement?: Hm4Service | null;
+  operations?: OperationsServices | null;
 } = {}) {
   const { pathname } = useLocation();
   const [demoStarted, setDemoStarted] = useState(false);
@@ -102,6 +111,7 @@ export function AppRoutes({
                 hm3Demo={hm3Demo}
                 campaignManagement={campaignManagement}
                 shiftManagement={shiftManagement}
+                operations={operations}
               />
             )}
           </Hm3DemoScope>
@@ -113,6 +123,7 @@ export function AppRoutes({
         publicDemo={publicDemo}
         campaignManagement={campaignManagement}
         shiftManagement={shiftManagement}
+        operations={operations}
       />
     );
   };
@@ -151,11 +162,13 @@ function RouteTree({
   hm3Demo,
   campaignManagement,
   shiftManagement,
+  operations,
 }: {
   publicDemo?: PublicDemoComposition;
   hm3Demo?: Hm3DemoComposition;
   campaignManagement: Hm3Service | null;
   shiftManagement: Hm4Service | null;
+  operations: OperationsServices | null;
 }) {
   const navigate = useNavigate();
   const sessionHeader = useSessionHeader();
@@ -395,6 +408,27 @@ function RouteTree({
           />
         ))}
       <Route
+        path={paths.coordinatorRegistrations}
+        element={
+          <Suspense
+            fallback={
+              <p role="status" className="site-container py-10">
+                Đang tải danh sách đăng ký…
+              </p>
+            }
+          >
+            <OperationsRoute
+              services={operations}
+              access={management}
+              header={managementHeader}
+              render={(services) => (
+                <RegistrationListPage service={services.registrations} />
+              )}
+            />
+          </Suspense>
+        }
+      />
+      <Route
         element={
           <SiteLayout
             {...headerProps}
@@ -408,7 +442,8 @@ function RouteTree({
             (route) =>
               route.group === "coordinator" &&
               route.hm !== "HM3" &&
-              route.hm !== "HM4",
+              route.hm !== "HM4" &&
+              route.hm !== "HM7",
           )
           .map((contract) => (
             <Route
