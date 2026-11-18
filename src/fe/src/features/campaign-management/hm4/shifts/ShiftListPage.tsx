@@ -203,6 +203,7 @@ export default function ShiftListPage({
                 <div className="flex flex-wrap gap-3">
                   <ActionLink
                     to={shiftAttendancePath(campaign.id, row.id)}
+                    state={{ from }}
                     label={`Điểm danh ca ${row.name}`}
                   >
                     Điểm danh

@@ -68,10 +68,17 @@ export function useOperation(reload: () => void) {
   return {
     state,
     execute,
-    retry: () => {
+    /** Gửi lại đúng lệnh vừa mất phản hồi với cùng key; không có lệnh treo thì trả false. */
+    retry: async () => {
       const previous = last.current;
-      if (previous) void execute(previous.run, previous.notice, previous.key);
+      return previous
+        ? execute(previous.run, previous.notice, previous.key)
+        : false;
     },
-    clear: () => setState((s) => ({ ...s, error: "", notice: "" })),
+    /** Bắt đầu thao tác khác: bỏ lệnh treo để nút xác nhận mới không gửi lại lệnh cũ. */
+    clear: () => {
+      last.current = null;
+      setState((s) => ({ ...s, error: "", notice: "", unknown: false }));
+    },
   };
 }

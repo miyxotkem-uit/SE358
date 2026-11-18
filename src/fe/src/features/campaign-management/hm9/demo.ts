@@ -39,82 +39,97 @@ export function createHm9Demo(now: () => number = Date.now): Hm9Service {
       version: status === null ? null : 0,
       missing: status === null,
     }));
-  const shifts = new Map<
-    string,
-    { sheet: AttendanceSheet["shift"]; rows: ReturnType<typeof people> }
-  >([
-    [
-      "dd-dang-dien-ra",
-      {
-        sheet: {
-          id: "dd-dang-dien-ra",
-          campaignId: "can-gio",
-          name: "Ca đang diễn ra",
-          startTime: iso(-HOUR),
-          endTime: iso(2 * HOUR),
-          status: "SCHEDULED",
-          attendanceClosedAt: null,
-        },
-        rows: people("dr", ["UNMARKED", "UNMARKED", null, "UNMARKED"]),
+  type Sheet = AttendanceSheet["shift"];
+  /** ID và tên ca khớp demo HM4 để nút "Điểm danh" ở trang Ca tình nguyện mở được. */
+  const shift = (
+    id: string,
+    name: string,
+    start: number,
+    rows: AttendanceRow[],
+    extra: Partial<Sheet> = {},
+  ): [string, { sheet: Sheet; rows: AttendanceRow[] }] => [
+    id,
+    {
+      sheet: {
+        id,
+        campaignId: "can-gio",
+        name,
+        startTime: iso(start),
+        endTime: iso(start + 4 * HOUR),
+        status: "SCHEDULED",
+        attendanceClosedAt: null,
+        ...extra,
       },
-    ],
-    [
-      "dd-da-ket-thuc",
-      {
-        sheet: {
-          id: "dd-da-ket-thuc",
-          campaignId: "can-gio",
-          name: "Ca đã kết thúc",
-          startTime: iso(-5 * HOUR),
-          endTime: iso(-HOUR),
-          status: "SCHEDULED",
-          attendanceClosedAt: null,
-        },
-        rows: people("kt", ["PRESENT", "PRESENT", "PRESENT", "ABSENT"]),
-      },
-    ],
-    [
-      "dd-da-chot",
-      {
-        sheet: {
-          id: "dd-da-chot",
-          campaignId: "can-gio",
-          name: "Ca đã chốt",
-          startTime: iso(-30 * HOUR),
-          endTime: iso(-26 * HOUR),
-          status: "COMPLETED",
-          attendanceClosedAt: iso(-25 * HOUR),
-        },
-        rows: people("ch", ["PRESENT", "ABSENT", "PRESENT"]),
-      },
-    ],
-    [
-      "dd-sap-toi",
-      {
-        sheet: {
-          id: "dd-sap-toi",
-          campaignId: "can-gio",
-          name: "Ca sắp tới",
-          startTime: iso(24 * HOUR),
-          endTime: iso(28 * HOUR),
-          status: "SCHEDULED",
-          attendanceClosedAt: null,
-        },
-        rows: people("st", ["UNMARKED", "UNMARKED"]),
-      },
-    ],
+      rows,
+    },
+  ];
+  const shifts = new Map([
+    // Đang diễn ra, có một đăng ký thiếu hàng Attendance (AC01).
+    shift(
+      "bo-song",
+      "Làm sạch bờ sông",
+      -HOUR,
+      people("bs", ["UNMARKED", "UNMARKED", null, "UNMARKED"]),
+    ),
+    // Đã kết thúc, đủ kết quả: chốt được.
+    shift(
+      "bai-bien",
+      "Vệ sinh bãi biển",
+      -5 * HOUR,
+      people("bb", ["PRESENT", "PRESENT", "PRESENT", "ABSENT"]),
+    ),
+    shift(
+      "khao-sat",
+      "Khảo sát chuẩn bị",
+      -30 * HOUR,
+      people("ks", ["PRESENT", "ABSENT", "PRESENT"]),
+      { status: "COMPLETED", attendanceClosedAt: iso(-25 * HOUR) },
+    ),
+    shift(
+      "trong-cay",
+      "Trồng cây ven đường",
+      -HOUR,
+      people("tc", ["UNMARKED", "UNMARKED"]),
+      { status: "CANCELLED" },
+    ),
+    ...(
+      [
+        ["sach", "Tủ sách mùa hè"],
+        ["tuyen-truyen", "Tuyên truyền môi trường"],
+        ["sinh-hoat", "Sinh hoạt cộng đồng"],
+        ["thu-gom", "Thu gom rác tái chế"],
+      ] as const
+    ).map(([id, name], i) =>
+      shift(
+        id,
+        name,
+        (24 + 24 * i) * HOUR,
+        people(id, ["UNMARKED", "UNMARKED"]),
+      ),
+    ),
+    shift("lop-hoc", "Lớp học mùa hè", 24 * HOUR, [], {
+      campaignId: "tra-vinh",
+    }),
   ]);
-  const done = new Set<string>();
+  /** Cùng key ⇒ phát lại đúng kết quả đã lưu (thành công hoặc lỗi), không chạy lần hai (AC07). */
+  const done = new Map<string, unknown>();
+  const OK = Symbol("ok");
   const find = (shiftId: string) => {
     const shift = shifts.get(shiftId);
     if (!shift) throw reject(404, "NOT_FOUND", "Không tìm thấy ca.");
     return shift;
   };
-  /** Cùng key ⇒ phát lại kết quả, không ghi lần hai (AC07). */
   const once = (key: string, run: () => void) => {
-    if (done.has(key)) return;
-    run();
-    done.add(key);
+    if (!done.has(key)) {
+      try {
+        run();
+        done.set(key, OK);
+      } catch (error) {
+        done.set(key, error);
+      }
+    }
+    const result = done.get(key);
+    if (result !== OK) throw result;
   };
   return {
     async load(shiftId) {
@@ -140,6 +155,12 @@ export function createHm9Demo(now: () => number = Date.now): Hm9Service {
             409,
             "ATTENDANCE_CLOSED",
             "Ca đã chốt điểm danh; cần mở lại có lý do.",
+          );
+        if (shift.sheet.status === "CANCELLED")
+          throw reject(
+            409,
+            "ATTENDANCE_NOT_OPEN",
+            "Ca đã hủy, không điểm danh.",
           );
         if (now() < Date.parse(shift.sheet.startTime))
           throw reject(409, "ATTENDANCE_NOT_OPEN", "Chưa đến giờ bắt đầu ca.");
@@ -171,6 +192,8 @@ export function createHm9Demo(now: () => number = Date.now): Hm9Service {
         const shift = find(shiftId);
         if (shift.sheet.attendanceClosedAt)
           throw reject(409, "ATTENDANCE_CLOSED", "Ca đã chốt.");
+        if (shift.sheet.status === "CANCELLED")
+          throw reject(409, "ATTENDANCE_NOT_OPEN", "Ca đã hủy, không chốt.");
         if (now() < Date.parse(shift.sheet.endTime))
           throw reject(409, "SHIFT_NOT_ENDED", "Chưa đến giờ kết thúc ca.");
         const pending = shift.rows.filter(
@@ -197,6 +220,8 @@ export function createHm9Demo(now: () => number = Date.now): Hm9Service {
         if (!shift.sheet.attendanceClosedAt)
           throw reject(409, "INVALID_STATE", "Ca chưa chốt.");
         shift.sheet.attendanceClosedAt = null;
+        // Hoàn tác close(): ca trở lại trạng thái đang chờ chốt.
+        shift.sheet.status = "SCHEDULED";
       });
     },
   };

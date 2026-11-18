@@ -4,23 +4,10 @@ import type {
   AttendanceSheet,
   Hm9Service,
 } from "./contracts.ts";
+import { instant, object, oneOf, text, type Json } from "../json.ts";
 
-type Json = Record<string, unknown>;
-const object = (value: unknown): Json => {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Phản hồi không phải object.");
-  return value as Json;
-};
-const text = (row: Json, key: string): string => {
-  if (typeof row[key] !== "string") throw new Error(`Thiếu trường ${key}.`);
-  return row[key] as string;
-};
 const optional = (row: Json, key: string) =>
   typeof row[key] === "string" ? (row[key] as string) : null;
-const oneOf = <T extends string>(value: string, allowed: readonly T[]): T => {
-  if (!allowed.includes(value as T)) throw new Error(`Giá trị ${value} lạ.`);
-  return value as T;
-};
 
 export function decodeAttendanceSheet(value: unknown): AttendanceSheet {
   const body = object(value);
@@ -31,8 +18,8 @@ export function decodeAttendanceSheet(value: unknown): AttendanceSheet {
       id: text(shift, "id"),
       campaignId: text(shift, "campaignId"),
       name: text(shift, "name"),
-      startTime: text(shift, "startTime"),
-      endTime: text(shift, "endTime"),
+      startTime: instant(shift, "startTime"),
+      endTime: instant(shift, "endTime"),
       status: oneOf(text(shift, "status"), [
         "SCHEDULED",
         "CANCELLED",
@@ -40,7 +27,7 @@ export function decodeAttendanceSheet(value: unknown): AttendanceSheet {
       ] as const),
       attendanceClosedAt: optional(shift, "attendanceClosedAt"),
     },
-    serverTime: text(body, "serverTime"),
+    serverTime: instant(body, "serverTime"),
     items: body.items.map((raw): AttendanceRow => {
       const row = object(raw);
       const version = Number.isSafeInteger(row.version)

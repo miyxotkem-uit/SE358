@@ -5,18 +5,7 @@ import type {
   RegistrationList,
   RegistrationRow,
 } from "./contracts.ts";
-
-type Json = Record<string, unknown>;
-const object = (value: unknown): Json => {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Phản hồi không phải object.");
-  return value as Json;
-};
-const text = (row: Json, key: string): string => {
-  const value = row[key];
-  if (typeof value !== "string") throw new Error(`Thiếu trường ${key}.`);
-  return value;
-};
+import { object, text, type Json } from "../json.ts";
 const count = (row: Json, key: string): number => {
   const value = row[key];
   if (!Number.isSafeInteger(value) || (value as number) < 0)

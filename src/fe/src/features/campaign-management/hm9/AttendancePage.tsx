@@ -1,11 +1,11 @@
-import { useCallback, useId, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useId, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ResourceState } from "@/components/shared/ResourceState";
-import { shiftsPath } from "@/routes/paths";
+import { listReturn } from "../hm4/presentation";
 import { useResource } from "../hm4/use-resource";
 import { ApiLoadError } from "../CoordinatorArea";
 import { useOperation } from "../use-operation";
@@ -18,13 +18,18 @@ import {
 } from "./contracts";
 
 type Dialog =
-  | { kind: "edit"; row: AttendanceRow; status: "PRESENT" | "ABSENT" }
+  /** Chỉ giữ registrationId: hàng (status, version) luôn lấy từ lần tải mới nhất, kể cả sau STALE_VERSION. */
+  | { kind: "edit"; registrationId: string; status: "PRESENT" | "ABSENT" }
   | { kind: "close" }
   | { kind: "reopen" }
   | null;
 
+/** Lệch thêm 1 giây để chắc máy chủ đã qua mốc khi tải lại. */
+const BOUNDARY_SLACK_MS = 1_000;
+
 export default function AttendancePage({ service }: { service: Hm9Service }) {
   const { campaignId = "", shiftId = "" } = useParams();
+  const location = useLocation();
   const resource = useResource(
     useCallback(
       (signal: AbortSignal) => service.load(shiftId, signal),
@@ -37,13 +42,41 @@ export default function AttendancePage({ service }: { service: Hm9Service }) {
   const [reasonError, setReasonError] = useState("");
   const reasonId = useId();
 
+  // Quyền chấm/chốt tính theo serverTime lúc tải; tự tải lại khi tới giờ bắt đầu hoặc kết thúc ca.
+  const loadedSheet = resource.value;
+  const { retry } = resource;
+  useEffect(() => {
+    if (!loadedSheet || loadedSheet.shift.attendanceClosedAt) return;
+    const now = Date.parse(loadedSheet.serverTime);
+    const next = [loadedSheet.shift.startTime, loadedSheet.shift.endTime]
+      .map(Date.parse)
+      .find((time) => time > now);
+    if (next === undefined) return;
+    const timer = setTimeout(retry, next - now + BOUNDARY_SLACK_MS);
+    return () => clearTimeout(timer);
+    // retry đổi mỗi lần render; chỉ hẹn lại khi có bản tải mới.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadedSheet]);
+
   if (resource.status === "loading" && !resource.value)
     return <ResourceState status="loading" />;
   if (resource.status === "error" || !resource.value)
     return <ApiLoadError error={resource.error} onRetry={resource.retry} />;
   const sheet = resource.value;
+  if (sheet.shift.campaignId !== campaignId)
+    return (
+      <ResourceState
+        status="error"
+        message="Ca này không thuộc chiến dịch đang xem."
+      />
+    );
   const summary = summarize(sheet);
   const busy = operation.state.pending || resource.status === "loading";
+  const backTo = listReturn(location.state?.from, campaignId);
+  const editRow =
+    dialog?.kind === "edit"
+      ? sheet.items.find((row) => row.registrationId === dialog.registrationId)
+      : undefined;
 
   const openDialog = (next: Dialog) => {
     setReason("");
@@ -54,7 +87,11 @@ export default function AttendancePage({ service }: { service: Hm9Service }) {
   const mark = (row: AttendanceRow, status: "PRESENT" | "ABSENT") => {
     if (row.status === status) return;
     if (row.status !== "UNMARKED")
-      return openDialog({ kind: "edit", row, status });
+      return openDialog({
+        kind: "edit",
+        registrationId: row.registrationId,
+        status,
+      });
     void operation.execute(
       (key) =>
         service.mark(
@@ -70,24 +107,38 @@ export default function AttendancePage({ service }: { service: Hm9Service }) {
   };
   const confirm = async () => {
     if (!dialog) return;
+    setReasonError("");
+    // Mất phản hồi: gửi lại đúng lệnh cũ với cùng Idempotency-Key, không tạo lệnh mới (AC07).
+    if (operation.state.unknown) {
+      if (await operation.retry()) setDialog(null);
+      return;
+    }
+    if (
+      dialog.kind === "edit" &&
+      (!editRow || editRow.status === dialog.status)
+    ) {
+      // Sau khi tải lại, hàng đã có đúng kết quả cần đổi hoặc không còn: không cần ghi.
+      setDialog(null);
+      return;
+    }
     if (dialog.kind !== "close" && !reason.trim()) {
       setReasonError("Vui lòng nhập lý do.");
       return;
     }
     const ok =
-      dialog.kind === "edit"
+      dialog.kind === "edit" && editRow
         ? await operation.execute(
             (key) =>
               service.mark(
                 {
-                  registrationId: dialog.row.registrationId,
+                  registrationId: editRow.registrationId,
                   status: dialog.status,
-                  expectedVersion: dialog.row.version,
+                  expectedVersion: editRow.version,
                   reason: reason.trim(),
                 },
                 key,
               ),
-            `Đã sửa kết quả của ${dialog.row.volunteerName}.`,
+            `Đã sửa kết quả của ${editRow.volunteerName}.`,
           )
         : dialog.kind === "close"
           ? await operation.execute(
@@ -104,7 +155,7 @@ export default function AttendancePage({ service }: { service: Hm9Service }) {
   return (
     <section className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        <Link to={shiftsPath(campaignId)} className="underline">
+        <Link to={backTo} className="underline">
           Ca tình nguyện
         </Link>{" "}
         / Điểm danh
@@ -285,24 +336,26 @@ export default function AttendancePage({ service }: { service: Hm9Service }) {
         pending={operation.state.pending}
         title={
           dialog?.kind === "edit"
-            ? `Sửa kết quả của ${dialog.row.volunteerName}`
+            ? `Sửa kết quả của ${editRow?.volunteerName ?? ""}`
             : dialog?.kind === "close"
               ? "Chốt điểm danh ca?"
               : "Mở lại điểm danh?"
         }
         description={
           dialog?.kind === "edit"
-            ? `Đổi từ “${attendanceLabels[dialog.row.status]}” sang “${attendanceLabels[dialog.status]}”. Thay đổi được ghi nhật ký.`
+            ? `Đổi từ “${editRow ? attendanceLabels[editRow.status] : ""}” sang “${attendanceLabels[dialog.status]}”. Thay đổi được ghi nhật ký.`
             : dialog?.kind === "close"
               ? `Chốt kết quả ${summary.present} có mặt, ${summary.absent} vắng. Sau khi chốt, muốn sửa phải mở lại có lý do.`
               : "Ca sẽ không được tính vào tỷ lệ tham gia cho tới khi chốt lại. Thao tác được ghi nhật ký."
         }
         confirmLabel={
-          dialog?.kind === "close"
-            ? "Chốt điểm danh"
-            : dialog?.kind === "reopen"
-              ? "Mở lại"
-              : "Lưu thay đổi"
+          operation.state.unknown
+            ? "Gửi lại"
+            : dialog?.kind === "close"
+              ? "Chốt điểm danh"
+              : dialog?.kind === "reopen"
+                ? "Mở lại"
+                : "Lưu thay đổi"
         }
         error={reasonError || (dialog ? operation.state.error : "")}
         onConfirm={() => void confirm()}
@@ -317,7 +370,12 @@ export default function AttendancePage({ service }: { service: Hm9Service }) {
               rows={3}
               value={reason}
               aria-invalid={!!reasonError}
-              onChange={(event) => setReason(event.target.value)}
+              // Đang chờ gửi lại cùng key thì phải giữ nguyên nội dung lệnh cũ.
+              readOnly={operation.state.unknown}
+              onChange={(event) => {
+                setReason(event.target.value);
+                setReasonError("");
+              }}
               className="w-full min-w-0 rounded-lg border bg-background p-3"
             />
           </div>
