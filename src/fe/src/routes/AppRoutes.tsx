@@ -76,6 +76,9 @@ const OperationsRoute = lazy(
 const RegistrationListPage = lazy(
   () => import("@/features/campaign-management/hm7/RegistrationListPage"),
 );
+const AttendancePage = lazy(
+  () => import("@/features/campaign-management/hm9/AttendancePage"),
+);
 
 export function AppRoutes({
   campaignManagement = null,
@@ -429,6 +432,27 @@ function RouteTree({
         }
       />
       <Route
+        path={paths.shiftAttendance}
+        element={
+          <Suspense
+            fallback={
+              <p role="status" className="site-container py-10">
+                Đang tải điểm danh…
+              </p>
+            }
+          >
+            <OperationsRoute
+              services={operations}
+              access={management}
+              header={managementHeader}
+              render={(services) => (
+                <AttendancePage service={services.attendance} />
+              )}
+            />
+          </Suspense>
+        }
+      />
+      <Route
         element={
           <SiteLayout
             {...headerProps}
@@ -443,7 +467,8 @@ function RouteTree({
               route.group === "coordinator" &&
               route.hm !== "HM3" &&
               route.hm !== "HM4" &&
-              route.hm !== "HM7",
+              route.hm !== "HM7" &&
+              route.hm !== "HM9",
           )
           .map((contract) => (
             <Route
