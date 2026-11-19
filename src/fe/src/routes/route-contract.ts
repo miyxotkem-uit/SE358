@@ -1,7 +1,7 @@
 import { paths } from "./paths.ts";
 
 export type RouteGroup = "public" | "auth" | "coordinator";
-export type Hm = "HM1" | "HM2" | "HM3" | "HM4" | "HM5" | "HM6";
+export type Hm = "HM1" | "HM2" | "HM3" | "HM4" | "HM5" | "HM6" | "HM7";
 
 export interface RouteContract {
   path: string;
@@ -178,6 +178,13 @@ export const routeContracts: readonly RouteContract[] = [
     path: paths.shiftCancel,
     title: "Xác nhận hủy ca",
     hm: "HM4",
+    group: "coordinator",
+    access: "capability",
+  },
+  {
+    path: paths.coordinatorRegistrations,
+    title: "Danh sách đăng ký",
+    hm: "HM7",
     group: "coordinator",
     access: "capability",
   },

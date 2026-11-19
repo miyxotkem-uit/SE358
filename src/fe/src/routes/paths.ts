@@ -28,6 +28,7 @@ export const paths = {
   campaignClose: "/dieu-phoi/chien-dich/:campaignId/dong-dang-ky",
   shiftCancel:
     "/dieu-phoi/chien-dich/:campaignId/hoat-dong/:activityId/ca/:shiftId/huy",
+  coordinatorRegistrations: "/dieu-phoi/chien-dich/:campaignId/dang-ky",
   shiftRegistration: "/chien-dich/:campaignId/ca/:shiftId/dang-ky",
   components: "/__dev/components",
 } as const;
@@ -43,6 +44,9 @@ export const activityPath = (campaignId: string) =>
 
 export const shiftsPath = (campaignId: string) =>
   `${campaignManagePath(campaignId)}/ca`;
+
+export const coordinatorRegistrationsPath = (campaignId: string) =>
+  `${campaignManagePath(campaignId)}/dang-ky`;
 
 export const shiftRegistrationPath = (campaignId: string, shiftId: string) =>
   `${campaignPath(campaignId)}/ca/${encodeURIComponent(shiftId)}/dang-ky`;

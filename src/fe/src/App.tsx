@@ -14,6 +14,7 @@ const {
   registrations,
   campaignManagement,
   shiftManagement,
+  operations,
 } = createBrowserServices();
 
 const RegistrationDevHost =
@@ -73,6 +74,7 @@ export default function App() {
             <AppRoutes
               campaignManagement={campaignManagement}
               shiftManagement={shiftManagement}
+              operations={operations}
             />
           </RegistrationHost>
         </PermissionHost>
