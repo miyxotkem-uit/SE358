@@ -77,8 +77,8 @@ public class ParticipationController {
      * F05 - Xem danh sách ca và lịch sử đăng ký của bản thân
      */
     @GetMapping("/me/registrations")
-    public ResponseEntity<?> getMyRegistrations(@RequestHeader(value = "X-User-Id", required = false) String headerUserId) {
-        UUID userId = resolveUserId(headerUserId);
+    public ResponseEntity<?> getMyRegistrations() {
+        UUID userId = accessService.current().id();
         return ResponseEntity.ok(participationService.getMyRegistrations(userId));
     }
 
@@ -100,21 +100,22 @@ public class ParticipationController {
         ));
     }
 
-    /**
-     * F05 - Hủy đăng ký ca theo hạn
-     */
+    public record TransferRequest(UUID targetShiftId) {}
+    public record CancelRequest(String reason) {}
+
+    @PostMapping("/registrations/{id}/transfer")
+    public ResponseEntity<?> transfer(@PathVariable UUID id, @RequestHeader("Idempotency-Key") String key,
+            @RequestBody TransferRequest body) {
+        var result = participationService.transfer(accessService.userId(), id, body.targetShiftId(), key);
+        return ResponseEntity.status(result.httpStatus()).body(result.body());
+    }
+
     @PostMapping("/registrations/{id}/cancel")
-    public ResponseEntity<?> cancelRegistration(
-        @PathVariable UUID id,
-        @RequestHeader(value = "X-User-Id", required = false) String headerUserId,
-        @RequestBody(required = false) Map<String, String> body
-    ) {
-        UUID userId = resolveUserId(headerUserId);
-        String reason = body != null ? body.getOrDefault("reason", "Tình nguyện viên hủy ca") : "Tình nguyện viên hủy ca";
-        participationService.cancelRegistration(userId, id, reason);
-        return ResponseEntity.ok(Map.of(
-            "status", "CANCELLED",
-            "message", "Hủy đăng ký thành công."
-        ));
+    public ResponseEntity<?> cancel(@PathVariable UUID id, @RequestHeader("Idempotency-Key") String key,
+            @RequestBody(required = false) CancelRequest body) {
+        String reason = body == null || body.reason() == null || body.reason().isBlank()
+                ? "Tình nguyện viên hủy ca" : body.reason().strip();
+        var result = participationService.cancel(accessService.userId(), id, reason, key);
+        return ResponseEntity.status(result.httpStatus()).body(result.body());
     }
 }

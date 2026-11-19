@@ -46,7 +46,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/registrations").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/registrations/operations/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/me/registrations").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/v1/registrations/*/cancel").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/registrations/*/cancel", "/api/v1/registrations/*/transfer").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/shifts/*/registrations").authenticated()
                 .anyRequest().denyAll()
             )
