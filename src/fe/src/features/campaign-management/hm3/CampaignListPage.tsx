@@ -14,11 +14,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { ResourceState } from "@/components/shared/ResourceState";
 import { activityPath, campaignManagePath, paths } from "@/routes/paths";
 import type { CampaignStatus, Hm3Dependencies } from "./contracts";
-import {
-  campaignStatus,
-  dateLabel,
-  DRAFT_VISIBILITY_LABEL,
-} from "./presentation";
+import { campaignStatus, dateLabel } from "./presentation";
 import { Hm3Heading, Hm3Link, Hm3LoadError } from "./Hm3UI";
 import { useResource } from "./use-resource";
 
@@ -130,16 +126,9 @@ export default function CampaignListPage({
                       <span className="text-xs font-bold tracking-wider text-muted-foreground">
                         {campaign.code}
                       </span>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone={campaignStatus[campaign.status].tone}>
-                          {campaignStatus[campaign.status].label}
-                        </Badge>
-                        {campaign.status === "DRAFT" && (
-                          <Badge tone="warning">
-                            {DRAFT_VISIBILITY_LABEL}
-                          </Badge>
-                        )}
-                      </div>
+                      <Badge tone={campaignStatus[campaign.status].tone}>
+                        {campaignStatus[campaign.status].label}
+                      </Badge>
                     </div>
                     <h2 className="text-xl font-bold wrap-anywhere">
                       {campaign.title}

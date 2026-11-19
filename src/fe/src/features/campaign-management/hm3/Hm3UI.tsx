@@ -8,7 +8,7 @@ import { ResourceState } from "@/components/shared/ResourceState";
 import { Badge } from "@/components/ui/badge";
 import { activityPath, campaignManagePath, shiftsPath } from "@/routes/paths";
 import { Hm3Error, type ManagedCampaign } from "./contracts";
-import { campaignStatus, DRAFT_VISIBILITY_LABEL } from "./presentation";
+import { campaignStatus } from "./presentation";
 
 export function Hm3Link({
   to,
@@ -57,7 +57,7 @@ export function CampaignContext({
   campaign,
   active,
   from,
-  shiftsAvailable = true,
+  shiftsAvailable,
 }: {
   campaign: ManagedCampaign;
   active: "info" | "activities";
@@ -79,9 +79,6 @@ export function CampaignContext({
           {campaign.code}
         </p>
         <Badge tone={status.tone}>{status.label}</Badge>
-        {campaign.status === "DRAFT" && (
-          <Badge tone="warning">{DRAFT_VISIBILITY_LABEL}</Badge>
-        )}
       </div>
       <h2 className="text-2xl font-bold wrap-anywhere">{campaign.title}</h2>
       <nav

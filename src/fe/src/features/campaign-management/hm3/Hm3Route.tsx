@@ -11,15 +11,9 @@ export default function Hm3Route({
   dependencies?: Hm3Dependencies;
   header?: SiteHeaderProps;
 }) {
-  const resolved = dependencies
-    ? {
-        ...dependencies,
-        shiftsAvailable: dependencies.shiftsAvailable ?? true,
-      }
-    : undefined;
   return (
     <SiteLayout surface {...header}>
-      <Hm3Page dependencies={resolved} />
+      <Hm3Page dependencies={dependencies} />
     </SiteLayout>
   );
 }

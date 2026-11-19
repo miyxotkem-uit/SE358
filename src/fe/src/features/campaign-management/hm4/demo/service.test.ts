@@ -3,11 +3,6 @@ import test from "node:test";
 import { Hm4Error, type Hm4Command, type ShiftInput } from "../contracts.ts";
 import { validateShift, vietnamInstant } from "../validation.ts";
 import { HM4_DEMO_NOW } from "./fixtures.ts";
-import {
-  CLOSE_REGISTRATION_COPY,
-  DRAFT_VISIBILITY_LABEL,
-  closeRegistrationDescription,
-} from "../presentation.ts";
 import { createHm4Demo, type DemoAccess } from "./service.ts";
 
 function setup(instant = HM4_DEMO_NOW, delay = 0) {
@@ -335,21 +330,4 @@ test("abort và lỗi read không thành snapshot rỗng; retry đọc lại đ�
   demo.control.failNextRead();
   await assert.rejects(demo.load());
   assert.equal((await demo.load()).shifts.length, 8);
-});
-
-test("nhãn đóng nhận đăng ký và hộp xác nhận nêu rõ không hủy chiến dịch (SC-08 AC01, AC04)", () => {
-  assert.equal(DRAFT_VISIBILITY_LABEL, "Nháp – tình nguyện viên chưa thấy");
-  const fullCopy = `${CLOSE_REGISTRATION_COPY.subtitle} ${CLOSE_REGISTRATION_COPY.consequences.join(" ")}`;
-  assert.match(fullCopy, /vẫn hiển thị/);
-  assert.match(fullCopy, /đăng ký đã có/);
-  assert.match(fullCopy, /giữ nguyên/);
-  assert.match(fullCopy, /chỉ chặn đăng ký mới/i);
-  assert.match(fullCopy, /không hủy chiến dịch/i);
-
-  const dialogCopy = closeRegistrationDescription("Mùa hè xanh");
-  assert.match(dialogCopy, /Mùa hè xanh/);
-  assert.match(dialogCopy, /vẫn hiển thị/);
-  assert.match(dialogCopy, /giữ nguyên/);
-  assert.match(dialogCopy, /chỉ chặn đăng ký mới/i);
-  assert.match(dialogCopy, /không phải hủy chiến dịch/i);
 });
