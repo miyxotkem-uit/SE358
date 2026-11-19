@@ -48,6 +48,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/me/registrations").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/registrations/*/cancel").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/shifts/*/registrations").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/v1/campaigns/*/report", "/api/v1/campaigns/*/report-snapshots").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/v1/campaigns/*/report-snapshots",
+                    "/api/v1/report-snapshots/*/publish", "/api/v1/report-snapshots/*/withdraw").authenticated()
                 .anyRequest().denyAll()
             )
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}).authenticationEntryPoint((request,response,ex)-> {
