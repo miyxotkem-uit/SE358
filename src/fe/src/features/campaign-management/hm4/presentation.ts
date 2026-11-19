@@ -1,4 +1,20 @@
-import { campaignManagePath, shiftsPath } from "@/routes/paths";
+import { campaignManagePath, shiftsPath } from "../../../routes/paths.ts";
+
+export const DRAFT_VISIBILITY_LABEL = "Nháp – tình nguyện viên chưa thấy";
+
+export const CLOSE_REGISTRATION_COPY = {
+  subtitle:
+    "Chiến dịch vẫn hiển thị công khai, đăng ký đã có được giữ nguyên, chỉ chặn đăng ký mới (không hủy chiến dịch).",
+  consequences: [
+    "Chiến dịch vẫn hiển thị công khai với trạng thái Đã đóng đăng ký.",
+    "Các ca tình nguyện, đăng ký đã có và dữ liệu quản lý được giữ nguyên.",
+    "Chỉ chặn đăng ký mới trên toàn chiến dịch; không hủy ca và không hủy chiến dịch.",
+  ],
+} as const;
+
+export function closeRegistrationDescription(campaignTitle: string): string {
+  return `Đóng nhận đăng ký mới cho chiến dịch ${campaignTitle}. Chiến dịch vẫn hiển thị, các ca và đăng ký đã có được giữ nguyên, chỉ chặn đăng ký mới; đây không phải hủy chiến dịch.`;
+}
 
 export function shiftFormPath(
   campaignId: string,
