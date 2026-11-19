@@ -145,6 +145,8 @@ public class ReportService {
             throw new BusinessException("VALIDATION_ERROR", "Thiếu hoặc sai Idempotency-Key.", HttpStatus.BAD_REQUEST);
         // body là chuỗi cố định hoặc Map giữ thứ tự từ JSON (LinkedHashMap) để hash ổn định giữa các lần khởi động.
         String hash = sha256(action + "|" + target + "|" + (body instanceof String text ? text : write(body)));
+        // Tuần tự hóa theo actor/key trước khi đọc biên nhận: lượt gửi lại đồng thời chờ lượt đầu commit rồi phát lại kết quả.
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", actor + "|" + key);
         var previous = jdbc.queryForList(
             "SELECT payload_hash, response_body::text AS body FROM request_records WHERE actor_id = ? AND request_key = ?", actor, key);
         if (!previous.isEmpty()) {
