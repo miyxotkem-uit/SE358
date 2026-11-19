@@ -4,6 +4,11 @@ import { createFixedClock } from "../../../contracts/ports.ts";
 import { Hm3Error, type CampaignDraft } from "./contracts.ts";
 import { createHm3Demo, type DemoAccess } from "./demo-service.ts";
 import { HM3_DEMO_NOW } from "./fixtures.ts";
+import {
+  DRAFT_VISIBILITY_LABEL,
+  buildCampaignWorkflow,
+  draftSaveNotice,
+} from "./presentation.ts";
 import { campaignErrors } from "./validation.ts";
 
 function setup(delay = 0) {
@@ -283,5 +288,74 @@ test("thu hồi phạm vi chặn cả replay và đọc receipt của lệnh đ�
   await assert.rejects(
     service.check(identity.idempotencyKey),
     checkCode("FORBIDDEN"),
+  );
+});
+
+test("nháp hiển thị trạng thái chưa công khai, luồng theo bước và nút xem trước & công bố (SC-08 AC01–AC03)", () => {
+  assert.equal(DRAFT_VISIBILITY_LABEL, "Nháp – tình nguyện viên chưa thấy");
+
+  const createdNotice = draftSaveNotice(false, "DRAFT");
+  assert.match(createdNotice, /Đã lưu nháp chiến dịch\./);
+  assert.match(createdNotice, /Nháp – tình nguyện viên chưa thấy/);
+  assert.match(createdNotice, /Bước tiếp theo/);
+
+  const editedDraftNotice = draftSaveNotice(true, "DRAFT");
+  assert.match(editedDraftNotice, /Chiến dịch vẫn ở trạng thái Nháp\./);
+  assert.match(editedDraftNotice, /Nháp – tình nguyện viên chưa thấy/);
+
+  assert.equal(
+    draftSaveNotice(true, "PUBLISHED"),
+    "Đã lưu thay đổi. Trạng thái chiến dịch được giữ nguyên.",
+  );
+
+  const emptyDraft = buildCampaignWorkflow({
+    id: "tra-vinh",
+    status: "DRAFT",
+    activityCount: 0,
+    shiftCount: 0,
+    canEdit: true,
+  });
+  assert.equal(emptyDraft.visibilityLabel, DRAFT_VISIBILITY_LABEL);
+  assert.deepEqual(
+    emptyDraft.steps.map((step) => step.missing),
+    [true, true, true],
+  );
+  assert.equal(emptyDraft.steps[0].actionLabel, "Tạo hoạt động đầu tiên");
+  assert.equal(
+    emptyDraft.steps[0].to,
+    "/dieu-phoi/chien-dich/tra-vinh/hoat-dong/tao-moi",
+  );
+  assert.equal(emptyDraft.steps[1].to, "/dieu-phoi/chien-dich/tra-vinh/ca");
+  assert.equal(emptyDraft.steps[2].ready, false);
+
+  const missingShift = buildCampaignWorkflow({
+    id: "tra-vinh",
+    status: "DRAFT",
+    activityCount: 1,
+    shiftCount: 0,
+    canEdit: true,
+  });
+  assert.deepEqual(
+    missingShift.steps.map((step) => step.missing),
+    [false, true, true],
+  );
+  assert.equal(missingShift.steps[2].ready, false);
+
+  const readyDraft = buildCampaignWorkflow({
+    id: "tra-vinh",
+    status: "DRAFT",
+    activityCount: 1,
+    shiftCount: 2,
+    canEdit: true,
+  });
+  assert.deepEqual(
+    readyDraft.steps.map((step) => step.missing),
+    [false, false, false],
+  );
+  assert.equal(readyDraft.steps[2].ready, true);
+  assert.equal(readyDraft.steps[2].actionLabel, "Xem trước & công bố");
+  assert.equal(
+    readyDraft.steps[2].to,
+    "/dieu-phoi/chien-dich/tra-vinh/cong-bo",
   );
 });

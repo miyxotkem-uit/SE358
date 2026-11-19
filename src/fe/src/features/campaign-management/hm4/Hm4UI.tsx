@@ -8,7 +8,11 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ResourceState } from "@/components/shared/ResourceState";
 import { activityPath, campaignManagePath, shiftsPath } from "@/routes/paths";
 import { Hm4Error, type Hm4Snapshot } from "./contracts";
-import { campaignLabels, dateTime } from "./presentation";
+import {
+  campaignLabels,
+  dateTime,
+  DRAFT_VISIBILITY_LABEL,
+} from "./presentation";
 import type { useCommand } from "./use-command";
 
 export function ActionLink({
@@ -59,7 +63,7 @@ export function Heading({
 }
 export function CampaignHeader({
   snapshot,
-  hm3Available,
+  hm3Available = true,
   active = "shifts",
 }: {
   snapshot: Hm4Snapshot;
@@ -83,6 +87,9 @@ export function CampaignHeader({
         <Badge tone={campaign.status === "PUBLISHED" ? "success" : "neutral"}>
           {campaignLabels[campaign.status]}
         </Badge>
+        {campaign.status === "DRAFT" && (
+          <Badge tone="warning">{DRAFT_VISIBILITY_LABEL}</Badge>
+        )}
         <span className="text-sm text-muted-foreground">{campaign.code}</span>
       </div>
       <nav
