@@ -1,7 +1,7 @@
 import type { BadgeTone } from "@/components/ui/badge";
 import {
   activityPath,
-  campaignManagePath,
+  campaignPublishPath,
   shiftsPath,
 } from "../../../routes/paths.ts";
 import type { CampaignStatus, ManagedCampaign } from "./contracts.ts";
@@ -108,9 +108,9 @@ export function buildCampaignWorkflow(
         ? "Sẵn sàng xem trước & công bố"
         : "Còn thiếu · Cần ít nhất 1 ca hợp lệ",
       description:
-        "Kiểm tra bản xem trước và công bố ngay tại trang chiến dịch để mở đăng ký.",
+        "Mở màn hình xem trước và công bố chiến dịch để bắt đầu nhận đăng ký mà không cần qua trang danh sách ca.",
       actionLabel: "Xem trước & công bố",
-      to: `${campaignManagePath(campaign.id)}/cong-bo`,
+      to: campaignPublishPath(campaign.id),
     },
   ];
   return {

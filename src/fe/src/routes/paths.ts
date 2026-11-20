@@ -45,6 +45,12 @@ export const activityPath = (campaignId: string) =>
 export const shiftsPath = (campaignId: string) =>
   `${campaignManagePath(campaignId)}/ca`;
 
+export const campaignPublishPath = (campaignId: string) =>
+  paths.campaignPublish.replace(":campaignId", encodeURIComponent(campaignId));
+
+export const campaignClosePath = (campaignId: string) =>
+  paths.campaignClose.replace(":campaignId", encodeURIComponent(campaignId));
+
 export const coordinatorRegistrationsPath = (campaignId: string) =>
   `${campaignManagePath(campaignId)}/dang-ky`;
 

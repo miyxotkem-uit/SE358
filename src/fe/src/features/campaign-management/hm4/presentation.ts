@@ -1,6 +1,5 @@
 import { campaignManagePath, shiftsPath } from "../../../routes/paths.ts";
-
-export const DRAFT_VISIBILITY_LABEL = "Nháp – tình nguyện viên chưa thấy";
+export { DRAFT_VISIBILITY_LABEL } from "../hm3/presentation.ts";
 
 export const CLOSE_REGISTRATION_COPY = {
   subtitle:

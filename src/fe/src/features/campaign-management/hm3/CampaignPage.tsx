@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ImagePicker } from "@/components/shared/ImagePicker";
 import { ResourceState } from "@/components/shared/ResourceState";
 import { formatDate, formatTime } from "@/lib/datetime";
-import { campaignManagePath } from "@/routes/paths";
+import { campaignClosePath, campaignManagePath } from "@/routes/paths";
 import type {
   CampaignDraft,
   Hm3Dependencies,
@@ -149,15 +149,17 @@ function ExistingCampaign({
                           {step.description}
                         </p>
                       </div>
-                      <div>
-                        <Hm3Link
-                          primary={primary}
-                          to={step.to}
-                          state={{ from }}
-                        >
-                          {step.actionLabel}
-                        </Hm3Link>
-                      </div>
+                      {campaign.canEdit && (
+                        <div>
+                          <Hm3Link
+                            primary={primary}
+                            to={step.to}
+                            state={{ from }}
+                          >
+                            {step.actionLabel}
+                          </Hm3Link>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
@@ -165,7 +167,7 @@ function ExistingCampaign({
             </section>
           );
         })()}
-      {campaign.status === "PUBLISHED" && (
+      {campaign.status === "PUBLISHED" && campaign.canEdit && (
         <section
           aria-label="Trạng thái nhận đăng ký"
           className="flex flex-col justify-between gap-4 rounded-xl border bg-background p-5 sm:flex-row sm:items-center sm:p-6"
@@ -176,10 +178,7 @@ function ExistingCampaign({
             mới (không hủy chiến dịch).
           </p>
           <div className="shrink-0">
-            <Hm3Link
-              to={`${campaignManagePath(id)}/dong-dang-ky`}
-              state={{ from }}
-            >
+            <Hm3Link to={campaignClosePath(id)} state={{ from }}>
               Đóng nhận đăng ký
             </Hm3Link>
           </div>
