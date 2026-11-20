@@ -2,7 +2,16 @@ import { paths } from "./paths.ts";
 
 export type RouteGroup = "public" | "auth" | "coordinator";
 export type Hm =
-  "HM1" | "HM2" | "HM3" | "HM4" | "HM5" | "HM6" | "HM7" | "HM9" | "HM10";
+  | "HM1"
+  | "HM2"
+  | "HM3"
+  | "HM4"
+  | "HM5"
+  | "HM6"
+  | "HM7"
+  | "HM8"
+  | "HM9"
+  | "HM10";
 
 export interface RouteContract {
   path: string;
@@ -39,6 +48,13 @@ export const routeContracts: readonly RouteContract[] = [
     path: paths.shiftRegistration,
     title: "Xác nhận đăng ký ca",
     hm: "HM6",
+    group: "public",
+    access: "session",
+  },
+  {
+    path: paths.mySchedule,
+    title: "Lịch cá nhân",
+    hm: "HM8",
     group: "public",
     access: "session",
   },

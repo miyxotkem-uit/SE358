@@ -15,6 +15,7 @@ test("returnTo nhận route động đã khai báo và giữ query/selection an 
     safeReturnTo("/chien-dich/a/ca/b/dang-ky"),
     "/chien-dich/a/ca/b/dang-ky",
   );
+  assert.equal(safeReturnTo("/lich-ca-nhan"), "/lich-ca-nhan");
 });
 
 test("returnTo từ chối URL ngoài, Auth loop, route dev/Sprint 2 và URL không tồn tại", () => {

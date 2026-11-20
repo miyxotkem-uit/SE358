@@ -16,6 +16,11 @@ export function permissionNavigation(
     { id: "campaigns", label: "Chiến dịch", to: paths.campaigns, end: false },
   ];
   if (!context) return items;
+  items.push({
+    id: "my-schedule",
+    label: "Lịch cá nhân",
+    to: paths.mySchedule,
+  });
   if (
     context.capabilities.managedCampaignIds.length > 0 ||
     context.capabilities.createCampaign

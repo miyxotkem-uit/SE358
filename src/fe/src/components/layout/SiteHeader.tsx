@@ -17,6 +17,7 @@ export interface SiteHeaderProps {
   navigation?: readonly HeaderNavigationItem[];
   coordinatorBrand?: boolean;
   loginTo?: string;
+  scheduleTo?: string;
   profileTo?: string;
   onLogout?: () => void;
   logoutPending?: boolean;
@@ -35,6 +36,7 @@ export function SiteHeader({
   navigation = [],
   coordinatorBrand = false,
   loginTo,
+  scheduleTo,
   profileTo,
   onLogout,
   logoutPending = false,
@@ -103,6 +105,15 @@ export function SiteHeader({
                   <p className="px-3 pb-2 text-xs text-muted-foreground">
                     {session.roleLabel}
                   </p>
+                )}
+                {scheduleTo && (
+                  <MenuPrimitive.Item
+                    render={<Link to={scheduleTo} />}
+                    onClick={closeNavigation}
+                    className="flex min-h-11 items-center rounded-md px-3 text-sm outline-none data-highlighted:bg-secondary"
+                  >
+                    Lịch cá nhân
+                  </MenuPrimitive.Item>
                 )}
                 {profileTo && (
                   <MenuPrimitive.Item

@@ -12,6 +12,7 @@ import { unconfiguredRegistrationService } from "@/features/registrations/compos
 import { createHttpHm3Service } from "@/features/campaign-management/hm3/http-service";
 import { createHttpHm4Service } from "@/features/campaign-management/hm4/http-service";
 import { createHttpOperations } from "@/features/campaign-management/operations";
+import { createHttpScheduleService } from "@/services/schedule/http";
 
 /** Mock is an explicit development option; never silently fall back from real Auth. */
 export function createBrowserServices() {
@@ -54,6 +55,7 @@ export function createBrowserServices() {
           campaignManagement: createHttpHm3Service(apiBaseUrl, getAccessToken),
           shiftManagement: createHttpHm4Service(apiBaseUrl, getAccessToken),
           operations: createHttpOperations(api),
+          schedule: createHttpScheduleService(api),
         };
       } catch (err) {
         console.warn("Lỗi khởi tạo Supabase Client:", err);
@@ -85,6 +87,7 @@ export function createBrowserServices() {
       campaignManagement: null,
       shiftManagement: null,
       operations: null,
+      schedule: null,
     };
   }
   const auth = createMockAuth({
@@ -107,5 +110,6 @@ export function createBrowserServices() {
     campaignManagement: null,
     shiftManagement: null,
     operations: null,
+    schedule: null,
   };
 }
