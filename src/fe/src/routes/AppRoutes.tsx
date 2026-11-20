@@ -76,6 +76,15 @@ const OperationsRoute = lazy(
 const RegistrationListPage = lazy(
   () => import("@/features/campaign-management/hm7/RegistrationListPage"),
 );
+const AttendancePage = lazy(
+  () => import("@/features/campaign-management/hm9/AttendancePage"),
+);
+const ReportPage = lazy(
+  () => import("@/features/campaign-management/hm10/ReportPage"),
+);
+const PublicReportRoute = lazy(
+  () => import("@/features/campaign-management/hm10/PublicReportPage"),
+);
 
 export function AppRoutes({
   campaignManagement = null,
@@ -328,6 +337,10 @@ function RouteTree({
                   >
                     <RegistrationPage />
                   </Suspense>
+                ) : contract.path === paths.campaignReportPublic ? (
+                  <Suspense fallback={<p role="status">Đang tải báo cáo…</p>}>
+                    <PublicReportRoute />
+                  </Suspense>
                 ) : (
                   <>
                     {publicDemo?.handoffNotice}
@@ -429,6 +442,46 @@ function RouteTree({
         }
       />
       <Route
+        path={paths.shiftAttendance}
+        element={
+          <Suspense
+            fallback={
+              <p role="status" className="site-container py-10">
+                Đang tải điểm danh…
+              </p>
+            }
+          >
+            <OperationsRoute
+              services={operations}
+              access={management}
+              header={managementHeader}
+              render={(services) => (
+                <AttendancePage service={services.attendance} />
+              )}
+            />
+          </Suspense>
+        }
+      />
+      <Route
+        path={paths.campaignReport}
+        element={
+          <Suspense
+            fallback={
+              <p role="status" className="site-container py-10">
+                Đang tải báo cáo…
+              </p>
+            }
+          >
+            <OperationsRoute
+              services={operations}
+              access={management}
+              header={managementHeader}
+              render={(services) => <ReportPage service={services.reports} />}
+            />
+          </Suspense>
+        }
+      />
+      <Route
         element={
           <SiteLayout
             {...headerProps}
@@ -443,7 +496,9 @@ function RouteTree({
               route.group === "coordinator" &&
               route.hm !== "HM3" &&
               route.hm !== "HM4" &&
-              route.hm !== "HM7",
+              route.hm !== "HM7" &&
+              route.hm !== "HM9" &&
+              route.hm !== "HM10",
           )
           .map((contract) => (
             <Route
