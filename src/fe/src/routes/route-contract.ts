@@ -1,7 +1,8 @@
 import { paths } from "./paths.ts";
 
 export type RouteGroup = "public" | "auth" | "coordinator";
-export type Hm = "HM1" | "HM2" | "HM3" | "HM4" | "HM5" | "HM6" | "HM7" | "HM9";
+export type Hm =
+  "HM1" | "HM2" | "HM3" | "HM4" | "HM5" | "HM6" | "HM7" | "HM9" | "HM10";
 
 export interface RouteContract {
   path: string;
@@ -194,6 +195,20 @@ export const routeContracts: readonly RouteContract[] = [
     hm: "HM9",
     group: "coordinator",
     access: "capability",
+  },
+  {
+    path: paths.campaignReport,
+    title: "Báo cáo chiến dịch",
+    hm: "HM10",
+    group: "coordinator",
+    access: "capability",
+  },
+  {
+    path: paths.campaignReportPublic,
+    title: "Báo cáo công khai",
+    hm: "HM10",
+    group: "public",
+    access: "public",
   },
 ];
 

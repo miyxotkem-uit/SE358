@@ -7,6 +7,7 @@ import { ShiftCard } from "@/components/shared/ShiftCard";
 import { ResourceState } from "@/components/shared/ResourceState";
 import {
   campaignManagePath,
+  campaignReportPath,
   coordinatorRegistrationsPath,
   shiftAttendancePath,
 } from "@/routes/paths";
@@ -74,6 +75,9 @@ export default function ShiftListPage({
             )}
             <ActionLink to={coordinatorRegistrationsPath(campaign.id)}>
               Danh sách đăng ký
+            </ActionLink>
+            <ActionLink to={campaignReportPath(campaign.id)}>
+              Báo cáo
             </ActionLink>
             {campaign.status === "DRAFT" && (
               <ActionLink
