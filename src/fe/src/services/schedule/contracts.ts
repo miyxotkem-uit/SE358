@@ -50,6 +50,30 @@ export type ScheduleActionOutcome<Receipt> =
   | { status: "rejected"; httpStatus: number; code: string; message: string }
   | { status: "unknown"; message: string };
 
+export interface PendingTransferAction {
+  kind: "transfer";
+  registrationId: string;
+  targetShiftId: string;
+  idempotencyKey: string;
+  message: string;
+}
+
+export interface PendingCancelAction {
+  kind: "cancel";
+  registrationId: string;
+  reason: string;
+  idempotencyKey: string;
+  message: string;
+}
+
+export type PendingScheduleAction =
+  | PendingTransferAction
+  | PendingCancelAction;
+
+export function isInactiveSourceCode(code?: string): boolean {
+  return code === "REGISTRATION_NOT_ACTIVE" || code === "NOT_FOUND";
+}
+
 export interface ScheduleService {
   mode: "http" | "mock" | "unconfigured";
   listMine: (signal?: AbortSignal) => Promise<readonly MyRegistrationDTO[]>;

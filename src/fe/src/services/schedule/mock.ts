@@ -13,6 +13,7 @@ export type ScheduleMockFault =
   | "unknown-after"
   | "unknown-before"
   | "deadline-passed"
+  | "registration-not-active"
   | "full"
   | "conflict"
   | "not-found"
@@ -326,6 +327,10 @@ export function createMockScheduleRepository(options: { delayMs?: number } = {})
       }
 
       let outcome: ScheduleActionOutcome<TransferReceipt>;
+      if (activeFault === "registration-not-active") {
+        source.status = "CANCELLED";
+        source.cancellationReason = "Đã hủy từ phiên đăng nhập khác.";
+      }
       if (source.status !== "CONFIRMED") {
         outcome = {
           status: "rejected",
@@ -511,6 +516,10 @@ export function createMockScheduleRepository(options: { delayMs?: number } = {})
       }
 
       let outcome: ScheduleActionOutcome<CancelReceipt>;
+      if (activeFault === "registration-not-active") {
+        source.status = "CANCELLED";
+        source.cancellationReason = "Đã hủy từ phiên đăng nhập khác.";
+      }
       if (source.status !== "CONFIRMED") {
         outcome = {
           status: "rejected",

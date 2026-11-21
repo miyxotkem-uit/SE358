@@ -12,7 +12,9 @@ import {
 import { ResourceState } from "@/components/shared/ResourceState";
 import {
   candidateAvailabilityLabels,
+  isInactiveSourceCode,
   type MyRegistrationDTO,
+  type PendingTransferAction,
   type ScheduleService,
   type TransferCandidateShift,
   type TransferReceipt,
@@ -22,11 +24,17 @@ import { formatShiftRange, formatVietnamDateTime } from "./format";
 export function TransferDialog({
   registration,
   service,
+  pending = null,
+  onPendingChange,
+  onStaleState,
   onClose,
   onSuccess,
 }: {
   registration: MyRegistrationDTO;
   service: ScheduleService;
+  pending?: PendingTransferAction | null;
+  onPendingChange?: (pending: PendingTransferAction | null) => void;
+  onStaleState?: () => void;
   onClose: () => void;
   onSuccess: (receipt: TransferReceipt, message: string) => void;
 }) {
@@ -37,15 +45,19 @@ export function TransferDialog({
   const [loadError, setLoadError] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
 
-  const [selectedShiftId, setSelectedShiftId] = useState<string>("");
-  const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
-    crypto.randomUUID(),
+  const [selectedShiftId, setSelectedShiftId] = useState<string>(
+    () => pending?.targetShiftId ?? "",
+  );
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(
+    () => pending?.idempotencyKey ?? crypto.randomUUID(),
   );
   const [phase, setPhase] = useState<"idle" | "sending" | "rejected" | "unknown">(
-    "idle",
+    () => (pending ? "unknown" : "idle"),
   );
   const [errorCode, setErrorCode] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string>(
+    () => pending?.message ?? "",
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -126,6 +138,7 @@ export function TransferDialog({
       idempotencyKey: key,
     });
     if (outcome.status === "confirmed") {
+      onPendingChange?.(null);
       const target = shifts.find((row) => row.id === selectedShiftId);
       const notice =
         outcome.receipt.status === "CONFIRMED"
@@ -135,16 +148,29 @@ export function TransferDialog({
       return;
     }
     if (outcome.status === "rejected") {
+      onPendingChange?.(null);
       setPhase("rejected");
       setErrorCode(outcome.code);
       setErrorMessage(outcome.message);
+      if (isInactiveSourceCode(outcome.code)) {
+        onStaleState?.();
+      }
       return;
     }
     setPhase("unknown");
     setErrorMessage(outcome.message);
+    onPendingChange?.({
+      kind: "transfer",
+      registrationId: registration.id,
+      targetShiftId: selectedShiftId,
+      idempotencyKey: key,
+      message: outcome.message,
+    });
   }
 
   const locked = phase === "sending";
+  const sourceInactive =
+    phase === "rejected" && isInactiveSourceCode(errorCode);
   const otherShifts = shifts.filter((row) => row.id !== registration.shiftId);
 
   return (
@@ -292,7 +318,9 @@ export function TransferDialog({
             </p>
             <p>{errorMessage}</p>
             <p className="text-xs">
-              Đăng ký nguồn của bạn vẫn giữ nguyên trạng thái Đang hiệu lực.
+              {sourceInactive
+                ? "Đăng ký nguồn không còn ở trạng thái hiệu lực. Lịch cá nhân đã được tải lại để cập nhật trạng thái hiện tại."
+                : "Đăng ký nguồn của bạn vẫn giữ nguyên trạng thái Đang hiệu lực."}
             </p>
           </div>
         )}
@@ -305,7 +333,8 @@ export function TransferDialog({
             <p className="font-semibold">Chưa xác định được kết quả đổi ca</p>
             <p>{errorMessage}</p>
             <p className="text-xs">
-              Mã yêu cầu (Idempotency-Key) đang được giữ nguyên:{" "}
+              Mã yêu cầu (Idempotency-Key) và ca đích đã chọn vẫn được giữ
+              nguyên kể cả khi đóng hộp thoại:{" "}
               <code className="font-mono">{idempotencyKey.slice(0, 12)}…</code>
             </p>
           </div>
@@ -334,7 +363,10 @@ export function TransferDialog({
             <Button
               type="button"
               disabled={
-                locked || loadState !== "ready" || !selectedShiftId
+                locked ||
+                loadState !== "ready" ||
+                !selectedShiftId ||
+                sourceInactive
               }
               loading={locked}
               loadingText="Đang đổi ca…"

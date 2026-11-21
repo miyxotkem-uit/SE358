@@ -30,5 +30,10 @@ export function formatVietnamDateTime(iso: string): string {
 }
 
 export function formatShiftRange(startTime: string, endTime: string): string {
-  return `${formatVietnamTime(startTime)} – ${formatVietnamTime(endTime)}, ${formatVietnamDate(startTime)} (GMT+7)`;
+  const startDate = formatVietnamDate(startTime);
+  const endDate = formatVietnamDate(endTime);
+  if (startDate !== endDate) {
+    return `${formatVietnamTime(startTime)}, ${startDate} – ${formatVietnamTime(endTime)}, ${endDate} (GMT+7)`;
+  }
+  return `${formatVietnamTime(startTime)} – ${formatVietnamTime(endTime)}, ${startDate} (GMT+7)`;
 }

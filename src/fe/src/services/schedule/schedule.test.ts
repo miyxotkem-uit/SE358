@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApiConfig } from "../config.ts";
 import { createApiClient } from "../http/client.ts";
-import { decodeCampaignShifts, decodeMyRegistrations } from "./decode.ts";
+import {
+  decodeCampaignShifts,
+  decodeCancelReceipt,
+  decodeMyRegistrations,
+} from "./decode.ts";
+import { formatShiftRange } from "../../features/schedule/format.ts";
 import { createHttpScheduleService } from "./http.ts";
 import { createMockScheduleRepository, scheduleMockIds } from "./mock.ts";
 
@@ -359,4 +364,26 @@ test("HM8 decodeCampaignShifts giải mã đúng ShiftPublicView (availability d
   assert.equal(shifts[0].availability, "AVAILABLE");
   assert.equal(shifts[1].availability, "FULL");
   assert.equal(shifts[2].availability, "CLOSED");
+});
+
+test("HM8 decodeCancelReceipt tương thích ngược khi BE chưa trả registrationId và formatShiftRange hiển thị đúng ca qua đêm", () => {
+  const legacyReceipt = decodeCancelReceipt(
+    { status: "CANCELLED", message: "Hủy đăng ký thành công." },
+    "reg-fallback-1",
+  );
+  assert.equal(legacyReceipt.status, "CANCELLED");
+  assert.equal(legacyReceipt.registrationId, "reg-fallback-1");
+  assert.equal(legacyReceipt.message, "Hủy đăng ký thành công.");
+
+  const sameDay = formatShiftRange(
+    "2027-07-10T07:30:00+07:00",
+    "2027-07-10T11:30:00+07:00",
+  );
+  assert.match(sameDay, /^07:30 – 11:30, /);
+
+  const overnight = formatShiftRange(
+    "2027-07-10T22:00:00+07:00",
+    "2027-07-11T06:00:00+07:00",
+  );
+  assert.match(overnight, /^22:00, .+10\/07\/2027 – 06:00, .+11\/07\/2027 \(GMT\+7\)$/);
 });

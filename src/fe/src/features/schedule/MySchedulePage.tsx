@@ -20,6 +20,7 @@ import {
   attendanceStatusLabels,
   registrationStatusLabels,
   type MyRegistrationDTO,
+  type PendingScheduleAction,
   type RegistrationStatus,
   type ScheduleService,
 } from "@/services/schedule/contracts";
@@ -50,6 +51,10 @@ const faultOptions: { value: ScheduleMockFault; label: string }[] = [
   { value: "unknown-after", label: "Mất phản hồi sau khi BE ghi (AC05)" },
   { value: "unknown-before", label: "Mất phản hồi trước khi BE nhận" },
   { value: "deadline-passed", label: "409 DEADLINE_PASSED (quá hạn)" },
+  {
+    value: "registration-not-active",
+    label: "409 REGISTRATION_NOT_ACTIVE (đã đổi/hủy ở tab khác)",
+  },
   { value: "full", label: "409 FULL (ca đích đầy)" },
   { value: "conflict", label: "409 CONFLICT (trùng lịch)" },
   { value: "key-reused", label: "409 KEY_REUSED (trùng key khác nội dung)" },
@@ -244,7 +249,25 @@ function MyScheduleBoard({
   const [cancelTarget, setCancelTarget] = useState<MyRegistrationDTO | null>(
     null,
   );
+  const [pendingByRegId, setPendingByRegId] = useState<
+    Record<string, PendingScheduleAction>
+  >({});
   const [reloadTick, setReloadTick] = useState(0);
+
+  const setPendingAction = useCallback(
+    (registrationId: string, pending: PendingScheduleAction | null) => {
+      setPendingByRegId((current) => {
+        if (!pending) {
+          if (!(registrationId in current)) return current;
+          const next = { ...current };
+          delete next[registrationId];
+          return next;
+        }
+        return { ...current, [registrationId]: pending };
+      });
+    },
+    [],
+  );
 
   const load = useCallback(() => {
     setReloadTick((v) => v + 1);
@@ -412,6 +435,7 @@ function MyScheduleBoard({
             const transferredFrom = item.transferredFromId
               ? byId.get(item.transferredFromId)
               : undefined;
+            const pendingAction = pendingByRegId[item.id];
             const isHighlighted = highlightedId === item.id;
             return (
               <li
@@ -455,6 +479,7 @@ function MyScheduleBoard({
                       <Button
                         type="button"
                         variant="outline"
+                        disabled={pendingAction?.kind === "cancel"}
                         aria-label={`Đổi ca – ${item.shiftName}`}
                         onClick={() => setTransferTarget(item)}
                       >
@@ -462,21 +487,58 @@ function MyScheduleBoard({
                           className="size-4"
                           aria-hidden="true"
                         />
-                        Đổi ca
+                        {pendingAction?.kind === "transfer"
+                          ? "Tiếp tục đối soát đổi ca"
+                          : "Đổi ca"}
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
+                        disabled={pendingAction?.kind === "transfer"}
                         aria-label={`Hủy ca – ${item.shiftName}`}
                         className="border-destructive/30 text-destructive hover:bg-danger-surface"
                         onClick={() => setCancelTarget(item)}
                       >
                         <XCircle className="size-4" aria-hidden="true" />
-                        Hủy ca
+                        {pendingAction?.kind === "cancel"
+                          ? "Tiếp tục đối soát hủy ca"
+                          : "Hủy ca"}
                       </Button>
                     </div>
                   )}
                 </div>
+
+                {pendingAction && (
+                  <div
+                    role="status"
+                    className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-surface px-3.5 py-2.5 text-sm text-warning"
+                  >
+                    <span>
+                      Yêu cầu{" "}
+                      <strong>
+                        {pendingAction.kind === "transfer" ? "đổi ca" : "hủy ca"}
+                      </strong>{" "}
+                      đang chờ đối soát (mã yêu cầu{" "}
+                      <code className="font-mono">
+                        {pendingAction.idempotencyKey.slice(0, 12)}…
+                      </code>{" "}
+                      được giữ nguyên).
+                    </span>
+                    <button
+                      type="button"
+                      className="font-semibold underline underline-offset-2"
+                      onClick={() => {
+                        if (pendingAction.kind === "transfer") {
+                          setTransferTarget(item);
+                        } else {
+                          setCancelTarget(item);
+                        }
+                      }}
+                    >
+                      Mở lại để gửi cùng mã yêu cầu
+                    </button>
+                  </div>
+                )}
 
                 <div className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                   <div className="flex items-start gap-2">
@@ -569,8 +631,21 @@ function MyScheduleBoard({
         <TransferDialog
           registration={transferTarget}
           service={service}
+          pending={
+            pendingByRegId[transferTarget.id]?.kind === "transfer"
+              ? (pendingByRegId[transferTarget.id] as Extract<
+                  PendingScheduleAction,
+                  { kind: "transfer" }
+                >)
+              : null
+          }
+          onPendingChange={(pending) =>
+            setPendingAction(transferTarget.id, pending)
+          }
+          onStaleState={load}
           onClose={() => setTransferTarget(null)}
           onSuccess={(receipt, message) => {
+            setPendingAction(transferTarget.id, null);
             setTransferTarget(null);
             setNotice(message);
             if (receipt.transferredToId)
@@ -584,8 +659,21 @@ function MyScheduleBoard({
         <CancelDialog
           registration={cancelTarget}
           service={service}
+          pending={
+            pendingByRegId[cancelTarget.id]?.kind === "cancel"
+              ? (pendingByRegId[cancelTarget.id] as Extract<
+                  PendingScheduleAction,
+                  { kind: "cancel" }
+                >)
+              : null
+          }
+          onPendingChange={(pending) =>
+            setPendingAction(cancelTarget.id, pending)
+          }
+          onStaleState={load}
           onClose={() => setCancelTarget(null)}
           onSuccess={(receipt, message) => {
+            setPendingAction(cancelTarget.id, null);
             setCancelTarget(null);
             setNotice(message);
             setHighlightedId(receipt.registrationId);

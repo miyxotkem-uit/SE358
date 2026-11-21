@@ -83,7 +83,7 @@ export function createHttpScheduleService(client: ApiClient): ScheduleService {
         const trimmed = reason?.trim();
         const receipt: CancelReceipt = await client.request(
           `registrations/${encodeURIComponent(registrationId)}/cancel`,
-          decodeCancelReceipt,
+          (raw) => decodeCancelReceipt(raw, registrationId),
           {
             method: "POST",
             idempotencyKey,

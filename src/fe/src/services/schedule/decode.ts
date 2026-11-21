@@ -84,13 +84,30 @@ export function decodeTransferReceipt(raw: unknown): TransferReceipt {
   };
 }
 
-export function decodeCancelReceipt(raw: unknown): CancelReceipt {
+export function decodeCancelReceipt(
+  raw: unknown,
+  fallbackRegistrationId?: string,
+): CancelReceipt {
   const row = asRecord(raw, "cancelReceipt");
   if (row.status !== "CANCELLED")
     throw new Error(`Trạng thái phản hồi hủy ca không hợp lệ: ${String(row.status)}`);
+  const rawId = row.registrationId;
+  let registrationId: string;
+  if (rawId === undefined || rawId === null || rawId === "") {
+    if (
+      typeof fallbackRegistrationId === "string" &&
+      fallbackRegistrationId.trim()
+    ) {
+      registrationId = fallbackRegistrationId.trim();
+    } else {
+      throw new Error("Thiếu trường registrationId.");
+    }
+  } else {
+    registrationId = asString(rawId, "registrationId");
+  }
   return {
     status: "CANCELLED",
-    registrationId: asString(row.registrationId, "registrationId"),
+    registrationId,
     message:
       typeof row.message === "string" && row.message.trim()
         ? row.message.trim()

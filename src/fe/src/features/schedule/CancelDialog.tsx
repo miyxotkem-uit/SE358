@@ -8,34 +8,44 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type {
-  CancelReceipt,
-  MyRegistrationDTO,
-  ScheduleService,
+import {
+  isInactiveSourceCode,
+  type CancelReceipt,
+  type MyRegistrationDTO,
+  type PendingCancelAction,
+  type ScheduleService,
 } from "@/services/schedule/contracts";
 import { formatShiftRange, formatVietnamDateTime } from "./format";
 
 export function CancelDialog({
   registration,
   service,
+  pending = null,
+  onPendingChange,
+  onStaleState,
   onClose,
   onSuccess,
 }: {
   registration: MyRegistrationDTO;
   service: ScheduleService;
+  pending?: PendingCancelAction | null;
+  onPendingChange?: (pending: PendingCancelAction | null) => void;
+  onStaleState?: () => void;
   onClose: () => void;
   onSuccess: (receipt: CancelReceipt, message: string) => void;
 }) {
   const reasonId = useId();
-  const [reason, setReason] = useState("");
-  const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
-    crypto.randomUUID(),
+  const [reason, setReason] = useState(() => pending?.reason ?? "");
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(
+    () => pending?.idempotencyKey ?? crypto.randomUUID(),
   );
   const [phase, setPhase] = useState<"idle" | "sending" | "rejected" | "unknown">(
-    "idle",
+    () => (pending ? "unknown" : "idle"),
   );
   const [errorCode, setErrorCode] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState(
+    () => pending?.message ?? "",
+  );
 
   function updateReason(value: string) {
     if (phase === "sending" || phase === "unknown") return;
@@ -65,6 +75,7 @@ export function CancelDialog({
       idempotencyKey: key,
     });
     if (outcome.status === "confirmed") {
+      onPendingChange?.(null);
       onSuccess(
         outcome.receipt,
         `Đã hủy đăng ký ca "${registration.shiftName}". Chỗ trống đã được trả lại hệ thống.`,
@@ -72,16 +83,29 @@ export function CancelDialog({
       return;
     }
     if (outcome.status === "rejected") {
+      onPendingChange?.(null);
       setPhase("rejected");
       setErrorCode(outcome.code);
       setErrorMessage(outcome.message);
+      if (isInactiveSourceCode(outcome.code)) {
+        onStaleState?.();
+      }
       return;
     }
     setPhase("unknown");
     setErrorMessage(outcome.message);
+    onPendingChange?.({
+      kind: "cancel",
+      registrationId: registration.id,
+      reason,
+      idempotencyKey: key,
+      message: outcome.message,
+    });
   }
 
   const locked = phase === "sending";
+  const sourceInactive =
+    phase === "rejected" && isInactiveSourceCode(errorCode);
 
   return (
     <Dialog
@@ -141,6 +165,12 @@ export function CancelDialog({
               Không thể hủy đăng ký ({errorCode || "409"})
             </p>
             <p>{errorMessage}</p>
+            {sourceInactive && (
+              <p className="text-xs">
+                Đăng ký nguồn không còn ở trạng thái hiệu lực. Lịch cá nhân đã
+                được tải lại để cập nhật trạng thái hiện tại.
+              </p>
+            )}
           </div>
         )}
 
@@ -152,7 +182,8 @@ export function CancelDialog({
             <p className="font-semibold">Chưa xác định được kết quả hủy ca</p>
             <p>{errorMessage}</p>
             <p className="text-xs">
-              Mã yêu cầu (Idempotency-Key) đang được giữ nguyên:{" "}
+              Mã yêu cầu (Idempotency-Key) và lý do hủy vẫn được giữ nguyên kể
+              cả khi đóng hộp thoại:{" "}
               <code className="font-mono">{idempotencyKey.slice(0, 12)}…</code>
             </p>
           </div>
@@ -180,7 +211,7 @@ export function CancelDialog({
             <Button
               type="button"
               variant="destructive"
-              disabled={locked}
+              disabled={locked || sourceInactive}
               loading={locked}
               loadingText="Đang hủy ca…"
               onClick={() => void submit(false)}
