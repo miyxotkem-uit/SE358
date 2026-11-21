@@ -169,30 +169,50 @@ class Hm8ParticipationTest {
     @Test void t10DeadlineUsesTimeAfterLockWait() throws Exception {
         UUID from = shift(campaign, 7);
         UUID id = source(USER, from);
+        Reply result = changeWhileShiftIsLocked(from, () -> change(USER, id, null, key()),
+                "UPDATE shifts SET transfer_cancel_deadline=clock_timestamp() WHERE id=?");
+        assertEquals("DEADLINE_PASSED", result.body().path("error").asText());
+        assertEquals("CONFIRMED", state(id));
+    }
+
+    @Test void transferSucceedsWhenDestinationOpensDuringLockWait() throws Exception {
+        UUID id = source(USER, shift(campaign, 7));
+        UUID target = shift(campaign, 9);
+        jdbc.update("UPDATE shifts SET registration_open_at=clock_timestamp()+interval '1 hour' WHERE id=?", target);
+
+        Reply result = changeWhileShiftIsLocked(target, () -> change(USER, id, target, key()),
+                "UPDATE shifts SET registration_open_at=clock_timestamp() WHERE id=?");
+        assertEquals(200, result.status(), result.toString());
+        assertEquals("TRANSFERRED", state(id));
+        UUID destination = UUID.fromString(result.body().get("transferredToId").asText());
+        assertEquals("CONFIRMED", state(destination));
+        assertEquals(1, count("SELECT count(*) FROM attendances WHERE registration_id=? AND status='UNMARKED'", destination));
+    }
+
+    private Reply changeWhileShiftIsLocked(UUID shiftId, Callable<Reply> change, String updateShift) throws Exception {
         try (var pool = Executors.newSingleThreadExecutor();
              Connection c = jdbc.getDataSource().getConnection()) {
             c.setAutoCommit(false);
             try {
                 int pid;
                 try (var q = c.prepareStatement("SELECT pg_backend_pid() FROM shifts WHERE id=? FOR UPDATE")) {
-                    q.setObject(1, from);
+                    q.setObject(1, shiftId);
                     try (var row = q.executeQuery()) { assertTrue(row.next()); pid = row.getInt(1); }
                 }
-                var waiting = pool.submit(() -> change(USER, id, null, key()));
+                var waiting = pool.submit(change);
                 long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
                 while (count("SELECT count(*) FROM pg_stat_activity WHERE ?=ANY(pg_blocking_pids(pid))", pid) == 0) {
                     assertTrue(System.nanoTime() < until, "Request did not reach the held shift lock");
                     Thread.sleep(20);
                 }
-                try (var q = c.prepareStatement("UPDATE shifts SET transfer_cancel_deadline=clock_timestamp() WHERE id=?")) {
-                    q.setObject(1, from);
+                try (var q = c.prepareStatement(updateShift)) {
+                    q.setObject(1, shiftId);
                     q.executeUpdate();
                 }
                 c.commit();
-                assertEquals("DEADLINE_PASSED", waiting.get(15, TimeUnit.SECONDS).body().path("error").asText());
+                return waiting.get(15, TimeUnit.SECONDS);
             } finally { c.rollback(); }
         }
-        assertEquals("CONFIRMED", state(id));
     }
 
     List<Reply> race(Callable<Reply> left, Callable<Reply> right) throws Exception {
