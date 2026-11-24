@@ -26,7 +26,7 @@ Mọi chỗ trỏ tới dưới đây theo commit `91e2bae`.
 ### Phát hiện 2 · `API_CONTRACT.md` mô tả endpoint dừng và tiếp tục phân loại như đã có, nhưng mã trả 501
 
 - **Chỗ trỏ tới:** `API_CONTRACT.md:19-20` liệt kê `POST /classification-jobs/{job_id}/stop` và `/retry`; `API_CONTRACT.md:208-216` mô tả quy tắc `stopping` → `stopped`. Mã ở `backend/app/skeleton.py:8-19` chỉ gọi `pending()`, trả `501 NOT_IMPLEMENTED`. Frontend không gọi hai endpoint này (`frontend/src/services/` chỉ có `summary/retry`).
-- **Vấn đề:** `README.md:264-265` có ghi hai endpoint còn trả 501, nhưng hợp đồng API, nơi frontend và người kiểm thử đối chiếu, không ghi. Người đọc hợp đồng sẽ hiểu là dừng phân loại an toàn đã dùng được. Hạng mục gần nhất là BE-05 [#33](https://github.com/uit-se358-2026-hk1/se358-N01/issues/33) (phụ trách N01-C, `bao-cao/goi3-sprint1.md:38`), nhưng AC1–AC2 của #33 chỉ yêu cầu trạng thái lô và xử lý AI quá thời gian/lỗi, không yêu cầu dừng hay tiếp tục; danh sách hạng mục cam kết ở `bao-cao/goi3-sprint1.md:13-55` cũng không có mục nào nhắc tới dừng hay tiếp tục phân loại.
+- **Vấn đề:** `API_CONTRACT.md:32` xếp API 5, 6 ngoài phần tối thiểu cho MVP, nên chưa có hai endpoint này không có nghĩa MVP chưa đạt. Điều cần sửa là hợp đồng không gắn nhãn "chưa triển khai/501": `README.md:264-265` có ghi hai endpoint còn trả 501, nhưng hợp đồng API, nơi frontend và người kiểm thử đối chiếu, không ghi, nên người đọc hợp đồng sẽ hiểu là dừng phân loại an toàn đã dùng được. Hạng mục gần nhất là BE-05 [#33](https://github.com/uit-se358-2026-hk1/se358-N01/issues/33) (phụ trách N01-C, `bao-cao/goi3-sprint1.md:38`), nhưng AC1–AC2 của #33 chỉ yêu cầu trạng thái lô và xử lý AI quá thời gian/lỗi, không yêu cầu dừng hay tiếp tục; danh sách hạng mục cam kết ở `bao-cao/goi3-sprint1.md:13-55` cũng không có mục nào nhắc tới dừng hay tiếp tục phân loại.
 - **Người phát hiện:** N02-B
 
 ### Phát hiện 3 · Báo cáo Sprint 1 đếm 29 hạng mục theo ba cách khác nhau
@@ -37,10 +37,10 @@ Mọi chỗ trỏ tới dưới đây theo commit `91e2bae`.
 
 ## 3. Một điều làm tốt
 
-Xuất CSV chống chèn công thức bảng tính: `backend/app/results.py:43-46` thêm dấu `'` trước ô bắt đầu bằng `=`, `+`, `-`, `@`, tab hoặc xuống dòng, và được áp cho mọi cột văn bản tự do (`external_id`, `content`, `topic_name`, `finding`, nội dung tóm tắt) ở `results.py:310-316`. Việc này làm đúng rủi ro đã nêu ở `API_CONTRACT.md:449`. Hàm xuất cũng đọc theo khối 1.000 dòng bằng con trỏ có tên (`results.py:300-305`), không nạp cả lô vào bộ nhớ.
+Xuất CSV chống chèn công thức bảng tính: `backend/app/results.py:43-46` thêm dấu `'` trước ô bắt đầu bằng `=`, `+`, `-`, `@`, tab hoặc CR (`\r`) (chưa gồm LF `\n`), và được áp cho mọi cột văn bản tự do (`external_id`, `content`, `topic_name`, `finding`, nội dung tóm tắt) ở `results.py:310-316`. Việc này làm đúng rủi ro đã nêu ở `API_CONTRACT.md:449`. Hàm xuất cũng đọc theo khối 1.000 dòng bằng con trỏ có tên (`results.py:300-305`), không nạp cả lô vào bộ nhớ.
 
 ## 4. Đề xuất cho nhóm tác giả
 
 1. Mở lại FE-05 #31 hoặc tạo hạng mục Sprint 2, thêm cột hoặc dòng phụ hiển thị `finding` ở `ResultsPage.tsx`, và không tính #31 vào velocity Sprint 1.
-2. Trong `API_CONTRACT.md:19-20`, ghi rõ hai endpoint dừng/tiếp tục phân loại "chưa triển khai, trả 501", và tạo một hạng mục có số issue cho chúng (hoặc ghi rõ là bỏ khỏi phạm vi) để hợp đồng, mã và backlog khớp nhau.
+2. Trong `API_CONTRACT.md:19-20`, ghi rõ hai endpoint dừng/tiếp tục phân loại "chưa triển khai, trả 501" (ngoài MVP theo `:32`), và tạo một hạng mục có số issue cho chúng (hoặc ghi rõ là bỏ khỏi phạm vi) để hợp đồng, mã và backlog khớp nhau.
 3. Sửa `bao-cao/goi3-sprint1.md:91` thành tỷ lệ cùng cơ sở (27/33 hạng mục, cộng riêng 2 bug), thêm một dòng định nghĩa velocity có gồm bug và hạng mục bổ sung hay không, và dùng đúng cách đó ở Gói 4.
