@@ -49,6 +49,10 @@ const devMockEnabled =
 const faultOptions: { value: ScheduleMockFault; label: string }[] = [
   { value: "normal", label: "Bình thường (theo dữ liệu ca)" },
   { value: "unknown-after", label: "Mất phản hồi sau khi BE ghi (AC05)" },
+  {
+    value: "unknown-after-hide-target",
+    label: "Mất phản hồi & ẩn ca đích khi tải lại (AC05)",
+  },
   { value: "unknown-before", label: "Mất phản hồi trước khi BE nhận" },
   { value: "deadline-passed", label: "409 DEADLINE_PASSED (quá hạn)" },
   {

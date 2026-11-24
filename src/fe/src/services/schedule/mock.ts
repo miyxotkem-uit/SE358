@@ -11,6 +11,7 @@ import {
 export type ScheduleMockFault =
   | "normal"
   | "unknown-after"
+  | "unknown-after-hide-target"
   | "unknown-before"
   | "deadline-passed"
   | "registration-not-active"
@@ -235,6 +236,7 @@ function overlaps(aStart: string, aEnd: string, bStart: string, bEnd: string) {
 export function createMockScheduleRepository(options: { delayMs?: number } = {}) {
   let registrations = createSeedRegistrations();
   let shiftsByCampaign = createSeedShifts();
+  const hiddenShiftIds = new Set<string>();
   const receipts = new Map<string, StoredReceipt>();
   let fault: ScheduleMockFault = "normal";
   let seq = 1;
@@ -267,7 +269,11 @@ export function createMockScheduleRepository(options: { delayMs?: number } = {})
     async listCampaignShifts(campaignId, signal) {
       await wait();
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      return structuredClone(shiftsByCampaign[campaignId] ?? []);
+      return structuredClone(
+        (shiftsByCampaign[campaignId] ?? []).filter(
+          (shift) => !hiddenShiftIds.has(shift.id),
+        ),
+      );
     },
     async transfer({ registrationId, targetShiftId, idempotencyKey }) {
       await wait();
@@ -448,7 +454,13 @@ export function createMockScheduleRepository(options: { delayMs?: number } = {})
         outcome,
       });
 
-      if (activeFault === "unknown-after") {
+      if (
+        activeFault === "unknown-after" ||
+        activeFault === "unknown-after-hide-target"
+      ) {
+        if (activeFault === "unknown-after-hide-target") {
+          hiddenShiftIds.add(targetShiftId);
+        }
         return {
           status: "unknown",
           message:
@@ -576,9 +588,13 @@ export function createMockScheduleRepository(options: { delayMs?: number } = {})
     setFault(next: ScheduleMockFault) {
       fault = next;
     },
+    hideShift(shiftId: string) {
+      hiddenShiftIds.add(shiftId);
+    },
     reset() {
       registrations = createSeedRegistrations();
       shiftsByCampaign = createSeedShifts();
+      hiddenShiftIds.clear();
       receipts.clear();
       fault = "normal";
       seq = 1;

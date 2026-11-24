@@ -42,13 +42,14 @@ export function CancelDialog({
   const [phase, setPhase] = useState<"idle" | "sending" | "rejected" | "unknown">(
     () => (pending ? "unknown" : "idle"),
   );
+  const [sourceInactive, setSourceInactive] = useState(false);
   const [errorCode, setErrorCode] = useState("");
   const [errorMessage, setErrorMessage] = useState(
     () => pending?.message ?? "",
   );
 
   function updateReason(value: string) {
-    if (phase === "sending" || phase === "unknown") return;
+    if (phase === "sending" || phase === "unknown" || sourceInactive) return;
     setReason(value);
     if (phase === "rejected") {
       setIdempotencyKey(crypto.randomUUID());
@@ -59,8 +60,9 @@ export function CancelDialog({
   }
 
   async function submit(reuseKey: boolean) {
-    if (phase === "sending") return;
-    let key = idempotencyKey;
+    if (phase === "sending" || (!reuseKey && sourceInactive)) return;
+    let key = reuseKey ? pending?.idempotencyKey || idempotencyKey : idempotencyKey;
+    const effectiveReason = reuseKey && pending ? pending.reason : reason;
     if (!reuseKey && phase === "rejected") {
       key = crypto.randomUUID();
       setIdempotencyKey(key);
@@ -68,10 +70,11 @@ export function CancelDialog({
     setPhase("sending");
     setErrorCode("");
     setErrorMessage("");
+    setIdempotencyKey(key);
 
     const outcome = await service.cancel({
       registrationId: registration.id,
-      reason,
+      reason: effectiveReason,
       idempotencyKey: key,
     });
     if (outcome.status === "confirmed") {
@@ -88,6 +91,7 @@ export function CancelDialog({
       setErrorCode(outcome.code);
       setErrorMessage(outcome.message);
       if (isInactiveSourceCode(outcome.code)) {
+        setSourceInactive(true);
         onStaleState?.();
       }
       return;
@@ -97,15 +101,14 @@ export function CancelDialog({
     onPendingChange?.({
       kind: "cancel",
       registrationId: registration.id,
-      reason,
+      reason: effectiveReason,
       idempotencyKey: key,
       message: outcome.message,
     });
   }
 
   const locked = phase === "sending";
-  const sourceInactive =
-    phase === "rejected" && isInactiveSourceCode(errorCode);
+  const controlsDisabled = locked || phase === "unknown" || sourceInactive;
 
   return (
     <Dialog
@@ -149,7 +152,7 @@ export function CancelDialog({
             id={reasonId}
             rows={3}
             value={reason}
-            disabled={locked || phase === "unknown"}
+            disabled={controlsDisabled}
             onChange={(event) => updateReason(event.target.value)}
             placeholder="Ví dụ: Trùng lịch thi, bận việc gia đình…"
             className="w-full rounded-lg border bg-background p-3 text-sm disabled:opacity-60"

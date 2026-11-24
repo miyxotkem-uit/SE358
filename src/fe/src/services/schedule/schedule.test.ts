@@ -387,3 +387,33 @@ test("HM8 decodeCancelReceipt tương thích ngược khi BE chưa trả registr
   );
   assert.match(overnight, /^22:00, .+10\/07\/2027 – 06:00, .+11\/07\/2027 \(GMT\+7\)$/);
 });
+
+test("HM8 unknown-after-hide-target ẩn ca đích khỏi danh sách tải lại nhưng vẫn replay đúng ca đích đã lưu", async () => {
+  const repo = createMockScheduleRepository({ delayMs: 0 });
+  repo.setFault("unknown-after-hide-target");
+
+  const first = await repo.service.transfer({
+    registrationId: scheduleMockIds.regConfirmedBeach,
+    targetShiftId: scheduleMockIds.shiftPropaganda,
+    idempotencyKey: "key-shift-a",
+  });
+  assert.equal(first.status, "unknown");
+
+  const reloadedShifts = await repo.service.listCampaignShifts(
+    scheduleMockIds.campaignCanGio,
+  );
+  assert.equal(
+    reloadedShifts.some((s) => s.id === scheduleMockIds.shiftPropaganda),
+    false,
+  );
+
+  const replayed = await repo.service.transfer({
+    registrationId: scheduleMockIds.regConfirmedBeach,
+    targetShiftId: scheduleMockIds.shiftPropaganda,
+    idempotencyKey: "key-shift-a",
+  });
+  assert.equal(replayed.status, "confirmed");
+  if (replayed.status === "confirmed") {
+    assert.equal(replayed.receipt.targetShiftId, scheduleMockIds.shiftPropaganda);
+  }
+});

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRightLeft, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,16 +48,21 @@ export function TransferDialog({
   const [selectedShiftId, setSelectedShiftId] = useState<string>(
     () => pending?.targetShiftId ?? "",
   );
+  const [pendingShiftName, setPendingShiftName] = useState<string>(
+    () => pending?.targetShiftName ?? "",
+  );
   const [idempotencyKey, setIdempotencyKey] = useState<string>(
     () => pending?.idempotencyKey ?? crypto.randomUUID(),
   );
   const [phase, setPhase] = useState<"idle" | "sending" | "rejected" | "unknown">(
     () => (pending ? "unknown" : "idle"),
   );
+  const [sourceInactive, setSourceInactive] = useState(false);
   const [errorCode, setErrorCode] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>(
     () => pending?.message ?? "",
   );
+  const lockSelectionRef = useRef<boolean>(Boolean(pending));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,6 +80,8 @@ export function TransferDialog({
         setShifts(rows);
         setLoadState("ready");
         setSelectedShiftId((current) => {
+          if (pending?.targetShiftId) return pending.targetShiftId;
+          if (lockSelectionRef.current) return current;
           if (current && rows.some((item) => item.id === current))
             return current;
           const preferred = rows.find(
@@ -103,10 +110,16 @@ export function TransferDialog({
       active = false;
       controller.abort();
     };
-  }, [service, registration.campaignId, registration.shiftId, reloadTick]);
+  }, [
+    service,
+    registration.campaignId,
+    registration.shiftId,
+    pending?.targetShiftId,
+    reloadTick,
+  ]);
 
   function selectShift(shiftId: string) {
-    if (phase === "sending" || phase === "unknown") return;
+    if (phase === "sending" || phase === "unknown" || sourceInactive) return;
     if (shiftId !== selectedShiftId) {
       setSelectedShiftId(shiftId);
       setIdempotencyKey(crypto.randomUUID());
@@ -117,33 +130,48 @@ export function TransferDialog({
   }
 
   async function submit(reuseKey: boolean) {
-    if (!selectedShiftId || phase === "sending") return;
-    const key = reuseKey ? idempotencyKey : idempotencyKey || crypto.randomUUID();
+    if (phase === "sending" || (!reuseKey && sourceInactive)) return;
+    const targetId = reuseKey
+      ? pending?.targetShiftId || selectedShiftId
+      : selectedShiftId;
+    if (!targetId) return;
+    const key = reuseKey
+      ? pending?.idempotencyKey || idempotencyKey
+      : idempotencyKey || crypto.randomUUID();
     if (!reuseKey && phase === "rejected") {
       const freshKey = crypto.randomUUID();
       setIdempotencyKey(freshKey);
-      await executeTransfer(freshKey);
+      await executeTransfer(freshKey, targetId);
       return;
     }
-    await executeTransfer(key);
+    await executeTransfer(key, targetId);
   }
 
-  async function executeTransfer(key: string) {
+  async function executeTransfer(key: string, targetId: string) {
+    lockSelectionRef.current = true;
     setPhase("sending");
     setErrorCode("");
     setErrorMessage("");
+    setSelectedShiftId(targetId);
+    setIdempotencyKey(key);
+    const matchedName =
+      shifts.find((row) => row.id === targetId)?.name ||
+      pending?.targetShiftName ||
+      pendingShiftName;
+    if (matchedName) setPendingShiftName(matchedName);
+
     const outcome = await service.transfer({
       registrationId: registration.id,
-      targetShiftId: selectedShiftId,
+      targetShiftId: targetId,
       idempotencyKey: key,
     });
     if (outcome.status === "confirmed") {
       onPendingChange?.(null);
-      const target = shifts.find((row) => row.id === selectedShiftId);
+      const targetLabel = matchedName || "mới";
       const notice =
         outcome.receipt.status === "CONFIRMED"
           ? `Bạn vẫn giữ nguyên đăng ký ở ca "${registration.shiftName}".`
-          : `Đã đổi sang ca "${target?.name ?? "mới"}". Bản ghi nguồn đã chuyển sang Đã đổi ca và liên kết với đăng ký mới.`;
+          : `Đã đổi sang ca "${targetLabel}". Bản ghi nguồn đã chuyển sang Đã đổi ca và liên kết với đăng ký mới.`;
       onSuccess(outcome.receipt, notice);
       return;
     }
@@ -153,25 +181,40 @@ export function TransferDialog({
       setErrorCode(outcome.code);
       setErrorMessage(outcome.message);
       if (isInactiveSourceCode(outcome.code)) {
+        lockSelectionRef.current = true;
+        setSourceInactive(true);
         onStaleState?.();
+      } else {
+        lockSelectionRef.current = false;
       }
       return;
     }
+    lockSelectionRef.current = true;
     setPhase("unknown");
     setErrorMessage(outcome.message);
     onPendingChange?.({
       kind: "transfer",
       registrationId: registration.id,
-      targetShiftId: selectedShiftId,
+      targetShiftId: targetId,
+      targetShiftName: matchedName || undefined,
       idempotencyKey: key,
       message: outcome.message,
     });
   }
 
   const locked = phase === "sending";
-  const sourceInactive =
-    phase === "rejected" && isInactiveSourceCode(errorCode);
+  const controlsDisabled = locked || phase === "unknown" || sourceInactive;
+  const lockedTargetId = pending?.targetShiftId || selectedShiftId;
+  const lockedTargetName =
+    pending?.targetShiftName ||
+    pendingShiftName ||
+    shifts.find((row) => row.id === lockedTargetId)?.name ||
+    lockedTargetId;
   const otherShifts = shifts.filter((row) => row.id !== registration.shiftId);
+  const missingLockedTarget =
+    phase === "unknown" &&
+    Boolean(lockedTargetId) &&
+    !otherShifts.some((row) => row.id === lockedTargetId);
 
   return (
     <Dialog
@@ -222,13 +265,29 @@ export function TransferDialog({
               type="button"
               size="sm"
               variant="outline"
-              disabled={locked || phase === "unknown"}
+              disabled={controlsDisabled}
               onClick={() => setReloadTick((value) => value + 1)}
             >
               <RefreshCw className="size-3.5" aria-hidden="true" />
               Tải lại ca
             </Button>
           </div>
+
+          {missingLockedTarget && (
+            <div className="rounded-lg border border-brand-strong bg-secondary/50 p-3.5 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold wrap-anywhere">
+                  {lockedTargetName}
+                </span>
+                <Badge tone="warning">Ca đích đang chờ đối soát</Badge>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Ca này hiện không còn trong danh sách tải mới, nhưng hệ thống vẫn
+                giữ đúng ca đích đã chọn để đối soát kết quả của mã yêu cầu ban
+                đầu.
+              </p>
+            </div>
+          )}
 
           {loadState === "loading" ? (
             <ResourceState
@@ -248,7 +307,7 @@ export function TransferDialog({
             />
           ) : (
             <fieldset
-              disabled={locked || phase === "unknown"}
+              disabled={controlsDisabled}
               className="space-y-2.5"
             >
               <legend className="sr-only">Danh sách ca đích</legend>
@@ -268,7 +327,7 @@ export function TransferDialog({
                       checked
                         ? "border-brand-strong bg-secondary/50"
                         : "border-border hover:bg-muted/40"
-                    } ${locked || phase === "unknown" ? "cursor-not-allowed opacity-70" : ""}`}
+                    } ${controlsDisabled ? "cursor-not-allowed opacity-70" : ""}`}
                   >
                     <input
                       type="radio"

@@ -54,6 +54,7 @@ export interface PendingTransferAction {
   kind: "transfer";
   registrationId: string;
   targetShiftId: string;
+  targetShiftName?: string;
   idempotencyKey: string;
   message: string;
 }

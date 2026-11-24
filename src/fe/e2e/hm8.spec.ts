@@ -159,9 +159,9 @@ test("HM8: đổi ca 409 FULL/CONFLICT giữ nguyên nguồn, đổi thành côn
     .click();
   await expect(dialog.getByRole("alert")).toContainText("CONFLICT");
 
-  // Chọn ca hợp lệ nhưng mất phản hồi sau khi BE ghi -> đóng hộp thoại -> mở lại vẫn giữ key & ca đích để gửi lại (AC02, AC05)
+  // Chọn ca A hợp lệ nhưng mất phản hồi & ca A biến mất khi tải lại -> đóng hộp thoại -> mở lại vẫn giữ key & targetShiftId của ca A, không tự nhảy sang ca B (AC02, AC05)
   await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
-  await applyFault(page, "Mất phản hồi sau khi BE ghi (AC05)");
+  await applyFault(page, "Mất phản hồi & ẩn ca đích khi tải lại (AC05)");
   await page
     .getByRole("button", {
       name: "Đổi ca – Dọn rác bãi biển sáng Thứ 7",
@@ -186,13 +186,20 @@ test("HM8: đổi ca 409 FULL/CONFLICT giữ nguyên nguồn, đổi thành côn
   );
   await expect(sourceCard).toContainText("Yêu cầu đổi ca đang chờ đối soát");
 
-  // Mở lại hộp thoại -> khôi phục nguyên key & ca đích, gửi lại thành công
+  // Mở lại hộp thoại khi ca A đã biến mất khỏi danh sách -> vẫn hiện thẻ khóa ca A, không chọn nhầm ca khác và gửi lại thành công
   await sourceCard
     .getByRole("button", {
       name: "Mở lại để gửi cùng mã yêu cầu",
       exact: true,
     })
     .click();
+  await expect(dialog).toContainText("Ca đích đang chờ đối soát");
+  await expect(dialog).toContainText(
+    "Tuyên truyền bảo vệ môi trường chiều Thứ 7",
+  );
+  await expect(
+    dialog.locator('input[type="radio"]:checked'),
+  ).toHaveCount(0);
   await expect(
     dialog.getByRole("button", { name: "Gửi lại cùng mã yêu cầu", exact: true }),
   ).toBeVisible();
@@ -207,7 +214,7 @@ test("HM8: đổi ca 409 FULL/CONFLICT giữ nguyên nguồn, đổi thành côn
       .filter({ hasText: "Đã đổi sang ca" }),
   ).toBeVisible();
 
-  // Bản ghi nguồn chuyển sang TRANSFERRED và có liên kết tới ca đích mới
+  // Bản ghi nguồn chuyển sang TRANSFERRED và có liên kết tới đúng ca A
   await expect(sourceCard).toHaveAttribute("data-status", "TRANSFERRED");
   await expect(sourceCard).toContainText(
     "Đã đổi sang ca: Tuyên truyền bảo vệ môi trường chiều Thứ 7",
@@ -283,7 +290,7 @@ test("HM8: hủy ca 409 DEADLINE_PASSED, đóng/mở lại khi mất phản hồ
   await expect(cancelledCard).toHaveAttribute("data-status", "CANCELLED");
   await expect(cancelledCard).toContainText("Bận việc gia đình");
 
-  // Khi đăng ký gốc đã hết hiệu lực ở tab khác (409 REGISTRATION_NOT_ACTIVE): không báo còn giữ chỗ và tự tải lại lịch
+  // Khi đăng ký gốc đã hết hiệu lực ở tab khác (409 REGISTRATION_NOT_ACTIVE): khóa các trường chỉnh sửa & nút xác nhận ở cả hai hộp thoại, đồng thời tự tải lại lịch
   await applyFault(
     page,
     "409 REGISTRATION_NOT_ACTIVE (đã đổi/hủy ở tab khác)",
@@ -307,10 +314,56 @@ test("HM8: hủy ca 409 DEADLINE_PASSED, đóng/mở lại khi mất phản hồ
   await expect(staleDialog.getByRole("alert")).not.toContainText(
     "vẫn giữ nguyên trạng thái Đang hiệu lực",
   );
+  await expect(
+    staleDialog.getByRole("button", { name: "Tải lại ca", exact: true }),
+  ).toBeDisabled();
+  await expect(staleDialog.locator('input[type="radio"]').first()).toBeDisabled();
+  await expect(
+    staleDialog.getByRole("button", { name: "Xác nhận đổi ca", exact: true }),
+  ).toBeDisabled();
   await staleDialog.getByRole("button", { name: "Đóng", exact: true }).click();
   await expect(
     page.locator(
       '[data-registration-id="b2222222-2222-4222-8222-222222222201"]',
+    ),
+  ).toHaveAttribute("data-status", "CANCELLED");
+
+  // Tương tự cho CancelDialog: sau REGISTRATION_NOT_ACTIVE, ô lý do hủy và nút xác nhận vẫn bị khóa cứng
+  await applyFault(
+    page,
+    "409 REGISTRATION_NOT_ACTIVE (đã đổi/hủy ở tab khác)",
+  );
+  await page
+    .getByRole("button", {
+      name: "Hủy ca – Hỗ trợ phòng thi buổi chiều",
+      exact: true,
+    })
+    .click();
+  const staleCancelDialog = page.getByRole("dialog");
+  await staleCancelDialog
+    .getByLabel("Lý do hủy (không bắt buộc)", { exact: true })
+    .fill("Đổi lịch đột xuất");
+  await staleCancelDialog
+    .getByRole("button", { name: "Xác nhận hủy ca", exact: true })
+    .click();
+  await expect(staleCancelDialog.getByRole("alert")).toContainText(
+    "REGISTRATION_NOT_ACTIVE",
+  );
+  await expect(
+    staleCancelDialog.getByLabel("Lý do hủy (không bắt buộc)", { exact: true }),
+  ).toBeDisabled();
+  await expect(
+    staleCancelDialog.getByRole("button", {
+      name: "Xác nhận hủy ca",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  await staleCancelDialog
+    .getByRole("button", { name: "Quay lại", exact: true })
+    .click();
+  await expect(
+    page.locator(
+      '[data-registration-id="b2222222-2222-4222-8222-222222222204"]',
     ),
   ).toHaveAttribute("data-status", "CANCELLED");
 });
