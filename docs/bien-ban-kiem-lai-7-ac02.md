@@ -74,6 +74,18 @@ Bản ghi tạo ra trên CSDL dev (để dọn sau): ca `b3baf8f8-31fc-4897-bed8
 
 Ngày 20/11/2026 `main` đã lên `ff2bfb6`; từ `3409a6e` đến `ff2bfb6` không đổi `ParticipationService.java`, `ParticipationRepository.java` và `database/` (`git diff --stat` rỗng), nên kết quả trên vẫn áp dụng. Chưa chạy lại test trên `ff2bfb6`.
 
+### Kiểm lại khi review (22/11/2026)
+
+N02-A chạy lại độc lập khi review PR #56; kết quả lấy từ comment review của N02-A, N02-B không quan sát lượt chạy này.
+
+| Mục | Nội dung |
+|---|---|
+| Người chạy | N02-A (dùng tác tử Codex) |
+| Mã nguồn | `main` `a4b0339` |
+| Kiểm tra | `RegistrationRaceIntegrationTest` |
+| Kết quả | **Đạt**: 1 test, 0 lỗi, 0 bỏ qua, gồm 6 vòng tranh chỗ. Mỗi vòng đúng một đăng ký `confirmed`, bên còn lại `FULL`, không có 500; gửi lại cùng Idempotency-Key của bên thua vẫn trả `FULL`, không thêm đăng ký hay Attendance |
+| Không chạy lại | Lượt gửi đồng thời trên CSDL dev |
+
 ## Giới hạn
 
 - Kiểm tay hai trình duyệt chưa ghi SHA của `main`, CSDL, tài khoản và ca đã dùng.
