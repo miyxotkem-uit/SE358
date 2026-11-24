@@ -171,12 +171,13 @@ public class ParticipationService {
 
         String payloadFingerprint = sha256Hex(campaignId.toString() + ":" + shiftId.toString());
 
+        var profileOpt = profileRepo.findByIdForUpdate(userId);
         // AC04, AC05: Kiểm tra idempotency trong request_records
         var existing = participationRepo.findRequestRecord(userId, idempotencyKey);
         if (existing.isPresent()) {
             var record = existing.get();
             String storedHash = (String) record.get("payload_hash");
-            if (!payloadFingerprint.equals(storedHash)) {
+            if (!"HM6_REGISTER".equals(record.get("action_type")) || !payloadFingerprint.equals(storedHash)) {
                 throw new BusinessException("KEY_REUSED", "Idempotency-Key đã được sử dụng cho một yêu cầu khác.", HttpStatus.CONFLICT);
             }
             try {
@@ -186,8 +187,6 @@ public class ParticipationService {
             }
         }
 
-        // 1. Khóa Profile người dùng (AC06)
-        var profileOpt = profileRepo.findByIdForUpdate(userId);
         if (profileOpt.isEmpty()) {
             return saveAndReturnOutcome(userId, idempotencyKey, shiftId, payloadFingerprint,
                 Map.of("status", "rejected", "code", "FORBIDDEN", "message", "Hồ sơ không tồn tại hoặc bị khóa."));
@@ -315,7 +314,7 @@ public class ParticipationService {
 
     public Map<String, Object> getOperation(UUID userId, String idempotencyKey) {
         var existing = participationRepo.findRequestRecord(userId, idempotencyKey);
-        if (existing.isEmpty()) {
+        if (existing.isEmpty() || !"HM6_REGISTER".equals(existing.get().get("action_type"))) {
             return Map.of("status", "unknown", "operationId", idempotencyKey);
         }
         try {
@@ -327,9 +326,9 @@ public class ParticipationService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public UUID registerShiftLegacy(UUID userId, UUID shiftId) {
-        CampaignRepository.ShiftDetail shift = campaignRepo.findShiftByIdForUpdate(shiftId)
+        UUID campaignId = participationRepo.campaignOfShift(shiftId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Ca tình nguyện không tồn tại.", HttpStatus.NOT_FOUND));
-        Map<String, Object> outcome = registerShift(userId, shift.campaignId(), shiftId, UUID.randomUUID().toString());
+        Map<String, Object> outcome = registerShift(userId, campaignId, shiftId, UUID.randomUUID().toString());
         if ("confirmed".equals(outcome.get("status"))) {
             Map<?, ?> snap = (Map<?, ?>) outcome.get("snapshot");
             Map<?, ?> reg = (Map<?, ?>) snap.get("registration");
@@ -338,27 +337,111 @@ public class ParticipationService {
         throw new BusinessException((String) outcome.get("code"), (String) outcome.get("message"), HttpStatus.CONFLICT);
     }
 
-    /**
-     * F05 - Hủy đăng ký ca theo hạn
-     */
+    public record ChangeResult(int httpStatus, Map<String, Object> body) {}
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void cancelRegistration(UUID userId, UUID registrationId, String reason) {
-        // Kiểm tra hạn tự hủy
-        List<ParticipationRepository.RegistrationView> myRegs = participationRepo.findMyRegistrations(userId);
-        ParticipationRepository.RegistrationView reg = myRegs.stream()
-            .filter(r -> r.id().equals(registrationId))
-            .findFirst()
-            .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy đăng ký của bạn.", HttpStatus.NOT_FOUND));
+    public ChangeResult transfer(UUID actor, UUID id, UUID target, String key) {
+        if (target == null) {
+            throw new BusinessException("VALIDATION_ERROR", "Thiếu targetShiftId.", HttpStatus.BAD_REQUEST);
+        }
+        return changeRegistration(actor, id, target, "", key);
+    }
 
-        if (!"CONFIRMED".equals(reg.status())) {
-            throw new BusinessException("REGISTRATION_NOT_ACTIVE", "Đăng ký này không ở trạng thái hiệu lực.", HttpStatus.CONFLICT);
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ChangeResult cancel(UUID actor, UUID id, String reason, String key) {
+        return changeRegistration(actor, id, null, reason, key);
+    }
+
+    private ChangeResult changeRegistration(UUID actor, UUID id, UUID target, String reason, String key) {
+        if (key == null || key.isBlank() || key.length() > 128) {
+            throw new BusinessException("VALIDATION_ERROR", "Idempotency-Key không hợp lệ.", HttpStatus.BAD_REQUEST);
+        }
+        var profile = profileRepo.findByIdForUpdate(actor);
+        if (profile.isEmpty() || !"VOLUNTEER".equals(profile.get().role()) || !"ACTIVE".equals(profile.get().status())) {
+            throw new BusinessException("FORBIDDEN", "Cần tài khoản tình nguyện viên đang hoạt động.", HttpStatus.FORBIDDEN);
+        }
+        var source = participationRepo.ownedSource(actor, id, false).orElseThrow(this::sourceNotFound);
+        String action = target == null ? "HM8_CANCEL" : "HM8_TRANSFER";
+        String hash = sha256Hex(encode(List.of(action, id, target == null ? reason : target)));
+        var previous = participationRepo.findRequestRecord(actor, key);
+        if (previous.isPresent()) {
+            var row = previous.get();
+            if (!action.equals(row.get("action_type")) || !hash.equals(row.get("payload_hash"))) {
+                throw new BusinessException("KEY_REUSED", "Key đã được dùng cho nội dung khác.", HttpStatus.CONFLICT);
+            }
+            try {
+                var body = objectMapper.readValue((String) row.get("body"),
+                        new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+                return new ChangeResult((Integer) row.get("response_status"), body);
+            } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+                throw new IllegalStateException("Không đọc được kết quả yêu cầu.", ex);
+            }
         }
 
-        if (OffsetDateTime.now().isAfter(reg.transferCancelDeadline())) {
-            throw new BusinessException("DEADLINE_PASSED", "Đã quá hạn tự hủy ca. Vui lòng liên hệ điều phối viên.", HttpStatus.CONFLICT);
+        String campaignStatus = participationRepo.lockCampaignStatus(source.campaignId());
+        var ids = target == null ? List.of(source.shiftId()) : List.of(source.shiftId(), target);
+        var shifts = participationRepo.lockShifts(source.campaignId(), ids);
+        var current = participationRepo.ownedSource(actor, id, true).orElseThrow(this::sourceNotFound);
+        var from = shifts.stream().filter(s -> s.id().equals(current.shiftId())).findFirst().orElseThrow(this::sourceNotFound);
+        var to = shifts.stream().filter(s -> s.id().equals(target)).findFirst();
+        OffsetDateTime now = participationRepo.getDbCurrentTime();
+        ChangeResult result;
+        try {
+            if (!"CONFIRMED".equals(current.status())) {
+                throw conflict("REGISTRATION_NOT_ACTIVE", "Đăng ký không còn hiệu lực.");
+            }
+            if (!now.isBefore(from.deadline())) {
+                throw conflict("DEADLINE_PASSED", "Đã đến hạn đổi hoặc hủy ca.");
+            }
+            if (!"SCHEDULED".equals(from.status()) || from.attendanceClosed()) {
+                throw conflict("CLOSED", "Ca nguồn đã đóng.");
+            }
+            if (target == null) {
+                participationRepo.cancelRegistration(id, reason);
+                result = new ChangeResult(200, Map.of("status", "CANCELLED", "registrationId", id,
+                        "message", "Hủy đăng ký thành công."));
+            } else if (target.equals(from.id())) {
+                result = new ChangeResult(200, Map.of("status", "CONFIRMED", "registrationId", id));
+            } else {
+                var dest = to.orElseThrow(() -> conflict("INVALID_TARGET", "Ca đích không thuộc chiến dịch."));
+                if (dest.attendanceClosed()) throw conflict("CLOSED", "Ca đích đã chốt điểm danh.");
+                String availability = computeAvailability(dest.status(), campaignStatus, dest.start(), dest.end(),
+                        dest.openAt(), dest.closeAt(), dest.capacity(), participationRepo.countConfirmed(target), now);
+                if (!"AVAILABLE".equals(availability)) throw conflict(availability, "Ca đích không thể nhận đăng ký.");
+                if (participationRepo.hasScheduleConflict(actor, dest.start(), dest.end(), from.id())) {
+                    throw conflict("CONFLICT", "Ca đích trùng lịch đã đăng ký.");
+                }
+                UUID newId = UUID.randomUUID();
+                participationRepo.transferRegistration(id, newId, target, source.campaignId(), actor);
+                result = new ChangeResult(200, Map.of("status", "TRANSFERRED", "registrationId", id,
+                        "transferredToId", newId, "targetShiftId", target));
+            }
+        } catch (BusinessException rejection) {
+            result = new ChangeResult(rejection.getHttpStatus().value(),
+                    Map.of("error", rejection.getErrorCode(), "message", rejection.getMessage()));
         }
+        String body = encode(result.body());
+        if (result.httpStatus() == 200 && !from.id().equals(target)) {
+            participationRepo.auditChange(actor, action, id, body);
+        }
+        participationRepo.insertRequestRecord(actor, key, action, id, hash, result.httpStatus(), body);
+        return result;
+    }
 
-        participationRepo.cancelRegistration(registrationId, reason);
+    private BusinessException sourceNotFound() {
+        return new BusinessException("NOT_FOUND", "Không tìm thấy đăng ký của bạn.", HttpStatus.NOT_FOUND);
+    }
+
+    private BusinessException conflict(String code, String message) {
+        return new BusinessException(code, message, HttpStatus.CONFLICT);
+    }
+
+    private String encode(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalStateException("Không ghi được dữ liệu yêu cầu.", ex);
+        }
     }
 
     private static String sha256Hex(String input) {
