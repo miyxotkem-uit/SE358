@@ -98,7 +98,11 @@ Chọn A. Issue #28 theo dõi việc sửa phân quyền (chặn route theo phi�
 
 ### Kết quả thực tế (điền sau)
 
-Điền khi PR sửa phân quyền (Issue #28) được merge: ngày merge, số PR, kết quả test.
+PR #43 (Issue #28) đã merge vào main ngày **14/11/2026 lúc 23:12 (+07)**, commit merge `abd51f331e910bee8e53ec1d39c0c9f13265fd15`, commit nhánh `e8c9eca`. Cùng với PR #35 và #36 đã merge trước đó, bản sửa bỏ hai service HM3/HM4 chứa URL/key/ADMIN_ID cố định, chặn khách ở khu điều phối, dùng API Java cho nghiệp vụ và chỉ bật quyền tạo cho điều phối viên ACTIVE. Nguồn: [PR #43](https://github.com/uit-se358-2026-hk1/se358-N02/pull/43), review Approve và `log-tac-tu/PR-43.md`.
+
+Kết quả do tác giả báo tại PR #43: BE Hm1IntegrationTest 15/15; FE 90/90; build và kiểm tra kiểu đạt. E2E tác giả báo 20 đạt/16 hỏng, các ca hỏng cũng hỏng trên main; lint toàn FE khi đó còn 6 lỗi có sẵn. Không ghi kết quả này thành “toàn hệ thống xanh”. Ngày 22/11, N02-A chạy độc lập trên nhánh BE-HM8 `b8e8b75`: bộ 52 test chạy độc lập đạt, trong đó Hm1IntegrationTest 15/15; đây là kiểm tra hồi quy ở mốc mới, không thay thế kết quả lịch sử của PR #43.
+
+Đánh đổi thực tế: main có lỗi quyền trong khoảng từ merge PR #27 (08/11) đến merge PR #43 (14/11), khoảng 6 ngày; nhóm có bằng chứng sửa ở PR riêng thay vì sửa lẫn trong PR khôi phục. Chưa xác minh các policy/migration của Supabase đang triển khai trong đợt kiểm tra này; không suy từ source sang trạng thái CSDL thật.
 
 
 ## QĐ-03 · Xử lý SC-08 (đợt 1)
@@ -153,4 +157,12 @@ Căn cứ lúc chọn, theo bảng trên: A xử lý thẳng bốn chỗ hiểu 
 
 ### Kết quả thực tế (điền sau)
 
-Điền ở Gói 4: #42 đã làm tới đâu, số PR, giờ công thực tế so với ước lượng 4 / 6 / 9 giờ, kết quả người ngoài nhóm thử (thời gian, chỗ vướng, đạt hay không đạt S3).
+Cập nhật ngày **23/11/2026**, chưa phải nghiệm thu cuối: Issue #42 còn mở; [PR #54](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54) chưa merge, head `3308e68`. Theo review N02-B và phản hồi tác giả, phần giao diện AC01–AC04 đã được kiểm; tác giả báo sửa lint và các góp ý tại commit này. Đây là kết quả được ghi trên PR, không phải lượt chạy FE mới trong PR tài liệu này.
+
+**Thử ngoài nhóm:** [biên bản AC05 do N02-B bổ sung ngày 22/11](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7077905629) ghi một người ngoài nhóm đã thử ngày 20/11, tự hoàn thành và không cần hỗ trợ. Thời gian từng bước: tạo chiến dịch 2 phút, tạo hoạt động 1 phút, thêm ca 1 phút, xem trước 1 phút; tổng bốn bước được đo **5 phút**, chưa có số đo riêng cho xác nhận công bố. Đây là số liệu người kiểm cung cấp, không phải tác tử tự quan sát hay tự đo.
+
+**Đối chiếu tiêu chí:** comment diễn giải mỗi bước dưới 3 phút, nhưng AC05 đang ghi trong [Issue #42](https://github.com/uit-se358-2026-hk1/se358-N02/issues/42) yêu cầu người ngoài nhóm hoàn tất **cả luồng tạo chiến dịch → hoạt động → ca → công bố trong dưới 3 phút**, không cần trợ giúp. Số liệu hiện có **chưa chứng minh đạt AC05**: tổng bốn bước được đo đã là 5 phút và chưa gồm xác nhận công bố. Không đổi cách hiểu thành “mỗi bước dưới 3 phút” để ghi đạt. N02-B và người phụ trách #42 cần xác nhận cách đo, xử lý chỗ chưa đạt và ghi kết quả kiểm lại; nếu nhóm quyết định thay đổi tiêu chí thì phải ghi một quyết định/điều chỉnh đường cơ sở minh bạch, không sửa ngược kết quả này.
+
+**Giờ công:** thân PR hiện ghi Đặc tả 0,25 giờ, Thẩm định 0,5 giờ, Làm lại 0 giờ: tổng **0,75 giờ công đang khai báo**, chưa phải công cuối của hạng mục. Tác tử 20 phút không cộng vào giờ công người theo công thức script. So với ước lượng gốc **4 / 6 / 9 giờ**, số 0,75 giờ chỉ là số tạm; không dùng làm bằng chứng tiết kiệm hoặc tự tăng giờ cho khớp dự toán. Bình luận và log đã ghi vòng sửa thứ hai trong khi thân PR còn Số vòng 1/Làm lại 0; N02-D cần đối chiếu và đồng bộ số liệu thực tế.
+
+Khi PR #54 merge và #42 được nghiệm thu, bổ sung ngày/SHA merge, công cuối và kết luận thử ngoài vào mục kết quả này. Giữ nguyên quyết định, phương án A và ước lượng chốt ngày 13/11; phần cập nhật giữa kỳ không xác nhận QĐ-03 đã có kết quả thành công cuối cùng.
