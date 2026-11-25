@@ -33,6 +33,7 @@ export const paths = {
   campaignReport: "/dieu-phoi/chien-dich/:campaignId/bao-cao",
   shiftRegistration: "/chien-dich/:campaignId/ca/:shiftId/dang-ky",
   campaignReportPublic: "/chien-dich/:campaignId/bao-cao",
+  mySchedule: "/lich-ca-nhan",
   components: "/__dev/components",
 } as const;
 

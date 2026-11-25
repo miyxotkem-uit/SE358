@@ -26,6 +26,7 @@ import {
 import type { Hm3Service } from "@/features/campaign-management/hm3/contracts";
 import type { Hm4Service } from "@/features/campaign-management/hm4/contracts";
 import type { OperationsServices } from "@/features/campaign-management/operations";
+import type { ScheduleService } from "@/services/schedule/contracts";
 import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import VerifyEmailPage from "@/features/auth/VerifyEmailPage";
@@ -85,15 +86,20 @@ const ReportPage = lazy(
 const PublicReportRoute = lazy(
   () => import("@/features/campaign-management/hm10/PublicReportPage"),
 );
+const MySchedulePage = lazy(
+  () => import("@/features/schedule/MySchedulePage"),
+);
 
 export function AppRoutes({
   campaignManagement = null,
   shiftManagement = null,
   operations = null,
+  schedule = null,
 }: {
   campaignManagement?: Hm3Service | null;
   shiftManagement?: Hm4Service | null;
   operations?: OperationsServices | null;
+  schedule?: ScheduleService | null;
 } = {}) {
   const { pathname } = useLocation();
   const [demoStarted, setDemoStarted] = useState(false);
@@ -121,6 +127,7 @@ export function AppRoutes({
                 campaignManagement={campaignManagement}
                 shiftManagement={shiftManagement}
                 operations={operations}
+                schedule={schedule}
               />
             )}
           </Hm3DemoScope>
@@ -133,6 +140,7 @@ export function AppRoutes({
         campaignManagement={campaignManagement}
         shiftManagement={shiftManagement}
         operations={operations}
+        schedule={schedule}
       />
     );
   };
@@ -172,17 +180,18 @@ function RouteTree({
   campaignManagement,
   shiftManagement,
   operations,
+  schedule,
 }: {
   publicDemo?: PublicDemoComposition;
   hm3Demo?: Hm3DemoComposition;
   campaignManagement: Hm3Service | null;
   shiftManagement: Hm4Service | null;
   operations: OperationsServices | null;
+  schedule: ScheduleService | null;
 }) {
   const navigate = useNavigate();
   const sessionHeader = useSessionHeader();
   const permissionHeader = usePermissionHeader();
-  const publicNavigation = permissionHeader.navigation;
 
   const header =
     import.meta.env.DEV && import.meta.env.VITE_PERMISSION_MODE === "mock"
@@ -195,10 +204,37 @@ function RouteTree({
               : sessionHeader.session,
         };
 
-  const headerProps = {
+  const publicNavigation = useMemo(() => {
+    const base = permissionHeader.navigation;
+    if (
+      header.session.status === "active" &&
+      !base.some((item) => item.to === paths.mySchedule)
+    ) {
+      return [
+        ...base,
+        { id: "my-schedule", label: "Lịch cá nhân", to: paths.mySchedule },
+      ];
+    }
+    return base;
+  }, [permissionHeader.navigation, header.session.status]);
+
+  const demoHeader = hm3Demo?.header
+    ? hm3Demo.header
+    : header.session.status === "active"
+      ? undefined
+      : publicDemo?.header;
+
+  const baseHeaderProps = {
     ...header,
     loginTo: paths.login,
-    ...(hm3Demo?.header ?? publicDemo?.header),
+    ...demoHeader,
+  };
+  const headerProps = {
+    ...baseHeaderProps,
+    scheduleTo:
+      baseHeaderProps.session?.status === "active"
+        ? paths.mySchedule
+        : undefined,
   };
   const managementHeader = {
     ...headerProps,
@@ -340,6 +376,12 @@ function RouteTree({
                 ) : contract.path === paths.campaignReportPublic ? (
                   <Suspense fallback={<p role="status">Đang tải báo cáo…</p>}>
                     <PublicReportRoute />
+                  </Suspense>
+                ) : contract.path === paths.mySchedule ? (
+                  <Suspense
+                    fallback={<p role="status">Đang tải lịch cá nhân…</p>}
+                  >
+                    <MySchedulePage service={schedule} />
                   </Suspense>
                 ) : (
                   <>
