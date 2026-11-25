@@ -7,7 +7,9 @@ import { ShiftCard } from "@/components/shared/ShiftCard";
 import { ResourceState } from "@/components/shared/ResourceState";
 import {
   campaignManagePath,
+  campaignReportPath,
   coordinatorRegistrationsPath,
+  shiftAttendancePath,
 } from "@/routes/paths";
 import type { Hm4Snapshot } from "../contracts";
 import { ActionLink, Heading, SnapshotTime } from "../Hm4UI";
@@ -73,6 +75,9 @@ export default function ShiftListPage({
             )}
             <ActionLink to={coordinatorRegistrationsPath(campaign.id)}>
               Danh sách đăng ký
+            </ActionLink>
+            <ActionLink to={campaignReportPath(campaign.id)}>
+              Báo cáo
             </ActionLink>
             {campaign.status === "DRAFT" && (
               <ActionLink
@@ -199,13 +204,22 @@ export default function ShiftListPage({
                     </p>
                   )}
                 </div>
-                <ActionLink
-                  to={shiftCancelPath(campaign.id, row.activityId, row.id)}
-                  state={{ from }}
-                  label={`Rà soát hủy ca ${row.name}`}
-                >
-                  Rà soát hủy
-                </ActionLink>
+                <div className="flex flex-wrap gap-3">
+                  <ActionLink
+                    to={shiftAttendancePath(campaign.id, row.id)}
+                    state={{ from }}
+                    label={`Điểm danh ca ${row.name}`}
+                  >
+                    Điểm danh
+                  </ActionLink>
+                  <ActionLink
+                    to={shiftCancelPath(campaign.id, row.activityId, row.id)}
+                    state={{ from }}
+                    label={`Rà soát hủy ca ${row.name}`}
+                  >
+                    Rà soát hủy
+                  </ActionLink>
+                </div>
               </div>
             </li>
           ))}

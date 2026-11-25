@@ -1,7 +1,17 @@
 import { paths } from "./paths.ts";
 
 export type RouteGroup = "public" | "auth" | "coordinator";
-export type Hm = "HM1" | "HM2" | "HM3" | "HM4" | "HM5" | "HM6" | "HM7";
+export type Hm =
+  | "HM1"
+  | "HM2"
+  | "HM3"
+  | "HM4"
+  | "HM5"
+  | "HM6"
+  | "HM7"
+  | "HM8"
+  | "HM9"
+  | "HM10";
 
 export interface RouteContract {
   path: string;
@@ -38,6 +48,13 @@ export const routeContracts: readonly RouteContract[] = [
     path: paths.shiftRegistration,
     title: "Xác nhận đăng ký ca",
     hm: "HM6",
+    group: "public",
+    access: "session",
+  },
+  {
+    path: paths.mySchedule,
+    title: "Lịch cá nhân",
+    hm: "HM8",
     group: "public",
     access: "session",
   },
@@ -187,6 +204,27 @@ export const routeContracts: readonly RouteContract[] = [
     hm: "HM7",
     group: "coordinator",
     access: "capability",
+  },
+  {
+    path: paths.shiftAttendance,
+    title: "Điểm danh ca",
+    hm: "HM9",
+    group: "coordinator",
+    access: "capability",
+  },
+  {
+    path: paths.campaignReport,
+    title: "Báo cáo chiến dịch",
+    hm: "HM10",
+    group: "coordinator",
+    access: "capability",
+  },
+  {
+    path: paths.campaignReportPublic,
+    title: "Báo cáo công khai",
+    hm: "HM10",
+    group: "public",
+    access: "public",
   },
 ];
 

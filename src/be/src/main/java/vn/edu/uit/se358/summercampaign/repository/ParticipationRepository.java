@@ -32,7 +32,10 @@ public class ParticipationRepository {
         OffsetDateTime transferCancelDeadline,
         String status,
         String attendanceStatus,
-        OffsetDateTime createdAt
+        OffsetDateTime createdAt,
+        UUID transferredFromId,
+        UUID transferredToId,
+        String cancellationReason
     ) {}
 
     public List<RegistrationView> findMyRegistrations(UUID userId) {
@@ -40,13 +43,14 @@ public class ParticipationRepository {
             SELECT r.id, r.shift_id, r.campaign_id, c.title AS campaign_title,
                    s.name AS shift_name, s.location, s.start_time, s.end_time,
                    s.transfer_cancel_deadline, r.status, COALESCE(a.status, 'UNMARKED') AS attendance_status,
-                   r.created_at
+                   r.created_at, previous.id AS transferred_from_id, r.transferred_to_id, r.cancellation_reason
             FROM registrations r
             JOIN shifts s ON r.shift_id = s.id
             JOIN campaigns c ON r.campaign_id = c.id
+            LEFT JOIN registrations previous ON previous.transferred_to_id = r.id
             LEFT JOIN attendances a ON r.id = a.registration_id
             WHERE r.user_id = :userId
-            ORDER BY s.start_time DESC
+            ORDER BY s.start_time DESC, r.created_at DESC, r.id
         """;
 
         return jdbc.query(sql, new MapSqlParameterSource("userId", userId), (rs, i) -> new RegistrationView(
@@ -61,7 +65,10 @@ public class ParticipationRepository {
             rs.getObject("transfer_cancel_deadline", OffsetDateTime.class),
             rs.getString("status"),
             rs.getString("attendance_status"),
-            rs.getObject("created_at", OffsetDateTime.class)
+            rs.getObject("created_at", OffsetDateTime.class),
+            rs.getObject("transferred_from_id", UUID.class),
+            rs.getObject("transferred_to_id", UUID.class),
+            rs.getString("cancellation_reason")
         ));
     }
 
@@ -124,7 +131,7 @@ public class ParticipationRepository {
             SET status = 'CANCELLED',
                 cancellation_reason = :reason,
                 version = version + 1,
-                updated_at = timezone('Asia/Ho_Chi_Minh', now())
+                updated_at = clock_timestamp()
             WHERE id = :regId
         """;
         jdbc.update(sql, new MapSqlParameterSource()
@@ -133,24 +140,65 @@ public class ParticipationRepository {
     }
 
     public void transferRegistration(UUID oldRegId, UUID newRegId, UUID newShiftId, UUID campaignId, UUID userId) {
+        // The link to the new registration is an immediate foreign key.
+        insertRegistrationAndAttendance(newRegId, newShiftId, campaignId, userId);
         String updateOld = """
             UPDATE registrations
             SET status = 'TRANSFERRED',
                 transferred_to_id = :newRegId,
                 version = version + 1,
-                updated_at = timezone('Asia/Ho_Chi_Minh', now())
+                updated_at = clock_timestamp()
             WHERE id = :oldRegId
         """;
         jdbc.update(updateOld, new MapSqlParameterSource()
             .addValue("oldRegId", oldRegId)
             .addValue("newRegId", newRegId));
+    }
 
-        insertRegistrationAndAttendance(newRegId, newShiftId, campaignId, userId);
+    public record Source(UUID shiftId, UUID campaignId, String status) {}
+
+    public Optional<Source> ownedSource(UUID actor, UUID id, boolean lock) {
+        String sql = "SELECT shift_id, campaign_id, status FROM registrations WHERE id=:id AND user_id=:actor"
+                + (lock ? " FOR UPDATE" : "");
+        var params = new MapSqlParameterSource("id", id).addValue("actor", actor);
+        return jdbc.query(sql, params, (rs, n) -> new Source(rs.getObject(1, UUID.class),
+                rs.getObject(2, UUID.class), rs.getString(3))).stream().findFirst();
+    }
+
+    public Optional<UUID> campaignOfShift(UUID shift) {
+        return jdbc.query("SELECT campaign_id FROM shifts WHERE id=:id", new MapSqlParameterSource("id", shift),
+                (rs, n) -> rs.getObject(1, UUID.class)).stream().findFirst();
+    }
+
+    public String lockCampaignStatus(UUID campaign) {
+        return jdbc.queryForObject("SELECT status FROM campaigns WHERE id=:id FOR SHARE",
+                new MapSqlParameterSource("id", campaign), String.class);
+    }
+
+    public record LockedShift(UUID id, OffsetDateTime start, OffsetDateTime end, OffsetDateTime openAt,
+            OffsetDateTime closeAt, OffsetDateTime deadline, int capacity, String status, boolean attendanceClosed) {}
+
+    public List<LockedShift> lockShifts(UUID campaign, List<UUID> ids) {
+        var params = new MapSqlParameterSource("campaign", campaign).addValue("ids", ids);
+        return jdbc.query("""
+                SELECT id, start_time, end_time, registration_open_at, registration_close_at, transfer_cancel_deadline,
+                       capacity, status, attendance_closed_at IS NOT NULL
+                FROM shifts WHERE campaign_id=:campaign AND id IN (:ids) ORDER BY id FOR UPDATE
+                """, params, (rs, n) -> new LockedShift(rs.getObject(1, UUID.class), rs.getObject(2, OffsetDateTime.class),
+                rs.getObject(3, OffsetDateTime.class), rs.getObject(4, OffsetDateTime.class), rs.getObject(5, OffsetDateTime.class),
+                rs.getObject(6, OffsetDateTime.class), rs.getInt(7), rs.getString(8), rs.getBoolean(9)));
+    }
+
+    public void auditChange(UUID actor, String action, UUID id, String details) {
+        jdbc.update("""
+                INSERT INTO audit_logs(actor_id,action,target_type,target_id,details)
+                VALUES (:actor,:action,'REGISTRATION',:id,CAST(:details AS jsonb))
+                """, new MapSqlParameterSource("actor", actor).addValue("action", action)
+                .addValue("id", id).addValue("details", details));
     }
 
     public OffsetDateTime getDbCurrentTime() {
-        OffsetDateTime odt = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP", new MapSqlParameterSource(), OffsetDateTime.class);
-        return odt != null ? odt.withOffsetSameInstant(java.time.ZoneOffset.ofHours(7)) : OffsetDateTime.now(java.time.ZoneOffset.ofHours(7));
+        return jdbc.queryForObject("SELECT clock_timestamp()", new MapSqlParameterSource(), OffsetDateTime.class);
     }
 
     /** Số đăng ký CONFIRMED hiện tại của ca (câu lệnh riêng, thấy dữ liệu vừa commit). */
@@ -228,9 +276,9 @@ public class ParticipationRepository {
 
     public Optional<Map<String, Object>> findRequestRecord(UUID actorId, String requestKey) {
         String sql = """
-            SELECT payload_hash, response_status, response_body::text AS body
+            SELECT action_type, payload_hash, response_status, response_body::text AS body
             FROM request_records
-            WHERE actor_id = :actorId AND request_key = :requestKey AND action_type = 'HM6_REGISTER'
+            WHERE actor_id = :actorId AND request_key = :requestKey
         """;
         List<Map<String, Object>> list = jdbc.queryForList(sql, new MapSqlParameterSource()
             .addValue("actorId", actorId)
@@ -242,7 +290,6 @@ public class ParticipationRepository {
         String sql = """
             INSERT INTO request_records (actor_id, request_key, action_type, target_id, payload_hash, response_status, response_body)
             VALUES (:actorId, :requestKey, :actionType, :targetId, :payloadHash, :responseStatus, :responseBody::jsonb)
-            ON CONFLICT (actor_id, request_key) DO NOTHING
         """;
         jdbc.update(sql, new MapSqlParameterSource()
             .addValue("actorId", actorId)

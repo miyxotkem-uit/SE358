@@ -89,8 +89,13 @@ Không coi trigger vai trò là cơ chế xác thực người gọi SQL. Fronte
 | V4 | Khóa ngoại ghép, CHECK/unique/index, chính sách xóa, default thời gian và trigger version/updated_at |
 | V5 | Các quy tắc nhiều bảng, khóa cạnh tranh, kiểm tra cuối transaction và bảo vệ lịch sử |
 | V6 | RLS và quyền bảng/hàm: khóa Data API, chuẩn bị cho backend |
+| V7 | Kiểm tra giờ mở và đóng đăng ký sau khi lấy khóa ca |
 
-Nhánh DB đóng gói V1–V6 tại `database/migrations/`, độc lập với backend. Project mới dùng `schema.sql`. Project đã có đúng V1 với 42 constraint, 23 index và chưa có trigger ứng dụng/Auth dùng `upgrade_from_v1.sql`; script kiểm tra bản nền trước khi thay đổi. Các bản khác cần kế hoạch chuyển đổi riêng. Bộ migration BE trên main chưa thay đổi; không chạy đè schema, repair, clean hoặc xóa volume. Xem [hướng dẫn](README.md).
+Nhánh DB đóng gói V1–V7 tại `database/migrations/`, độc lập với backend. Project mới dùng `schema.sql`. Project đã có đúng V1 với 42 constraint, 23 index và chưa có trigger ứng dụng/Auth dùng `upgrade_from_v1.sql`. Script kiểm tra bản nền trước khi thay đổi.
+
+Với Supabase đã cài đến V6 bằng SQL Editor, chạy [migration V7](migrations/V7__registration_window_after_lock.sql) một lần. Backend mặc định tắt Flyway. Với môi trường do Flyway quản lý, V7 nằm trong `src/be/src/main/resources/db/migration/`.
+
+Các bản nền khác cần kế hoạch chuyển đổi riêng. Không chạy đè schema, repair, clean hoặc xóa volume. Xem [hướng dẫn](README.md).
 
 V4/V5 nâng cấp trong transaction. Nếu dữ liệu cũ mâu thuẫn, migration dừng và rollback; không tự xóa hoặc đoán dữ liệu đúng. Các thời điểm cũ không được cộng/trừ 7 giờ hàng loạt vì không thể biết timezone của phiên đã tạo chúng.
 
