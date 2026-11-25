@@ -49,7 +49,6 @@ Kể cả đường cơ sở bị thay đổi.
 
 -->
 
-
 ## QĐ-01 · Đưa main về mốc Sprint 0 để nộp Gói 2 trước, tích hợp lại Sprint 1 sau
 
 - Ngày: 31/10/2026 (lập kế hoạch 29/10/2026; mở Issue #21 và merge PR #22 ngày 31/10/2026)
@@ -99,7 +98,11 @@ Chọn A. Issue #28 theo dõi việc sửa phân quyền (chặn route theo phi�
 
 ### Kết quả thực tế (điền sau)
 
-Điền khi PR sửa phân quyền (Issue #28) được merge: ngày merge, số PR, kết quả test.
+PR #43 (Issue #28) đã merge vào main ngày **14/11/2026 lúc 23:12 (+07)**, commit merge `abd51f331e910bee8e53ec1d39c0c9f13265fd15`, commit nhánh `e8c9eca`. Cùng với PR #35 và #36 đã merge trước đó, bản sửa bỏ hai service HM3/HM4 chứa URL/key/ADMIN_ID cố định, chặn khách ở khu điều phối, dùng API Java cho nghiệp vụ và chỉ bật quyền tạo cho điều phối viên ACTIVE. Nguồn: [PR #43](https://github.com/uit-se358-2026-hk1/se358-N02/pull/43), review Approve và `log-tac-tu/PR-43.md`.
+
+Kết quả do tác giả báo tại PR #43: BE Hm1IntegrationTest 15/15; FE 90/90; build và kiểm tra kiểu đạt. E2E tác giả báo 20 đạt/16 hỏng, các ca hỏng cũng hỏng trên main; lint toàn FE khi đó còn 6 lỗi có sẵn. Không ghi kết quả này thành “toàn hệ thống xanh”. Ngày 22/11, N02-A chạy độc lập trên nhánh BE-HM8 `b8e8b75`: bộ 52 test chạy độc lập đạt, trong đó Hm1IntegrationTest 15/15; đây là kiểm tra hồi quy ở mốc mới, không thay thế kết quả lịch sử của PR #43.
+
+Đánh đổi thực tế: main có lỗi quyền trong khoảng từ merge PR #27 (08/11) đến merge PR #43 (14/11), khoảng 6 ngày; nhóm có bằng chứng sửa ở PR riêng thay vì sửa lẫn trong PR khôi phục. Chưa xác minh các policy/migration của Supabase đang triển khai trong đợt kiểm tra này; không suy từ source sang trạng thái CSDL thật.
 
 
 ## QĐ-03 · Xử lý SC-08 (đợt 1)
