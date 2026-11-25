@@ -23,7 +23,14 @@ import {
   LeaveDialog,
   SnapshotTime,
 } from "../Hm4UI";
-import { dateOnly, dateTime, shiftLabels } from "../presentation";
+import {
+  CLOSE_REGISTRATION_COPY,
+  closeRegistrationDescription,
+  dateOnly,
+  dateTime,
+  DRAFT_VISIBILITY_LABEL,
+  shiftLabels,
+} from "../presentation";
 import { useCommand } from "../use-command";
 
 export default function LifecyclePage({
@@ -76,7 +83,7 @@ export default function LifecyclePage({
     kind === "publish"
       ? `Công bố ${campaign.title} để tình nguyện viên có thể tra cứu và chọn ca. Chỉ có hiệu lực sau khi hệ thống xác nhận.`
       : kind === "close"
-        ? `Đóng nhận đăng ký toàn chiến dịch ${campaign.title}. Các ca và đăng ký hiện có được giữ nguyên; đây không phải hủy chiến dịch.`
+        ? closeRegistrationDescription(campaign.title)
         : `Hủy ca ${shift!.name} sẽ hủy ${shift!.registeredCount} đăng ký hiệu lực của ca. Chiến dịch và các ca khác không thay đổi.`;
   const payload = (): Hm4Command =>
     kind === "cancel"
@@ -112,7 +119,7 @@ export default function LifecyclePage({
           kind === "publish"
             ? "Bản xem trước nội dung sẽ hiển thị cho tình nguyện viên."
             : kind === "close"
-              ? "Chỉ ngừng tiếp nhận đăng ký mới, không hủy chiến dịch."
+              ? CLOSE_REGISTRATION_COPY.subtitle
               : "Kiểm tra thời gian, lý do và số người bị ảnh hưởng trước khi xác nhận."
         }
       />
@@ -121,7 +128,7 @@ export default function LifecyclePage({
           <div className="rounded-xl border border-info/20 bg-info-surface p-5 text-info">
             <p className="font-bold">
               {campaign.status === "DRAFT"
-                ? "Bản nháp · Chưa công khai"
+                ? DRAFT_VISIBILITY_LABEL
                 : "Nội dung chiến dịch"}
             </p>
             <p>
@@ -164,7 +171,9 @@ export default function LifecyclePage({
                     </p>
                   </section>
                 ))}
-              {snapshot.shifts.length === 0 && <p>Chưa có ca để công bố.</p>}
+              {snapshot.shifts.every((row) => row.status !== "SCHEDULED") && (
+                <p>Chưa có ca để công bố.</p>
+              )}
             </article>
             <aside className="space-y-4 rounded-xl border bg-background p-6">
               <h2 className="text-lg font-bold">
@@ -198,19 +207,19 @@ export default function LifecyclePage({
               {dateOnly(campaign.endDate)}
             </p>
             <h3 className="font-bold">Điều gì sẽ thay đổi?</h3>
-            <p>
-              Sau khi đóng, chiến dịch không còn trong danh sách/tìm kiếm công
-              khai mặc định. Các ca, đăng ký hiện có và dữ liệu quản lý được giữ
-              nguyên.
-            </p>
-            <p className="text-muted-foreground">
-              Không hủy ca, không xóa chiến dịch. Chính sách truy cập link chi
-              tiết cũ còn chờ thống nhất.
-            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              {CLOSE_REGISTRATION_COPY.consequences.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </article>
           <aside className="space-y-3 rounded-xl border bg-warning-surface p-6">
             <h2 className="font-bold">Phạm vi thao tác</h2>
-            <p>Đóng nhận đăng ký toàn chiến dịch</p>
+            <p>Đóng nhận đăng ký mới toàn chiến dịch</p>
+            <p>
+              Chiến dịch vẫn hiển thị, đăng ký đã có được giữ nguyên; không hủy
+              ca và không hủy chiến dịch.
+            </p>
             <p>Hãy kiểm tra tên chiến dịch trước khi xác nhận.</p>
           </aside>
         </div>

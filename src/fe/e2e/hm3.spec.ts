@@ -533,3 +533,86 @@ test("M03 đúng campaign, không thấy activity lạ; form dùng bàn phím v�
     fullPage: true,
   });
 });
+
+test("SC-08 AC02 đồng bộ trạng thái sẵn sàng và ca đã kết thúc giữa HM3 và HM4 Xem trước & công bố", async ({
+  page,
+}) => {
+  await page.goto(`${root}/tra-vinh`);
+  await expect(page.getByText("1 hoạt động · 1 ca tình nguyện")).toBeVisible();
+  await expect(
+    page.getByText("Đã có 1 ca tình nguyện", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Sẵn sàng công bố", { exact: true })).toBeVisible();
+  await page
+    .getByRole("link", { name: "Xem trước & công bố", exact: true })
+    .click();
+  await expect(page).toHaveURL(`${root}/tra-vinh/cong-bo`);
+  await expect(
+    page.getByRole("heading", { name: "Sẵn sàng công bố", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Công bố chiến dịch", exact: true }),
+  ).toBeEnabled();
+
+  await page.goto(`${root}/tao-moi`);
+  await createFields(page, "SC08END");
+  await page
+    .getByLabel("Mô tả chiến dịch", { exact: true })
+    .fill("Mô tả đầy đủ để kiểm tra điều kiện ca kết thúc");
+  await page.getByLabel("Ngày bắt đầu", { exact: true }).fill("2027-06-10");
+  await page.getByLabel("Ngày kết thúc", { exact: true }).fill("2027-06-25");
+  await page.getByLabel("Địa điểm", { exact: true }).fill("TP. Hồ Chí Minh");
+  await page.getByRole("button", { name: "Lưu nháp", exact: true }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Đã lưu nháp chiến dịch." }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("link", { name: "Thêm ca tình nguyện", exact: true })
+    .click();
+  await page.getByRole("link", { name: "Tạo ca", exact: true }).click();
+  await page
+    .getByLabel("Tên ca tình nguyện", { exact: false })
+    .fill("Ca đã kết thúc");
+  await page
+    .getByLabel("Địa điểm / điểm hẹn", { exact: false })
+    .fill("Điểm hẹn mô phỏng");
+  for (const [label, value] of [
+    ["Bắt đầu ca", "2027-06-15T07:00"],
+    ["Kết thúc ca", "2027-06-15T11:00"],
+    ["Mở đăng ký", "2027-06-10T08:00"],
+    ["Đóng đăng ký", "2027-06-12T18:00"],
+    ["Hạn đổi/hủy đăng ký", "2027-06-13T18:00"],
+  ])
+    await page.getByLabel(label, { exact: false }).fill(value);
+  await page.getByLabel("Sức chứa", { exact: false }).fill("20");
+  await page
+    .getByRole("button", { name: "Tạo ca tình nguyện", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Đã tạo ca tình nguyện." }),
+  ).toBeVisible();
+
+  await main(page).getByRole("link", { name: "Thông tin", exact: true }).click();
+  await expect(page.getByText("0 hoạt động · 1 ca tình nguyện")).toBeVisible();
+  await expect(
+    page.getByText("Còn thiếu · Chưa có ca hợp lệ chưa bắt đầu", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Còn thiếu · Cần ít nhất 1 ca hợp lệ chưa bắt đầu", {
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("link", { name: "Xem trước & công bố", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Cần bổ sung điều kiện", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Công bố chiến dịch", exact: true }),
+  ).toBeDisabled();
+});

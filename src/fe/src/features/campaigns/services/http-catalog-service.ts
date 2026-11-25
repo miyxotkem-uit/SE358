@@ -22,8 +22,62 @@ function resolveImages(code?: string, id?: string): PublicCampaign["images"] {
   return { home: null, listing: null, cover: null };
 }
 
-function mapCampaign(raw: any): PublicCampaign {
-  const images = resolveImages(raw.code, raw.id);
+interface RawPublicCampaign {
+  id: string | number;
+  code?: string;
+  title: string;
+  summary?: string;
+  description?: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+  categoryLabel?: string;
+  images?: {
+    home?: PublicCampaign["images"]["home"];
+    listing?: PublicCampaign["images"]["listing"];
+    cover?: PublicCampaign["images"]["cover"];
+  };
+  version?: number;
+}
+
+interface RawPublicActivity {
+  id: string | number;
+  label?: string;
+  name?: string;
+}
+
+interface RawPublicShift {
+  id: string | number;
+  campaignId: string | number;
+  activityId?: string | number | null;
+  title?: string;
+  name?: string;
+  startsAt?: string;
+  startTime?: string;
+  endsAt?: string;
+  endTime?: string;
+  meetingPoint?: string;
+  location?: string;
+  capacity: number;
+  registeredCount?: number;
+  confirmedCount?: number;
+  status: PublicShift["status"];
+  registrationOpensAt?: string;
+  registrationOpenAt?: string;
+  registrationClosesAt?: string;
+  registrationCloseAt?: string;
+  transferCancelDeadline: string;
+  version?: number;
+  availability: PublicShift["availability"];
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === "AbortError";
+}
+
+function mapCampaign(raw: RawPublicCampaign): PublicCampaign {
+  const images = resolveImages(raw.code, String(raw.id));
   return {
     id: String(raw.id),
     title: raw.title,
@@ -59,8 +113,8 @@ export function createHttpCatalogService(baseUrl = API_BASE): CatalogService {
           totalOpen: Number(data.totalItems) || 0,
           serverTime: data.serverTime || new Date().toISOString(),
         };
-      } catch (err: any) {
-        if (err.name === "AbortError") throw err;
+      } catch (err: unknown) {
+        if (isAbortError(err)) throw err;
         throw new CatalogError("NETWORK", "Chưa nhận được phản hồi từ máy chủ.");
       }
     },
@@ -96,8 +150,8 @@ export function createHttpCatalogService(baseUrl = API_BASE): CatalogService {
           totalItems: data.totalItems || 0,
           serverTime: data.serverTime || new Date().toISOString(),
         };
-      } catch (err: any) {
-        if (err.name === "AbortError" || err instanceof CatalogError) throw err;
+      } catch (err: unknown) {
+        if (isAbortError(err) || err instanceof CatalogError) throw err;
         throw new CatalogError("NETWORK", "Kết nối bị gián đoạn. Thử tải lại; bộ lọc được giữ nguyên.");
       }
     },
@@ -124,31 +178,31 @@ export function createHttpCatalogService(baseUrl = API_BASE): CatalogService {
           audience: data.audience || null,
           tags: data.tags || [],
           preparation: data.preparation || [],
-          activities: (data.activities || []).map((a: any) => ({
+          activities: (data.activities || []).map((a: RawPublicActivity) => ({
             id: String(a.id),
-            label: a.label || a.name,
+            label: a.label || a.name || "",
           })),
-          shifts: (data.shifts || []).map((s: any): PublicShift => ({
+          shifts: (data.shifts || []).map((s: RawPublicShift): PublicShift => ({
             id: String(s.id),
             campaignId: String(s.campaignId),
             activityId: s.activityId ? String(s.activityId) : null,
-            title: s.title || s.name,
-            startsAt: s.startsAt || s.startTime,
-            endsAt: s.endsAt || s.endTime,
-            meetingPoint: s.meetingPoint || s.location,
+            title: s.title || s.name || "",
+            startsAt: s.startsAt || s.startTime || "",
+            endsAt: s.endsAt || s.endTime || "",
+            meetingPoint: s.meetingPoint || s.location || "",
             capacity: s.capacity,
             registeredCount: s.registeredCount ?? s.confirmedCount ?? 0,
             status: s.status,
-            registrationOpensAt: s.registrationOpensAt || s.registrationOpenAt,
-            registrationClosesAt: s.registrationClosesAt || s.registrationCloseAt,
+            registrationOpensAt: s.registrationOpensAt || s.registrationOpenAt || "",
+            registrationClosesAt: s.registrationClosesAt || s.registrationCloseAt || "",
             transferCancelDeadline: s.transferCancelDeadline,
             version: s.version ?? 0,
             availability: s.availability,
           })),
           serverTime: data.serverTime || new Date().toISOString(),
         };
-      } catch (err: any) {
-        if (err.name === "AbortError" || err instanceof CatalogError) throw err;
+      } catch (err: unknown) {
+        if (isAbortError(err) || err instanceof CatalogError) throw err;
         throw new CatalogError("NETWORK", "Chưa nhận được phản hồi từ máy chủ.");
       }
     },

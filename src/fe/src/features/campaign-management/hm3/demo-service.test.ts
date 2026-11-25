@@ -4,6 +4,13 @@ import { createFixedClock } from "../../../contracts/ports.ts";
 import { Hm3Error, type CampaignDraft } from "./contracts.ts";
 import { createHm3Demo, type DemoAccess } from "./demo-service.ts";
 import { HM3_DEMO_NOW } from "./fixtures.ts";
+import { createHm4Demo, type DemoAccess as Hm4DemoAccess } from "../hm4/demo/service.ts";
+import { HM4_DEMO_NOW } from "../hm4/demo/fixtures.ts";
+import {
+  DRAFT_VISIBILITY_LABEL,
+  buildCampaignWorkflow,
+  draftSaveNotice,
+} from "./presentation.ts";
 import { campaignErrors } from "./validation.ts";
 
 function setup(delay = 0) {
@@ -283,5 +290,168 @@ test("thu hồi phạm vi chặn cả replay và đọc receipt của lệnh đ�
   await assert.rejects(
     service.check(identity.idempotencyKey),
     checkCode("FORBIDDEN"),
+  );
+});
+
+test("nháp hiển thị trạng thái chưa công khai, luồng theo bước và nút xem trước & công bố (SC-08 AC01–AC03)", () => {
+  assert.equal(DRAFT_VISIBILITY_LABEL, "Nháp – tình nguyện viên chưa thấy");
+
+  const createdNotice = draftSaveNotice(false, "DRAFT");
+  assert.match(createdNotice, /Đã lưu nháp chiến dịch\./);
+  assert.match(createdNotice, /Nháp – tình nguyện viên chưa thấy/);
+  assert.match(createdNotice, /Bước tiếp theo/);
+
+  const editedDraftNotice = draftSaveNotice(true, "DRAFT");
+  assert.match(editedDraftNotice, /Chiến dịch vẫn ở trạng thái Nháp\./);
+  assert.match(editedDraftNotice, /Nháp – tình nguyện viên chưa thấy/);
+
+  assert.equal(
+    draftSaveNotice(true, "PUBLISHED"),
+    "Đã lưu thay đổi. Trạng thái chiến dịch được giữ nguyên.",
+  );
+
+  const emptyDraft = buildCampaignWorkflow({
+    id: "tra-vinh",
+    status: "DRAFT",
+    activityCount: 0,
+    shiftCount: 0,
+    canEdit: true,
+  });
+  assert.equal(emptyDraft.visibilityLabel, DRAFT_VISIBILITY_LABEL);
+  assert.deepEqual(
+    emptyDraft.steps.map((step) => step.missing),
+    [true, true, true],
+  );
+  assert.equal(emptyDraft.steps[0].actionLabel, "Tạo hoạt động đầu tiên");
+  assert.equal(
+    emptyDraft.steps[0].to,
+    "/dieu-phoi/chien-dich/tra-vinh/hoat-dong/tao-moi",
+  );
+  assert.equal(emptyDraft.steps[1].to, "/dieu-phoi/chien-dich/tra-vinh/ca");
+  assert.equal(emptyDraft.steps[2].ready, false);
+
+  const missingShift = buildCampaignWorkflow({
+    id: "tra-vinh",
+    status: "DRAFT",
+    activityCount: 1,
+    shiftCount: 0,
+    canEdit: true,
+  });
+  assert.deepEqual(
+    missingShift.steps.map((step) => step.missing),
+    [false, true, true],
+  );
+  assert.equal(missingShift.steps[2].ready, false);
+
+  const readyDraft = buildCampaignWorkflow({
+    id: "tra-vinh",
+    status: "DRAFT",
+    activityCount: 1,
+    shiftCount: 2,
+    canEdit: true,
+  });
+  assert.deepEqual(
+    readyDraft.steps.map((step) => step.missing),
+    [false, false, false],
+  );
+  assert.equal(readyDraft.steps[2].ready, true);
+  assert.equal(readyDraft.steps[2].actionLabel, "Xem trước & công bố");
+  assert.equal(
+    readyDraft.steps[2].to,
+    "/dieu-phoi/chien-dich/tra-vinh/cong-bo",
+  );
+});
+
+test("đồng bộ điều kiện công bố Bước 2–3 của HM3 với HM4 publicationChecks (SC-08 AC02)", async () => {
+  let hm4Now = HM4_DEMO_NOW;
+  const hm3 = setup();
+  const traVinh = await hm3.service.campaign("tra-vinh", signal());
+  const hm4Access: Hm4DemoAccess = {
+    principalKey: "demo-c",
+    state: "ready",
+    campaignIds: ["can-gio", "tra-vinh", "thieu-noi-dung"],
+  };
+  const hm4 = createHm4Demo({
+    clock: { now: () => hm4Now },
+    getAccess: () => hm4Access,
+    delay: 0,
+  });
+  hm4.control.syncCampaign({
+    ...traVinh,
+    activities: (await hm3.service.activities("tra-vinh", signal())).map(
+      (act) => ({ id: act.id, name: act.name }),
+    ),
+  });
+
+  // 1. Nháp Trà Vinh mặc định: HM3 Bước 2–3 và HM4 Xem trước & công bố đều Sẵn sàng công bố
+  const readySnapshot = await hm4.service.load("tra-vinh", signal());
+  const readyWorkflow = buildCampaignWorkflow(traVinh, readySnapshot);
+  assert.equal(readySnapshot.campaign.actions.publish.allowed, true);
+  assert.equal(readyWorkflow.steps[1].missing, false);
+  assert.equal(readyWorkflow.steps[1].statusLabel, "Đã có 1 ca tình nguyện");
+  assert.equal(readyWorkflow.steps[2].missing, false);
+  assert.equal(readyWorkflow.steps[2].ready, true);
+  assert.equal(readyWorkflow.steps[2].statusLabel, "Sẵn sàng công bố");
+
+  // 2. Nháp chỉ có 1 ca nhưng ca đó đã kết thúc: cả HM3 và HM4 đều chặn công bố
+  hm4Now = "2027-07-10T12:00:00+07:00";
+  const endedSnapshot = await hm4.service.load("tra-vinh", signal());
+  const endedWorkflow = buildCampaignWorkflow(traVinh, endedSnapshot);
+  assert.equal(endedSnapshot.campaign.actions.publish.allowed, false);
+  assert.equal(endedWorkflow.steps[1].missing, true);
+  assert.equal(
+    endedWorkflow.steps[1].statusLabel,
+    "Còn thiếu · Chưa có ca hợp lệ chưa bắt đầu",
+  );
+  assert.equal(endedWorkflow.steps[2].missing, true);
+  assert.equal(endedWorkflow.steps[2].ready, false);
+  assert.equal(
+    endedWorkflow.steps[2].statusLabel,
+    "Còn thiếu · Cần ít nhất 1 ca hợp lệ chưa bắt đầu",
+  );
+
+  // 3. Nháp có ca hợp lệ chưa bắt đầu nhưng thiếu mô tả/địa điểm chiến dịch
+  hm4Now = HM4_DEMO_NOW;
+  const savedShift = await hm4.service.execute({
+    idempotencyKey: "valid-shift-incomplete-campaign",
+    payload: {
+      kind: "save-shift",
+      campaignId: "thieu-noi-dung",
+      expectedCampaignVersion: 1,
+      activityId: "cong-dong",
+      input: {
+        name: "Ca hợp lệ chưa bắt đầu",
+        location: "Điểm hẹn demo",
+        startsAt: "2027-07-10T07:00:00+07:00",
+        endsAt: "2027-07-10T11:00:00+07:00",
+        registrationOpensAt: "2027-06-20T08:00:00+07:00",
+        registrationClosesAt: "2027-07-08T18:00:00+07:00",
+        transferCancelDeadline: "2027-07-08T20:00:00+07:00",
+        capacity: 25,
+      },
+    },
+  });
+  assert.equal(savedShift.status, "confirmed");
+  const incompleteSnapshot = await hm4.service.load(
+    "thieu-noi-dung",
+    signal(),
+  );
+  const incompleteWorkflow = buildCampaignWorkflow(
+    {
+      id: "thieu-noi-dung",
+      status: "DRAFT",
+      activityCount: 1,
+      shiftCount: 1,
+      canEdit: true,
+    },
+    incompleteSnapshot,
+  );
+  assert.equal(incompleteSnapshot.campaign.actions.publish.allowed, false);
+  assert.equal(incompleteWorkflow.steps[1].missing, false);
+  assert.equal(incompleteWorkflow.steps[2].missing, true);
+  assert.equal(incompleteWorkflow.steps[2].ready, false);
+  assert.equal(
+    incompleteWorkflow.steps[2].statusLabel,
+    "Còn thiếu · Mô tả và địa điểm đầy đủ",
   );
 });

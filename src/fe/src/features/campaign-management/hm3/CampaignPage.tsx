@@ -1,18 +1,24 @@
 import { useCallback, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Pencil, Save } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { ImagePicker } from "@/components/shared/ImagePicker";
 import { ResourceState } from "@/components/shared/ResourceState";
 import { formatDate, formatTime } from "@/lib/datetime";
-import { campaignManagePath } from "@/routes/paths";
+import { campaignClosePath, campaignManagePath } from "@/routes/paths";
+import type { Hm4Snapshot } from "../hm4/contracts";
 import type {
   CampaignDraft,
   Hm3Dependencies,
   ManagedCampaign,
 } from "./contracts";
-import { dateLabel } from "./presentation";
+import {
+  buildCampaignWorkflow,
+  dateLabel,
+  draftSaveNotice,
+} from "./presentation";
 import {
   CampaignContext,
   Hm3Field,
@@ -60,8 +66,27 @@ function ExistingCampaign({
   const navigate = useNavigate();
   const location = useLocation();
   const load = useCallback(
-    (signal: AbortSignal) => dependencies.service.campaign(id, signal),
-    [dependencies.service, id],
+    async (signal: AbortSignal) => {
+      if (editing || !dependencies.shiftService) {
+        return {
+          campaign: await dependencies.service.campaign(id, signal),
+          hm4Snapshot: null as Hm4Snapshot | null,
+        };
+      }
+      const [campaign, hm4Snapshot] = await Promise.all([
+        dependencies.service.campaign(id, signal),
+        dependencies.shiftService.load(id, signal).catch((err) => {
+          if (
+            signal.aborted ||
+            (err instanceof DOMException && err.name === "AbortError")
+          )
+            throw err;
+          return null;
+        }),
+      ]);
+      return { campaign, hm4Snapshot };
+    },
+    [dependencies.service, dependencies.shiftService, id, editing],
   );
   const resource = useResource(load);
   if (resource.status === "loading") return <ResourceState status="loading" />;
@@ -73,7 +98,10 @@ function ExistingCampaign({
         back={() => navigate(from)}
       />
     );
-  const campaign = resource.value!;
+  const { campaign, hm4Snapshot } = resource.value!;
+  const effectiveShiftCount = hm4Snapshot
+    ? hm4Snapshot.shifts.length
+    : campaign.shiftCount;
   if (editing)
     return campaign.canEdit ? (
       <CampaignEditor
@@ -106,6 +134,81 @@ function ExistingCampaign({
           {location.state.notice}
         </p>
       )}
+      {campaign.status === "DRAFT" &&
+        (() => {
+          const workflow = buildCampaignWorkflow(campaign, hm4Snapshot);
+          const primaryStepId = workflow.steps[2].ready
+            ? "publish"
+            : workflow.steps[0].missing
+              ? "activities"
+              : workflow.steps[1].missing
+                ? "shifts"
+                : null;
+          return (
+            <section
+              aria-label="Luồng chuẩn bị và công bố chiến dịch"
+              className="space-y-4 rounded-xl border bg-background p-5 sm:p-6"
+            >
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-warning">
+                  Trạng thái hiện tại: {workflow.visibilityLabel}
+                </p>
+                <p className="font-semibold">{workflow.nextStepText}</p>
+              </div>
+              <ol className="grid gap-4 lg:grid-cols-3">
+                {workflow.steps.map((step) => {
+                  const primary = step.id === primaryStepId;
+                  return (
+                    <li
+                      key={step.id}
+                      className={`flex flex-col justify-between gap-4 rounded-lg border p-4 ${step.missing ? "border-warning/40 bg-warning-surface/40" : "border-brand-strong/20 bg-secondary/40"}`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="font-bold">{step.title}</h3>
+                          <Badge tone={step.missing ? "warning" : "success"}>
+                            {step.statusLabel}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {step.description}
+                        </p>
+                      </div>
+                      {campaign.canEdit && (
+                        <div>
+                          <Hm3Link
+                            primary={primary}
+                            to={step.to}
+                            state={{ from }}
+                          >
+                            {step.actionLabel}
+                          </Hm3Link>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })()}
+      {campaign.status === "PUBLISHED" && campaign.canEdit && (
+        <section
+          aria-label="Trạng thái nhận đăng ký"
+          className="flex flex-col justify-between gap-4 rounded-xl border bg-background p-5 sm:flex-row sm:items-center sm:p-6"
+        >
+          <p className="text-sm text-muted-foreground">
+            Chiến dịch đang mở nhận đăng ký. Khi chọn Đóng nhận đăng ký: chiến
+            dịch vẫn hiển thị, đăng ký đã có được giữ nguyên, chỉ chặn đăng ký
+            mới (không hủy chiến dịch).
+          </p>
+          <div className="shrink-0">
+            <Hm3Link to={campaignClosePath(id)} state={{ from }}>
+              Đóng nhận đăng ký
+            </Hm3Link>
+          </div>
+        </section>
+      )}
       <Hm3Heading
         title="Thông tin chiến dịch"
         subtitle="Thông tin hiện tại của chiến dịch đang chọn."
@@ -131,7 +234,7 @@ function ExistingCampaign({
             ["Địa điểm", campaign.location || "Chưa bổ sung"],
             [
               "Quy mô",
-              `${campaign.activityCount} hoạt động · ${campaign.shiftCount} ca tình nguyện`,
+              `${campaign.activityCount} hoạt động · ${effectiveShiftCount} ca tình nguyện`,
             ],
           ].map(([label, value]) => (
             <div key={label} className="space-y-1">
@@ -190,9 +293,7 @@ function CampaignEditor({
     dependencies.service,
     (record) => {
       if (!("status" in record)) return;
-      const notice = campaign
-        ? `Đã lưu thay đổi. ${record.status === "DRAFT" ? "Chiến dịch vẫn ở trạng thái Nháp." : "Trạng thái chiến dịch được giữ nguyên."}`
-        : "Đã lưu nháp chiến dịch. Bạn có thể bổ sung thông tin và hoạt động.";
+      const notice = draftSaveNotice(Boolean(campaign), record.status);
       navigate(campaignManagePath(record.id), {
         replace: true,
         state: { from, notice },
@@ -397,26 +498,35 @@ function CampaignEditor({
               Kiểm tra kết quả
             </Button>
           )}
-          <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border bg-background p-4">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={command.locked}
-              onClick={() =>
-                guard.ask(() => navigate(returnPath, { state: { from } }))
-              }
-            >
-              Hủy thay đổi
-            </Button>
-            <Button
-              type="submit"
-              disabled={command.locked}
-              loading={command.state === "pending"}
-              loadingText="Đang lưu…"
-            >
-              <Save aria-hidden="true" />
-              {campaign ? "Lưu thay đổi" : "Lưu nháp"}
-            </Button>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background p-4">
+            {(!campaign || campaign.status === "DRAFT") && (
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                Lưu nháp giúp giữ lại thông tin đang soạn ở trạng thái Nháp –
+                tình nguyện viên chưa thấy. Sau khi lưu nháp, bạn tiếp tục thêm
+                hoạt động, tạo ca và xem trước &amp; công bố.
+              </p>
+            )}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={command.locked}
+                onClick={() =>
+                  guard.ask(() => navigate(returnPath, { state: { from } }))
+                }
+              >
+                Hủy thay đổi
+              </Button>
+              <Button
+                type="submit"
+                disabled={command.locked}
+                loading={command.state === "pending"}
+                loadingText="Đang lưu…"
+              >
+                <Save aria-hidden="true" />
+                {campaign ? "Lưu thay đổi" : "Lưu nháp"}
+              </Button>
+            </div>
           </div>
         </div>
       </form>

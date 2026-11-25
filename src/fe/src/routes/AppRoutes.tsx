@@ -255,9 +255,10 @@ function RouteTree({
               canCreate: management.canCreate,
             },
             shiftsAvailable: true,
+            shiftService: shiftManagement ?? undefined,
           }
         : undefined,
-    [campaignManagement, management],
+    [campaignManagement, shiftManagement, management],
   );
   const hm4Dependencies = useMemo(
     () =>
@@ -448,16 +449,17 @@ function RouteTree({
                   </p>
                 }
               >
-                {Hm4DemoScope ? (
-                  <Hm4DemoScope>{(hm4Demo) => hm4Demo.hm4}</Hm4DemoScope>
-                ) : (
-                  <ManagementGuard>
-                    <Hm4Route
-                      dependencies={hm4Dependencies}
-                      header={managementHeader}
-                    />
-                  </ManagementGuard>
-                )}
+                {hm3Demo?.hm4 ??
+                  (Hm4DemoScope ? (
+                    <Hm4DemoScope>{(hm4Demo) => hm4Demo.hm4}</Hm4DemoScope>
+                  ) : (
+                    <ManagementGuard>
+                      <Hm4Route
+                        dependencies={hm4Dependencies}
+                        header={managementHeader}
+                      />
+                    </ManagementGuard>
+                  ))}
               </Suspense>
             }
           />

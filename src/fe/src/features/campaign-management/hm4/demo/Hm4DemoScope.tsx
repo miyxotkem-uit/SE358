@@ -6,71 +6,57 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { paths, shiftsPath } from "@/routes/paths";
 import Hm4Page from "../Hm4Page";
-import { HM4_DEMO_NOW } from "./fixtures";
-import { createHm4Demo, type DemoAccess, type DemoFault } from "./service";
+import {
+  createHm4DemoController,
+  type DemoFault,
+  type Hm4DemoController,
+} from "./service";
 
 export interface Hm4DemoComposition {
   header: SiteHeaderProps;
   hm4: ReactNode;
 }
-const clocks: Record<string, string> = {
-  baseline: HM4_DEMO_NOW,
-  edit72: "2027-07-02T07:00:00+07:00",
-  edit24: "2027-07-04T07:00:00+07:00",
-  cancel72: "2027-07-03T07:00:00+07:00",
-  cancel48: "2027-07-04T07:00:00+07:00",
-  cancel24: "2027-07-05T07:00:00+07:00",
-  ongoing: "2027-07-06T09:00:00+07:00",
-  ended: "2027-07-06T12:00:00+07:00",
-  "race-edit": "2027-07-03T06:59:00+07:00",
-  "race-cancel": "2027-07-04T06:59:00+07:00",
-};
 
 /** Composition chỉ dev; một runtime qua các route, không phải Auth/repository tích hợp. */
 export default function Hm4DemoScope({
   children,
+  controller,
+  scenario: controlledScenario,
+  onScenarioChange,
+  clockMode: controlledClockMode,
+  onClockModeChange,
 }: {
   children: (value: Hm4DemoComposition) => ReactNode;
+  controller?: Hm4DemoController;
+  scenario?: string;
+  onScenarioChange?: (value: string) => void;
+  clockMode?: string;
+  onClockModeChange?: (value: string) => void;
 }) {
   const location = useLocation();
-  const [scenario, setScenario] = useState("coordinator");
-  const [clockMode, setClockMode] = useState("baseline");
+  const [internalScenario, setInternalScenario] = useState("coordinator");
+  const [internalClockMode, setInternalClockMode] = useState("baseline");
   const [feedback, setFeedback] = useState("");
-  const [runtime] = useState(() => {
-    let instant = HM4_DEMO_NOW;
-    let context = "coordinator";
-    let timeContext = "baseline";
-    const getAccess = (): DemoAccess => ({
-      principalKey: `hm4-${context}-${timeContext}`,
-      state:
-        context === "expired"
-          ? "expired"
-          : context === "forbidden"
-            ? "forbidden"
-            : "ready",
-      campaignIds:
-        context === "scoped"
-          ? ["tra-vinh"]
-          : ["can-gio", "tra-vinh", "thieu-noi-dung"],
-      readOnly: context === "readonly",
-    });
-    return {
-      ...createHm4Demo({
-        clock: { now: () => instant },
-        getAccess,
-        advanceClock: (value) => {
-          instant = value;
-        },
-      }),
-      setScenario(value: string) {
-        context = value;
-      },
-      setClock(value: string) {
-        timeContext = value;
-        instant = clocks[value] ?? HM4_DEMO_NOW;
-      },
-    };
-  });
+  const [ownedRuntime] = useState<Hm4DemoController | null>(() =>
+    controller ? null : createHm4DemoController(),
+  );
+  const runtime = controller ?? ownedRuntime!;
+  const scenario = controlledScenario ?? internalScenario;
+  const clockMode = controlledClockMode ?? internalClockMode;
+  const updateScenario = (value: string) => {
+    if (onScenarioChange) onScenarioChange(value);
+    else {
+      runtime.setScenario(value);
+      setInternalScenario(value);
+    }
+  };
+  const updateClock = (value: string) => {
+    if (onClockModeChange) onClockModeChange(value);
+    else {
+      runtime.setClock(value);
+      setInternalClockMode(value);
+    }
+  };
   const isPrimary = scenario === "primary";
   const state =
     scenario === "expired"
@@ -136,10 +122,7 @@ export default function Hm4DemoScope({
                 aria-label="Bối cảnh kiểm thử"
                 value={scenario}
                 onValueChange={(value) => {
-                  if (value) {
-                    runtime.setScenario(value);
-                    setScenario(value);
-                  }
+                  if (value) updateScenario(value);
                 }}
                 options={[
                   { value: "coordinator", label: "ĐPV có quyền quản lý" },
@@ -162,8 +145,7 @@ export default function Hm4DemoScope({
                 value={clockMode}
                 onValueChange={(value) => {
                   if (value) {
-                    runtime.setClock(value);
-                    setClockMode(value);
+                    updateClock(value);
                     if (value === "race-edit")
                       runtime.control.nextCommand("edit-race");
                     if (value === "race-cancel")
