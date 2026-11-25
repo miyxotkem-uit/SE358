@@ -8,6 +8,7 @@ import { ImagePicker } from "@/components/shared/ImagePicker";
 import { ResourceState } from "@/components/shared/ResourceState";
 import { formatDate, formatTime } from "@/lib/datetime";
 import { campaignClosePath, campaignManagePath } from "@/routes/paths";
+import type { Hm4Snapshot } from "../hm4/contracts";
 import type {
   CampaignDraft,
   Hm3Dependencies,
@@ -65,8 +66,27 @@ function ExistingCampaign({
   const navigate = useNavigate();
   const location = useLocation();
   const load = useCallback(
-    (signal: AbortSignal) => dependencies.service.campaign(id, signal),
-    [dependencies.service, id],
+    async (signal: AbortSignal) => {
+      if (editing || !dependencies.shiftService) {
+        return {
+          campaign: await dependencies.service.campaign(id, signal),
+          hm4Snapshot: null as Hm4Snapshot | null,
+        };
+      }
+      const [campaign, hm4Snapshot] = await Promise.all([
+        dependencies.service.campaign(id, signal),
+        dependencies.shiftService.load(id, signal).catch((err) => {
+          if (
+            signal.aborted ||
+            (err instanceof DOMException && err.name === "AbortError")
+          )
+            throw err;
+          return null;
+        }),
+      ]);
+      return { campaign, hm4Snapshot };
+    },
+    [dependencies.service, dependencies.shiftService, id, editing],
   );
   const resource = useResource(load);
   if (resource.status === "loading") return <ResourceState status="loading" />;
@@ -78,7 +98,10 @@ function ExistingCampaign({
         back={() => navigate(from)}
       />
     );
-  const campaign = resource.value!;
+  const { campaign, hm4Snapshot } = resource.value!;
+  const effectiveShiftCount = hm4Snapshot
+    ? hm4Snapshot.shifts.length
+    : campaign.shiftCount;
   if (editing)
     return campaign.canEdit ? (
       <CampaignEditor
@@ -113,7 +136,14 @@ function ExistingCampaign({
       )}
       {campaign.status === "DRAFT" &&
         (() => {
-          const workflow = buildCampaignWorkflow(campaign);
+          const workflow = buildCampaignWorkflow(campaign, hm4Snapshot);
+          const primaryStepId = workflow.steps[2].ready
+            ? "publish"
+            : workflow.steps[0].missing
+              ? "activities"
+              : workflow.steps[1].missing
+                ? "shifts"
+                : null;
           return (
             <section
               aria-label="Luồng chuẩn bị và công bố chiến dịch"
@@ -127,12 +157,7 @@ function ExistingCampaign({
               </div>
               <ol className="grid gap-4 lg:grid-cols-3">
                 {workflow.steps.map((step) => {
-                  const primary =
-                    (step.id === "activities" && campaign.activityCount === 0) ||
-                    (step.id === "shifts" &&
-                      campaign.activityCount > 0 &&
-                      campaign.shiftCount === 0) ||
-                    (step.id === "publish" && campaign.shiftCount > 0);
+                  const primary = step.id === primaryStepId;
                   return (
                     <li
                       key={step.id}
@@ -209,7 +234,7 @@ function ExistingCampaign({
             ["Địa điểm", campaign.location || "Chưa bổ sung"],
             [
               "Quy mô",
-              `${campaign.activityCount} hoạt động · ${campaign.shiftCount} ca tình nguyện`,
+              `${campaign.activityCount} hoạt động · ${effectiveShiftCount} ca tình nguyện`,
             ],
           ].map(([label, value]) => (
             <div key={label} className="space-y-1">

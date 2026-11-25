@@ -30,6 +30,7 @@ export function createHm3Demo(options: {
   getAccess: () => DemoAccess;
   data?: ReturnType<typeof createHm3Fixture>;
   delay?: number;
+  onMutate?: (campaignId: string, data: ReturnType<typeof createHm3Fixture>) => void;
 }) {
   const data = structuredClone(options.data ?? createHm3Fixture());
   const receipts = new Map<
@@ -267,6 +268,7 @@ export function createHm3Demo(options: {
           owned.add(record.id);
           grants.set(actor.principalKey, owned);
         }
+        options.onMutate?.(record.id, data);
         return view(record);
       }),
     saveActivity: (identity) =>
@@ -316,6 +318,7 @@ export function createHm3Demo(options: {
             campaign.activityCount += 1;
             campaign.version += 1;
           }
+          options.onMutate?.(campaignId, data);
           return activity;
         },
       ),
@@ -345,6 +348,30 @@ export function createHm3Demo(options: {
       },
       nextCommand: (fault: DemoFault) => {
         nextFault = fault;
+      },
+      simulateConflict: (campaignId?: string, activityId?: string) => {
+        const campaign = campaignId
+          ? data.campaigns.find((row) => row.id === campaignId)
+          : undefined;
+        const activity =
+          campaignId && activityId
+            ? data.activities.find(
+                (row) => row.campaignId === campaignId && row.id === activityId,
+              )
+            : undefined;
+        if (activity) {
+          activity.version += 1;
+          activity.name = "Hoạt động cập nhật từ phiên khác";
+          if (campaign) options.onMutate?.(campaign.id, data);
+          return true;
+        }
+        if (campaign) {
+          campaign.version += 1;
+          campaign.title = "Chiến dịch cập nhật từ phiên khác";
+          options.onMutate?.(campaign.id, data);
+          return true;
+        }
+        return false;
       },
     },
   };

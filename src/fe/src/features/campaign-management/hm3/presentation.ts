@@ -5,6 +5,7 @@ import {
   shiftsPath,
 } from "../../../routes/paths.ts";
 import type { CampaignStatus, ManagedCampaign } from "./contracts.ts";
+import type { Hm4Snapshot } from "../hm4/contracts.ts";
 
 export const DRAFT_VISIBILITY_LABEL = "Nháp – tình nguyện viên chưa thấy";
 
@@ -45,6 +46,7 @@ export function buildCampaignWorkflow(
     ManagedCampaign,
     "id" | "status" | "activityCount" | "shiftCount" | "canEdit"
   >,
+  hm4Snapshot?: Pick<Hm4Snapshot, "campaign" | "shifts"> | null,
 ): {
   visibilityLabel: string;
   nextStepText: string;
@@ -55,12 +57,28 @@ export function buildCampaignWorkflow(
   ];
 } {
   const hasActivities = campaign.activityCount > 0;
-  const hasShifts = campaign.shiftCount > 0;
-  const nextStepText = !hasActivities
-    ? "Bước tiếp theo: Tạo hoạt động đầu tiên cho chiến dịch, sau đó thêm ca tình nguyện."
-    : !hasShifts
-      ? "Bước tiếp theo: Thêm ít nhất 1 ca tình nguyện hợp lệ để đủ điều kiện công bố."
-      : "Bước tiếp theo: Kiểm tra thông tin tại màn Xem trước & công bố để mở đăng ký cho tình nguyện viên.";
+  const totalShifts = hm4Snapshot
+    ? hm4Snapshot.shifts.length
+    : campaign.shiftCount;
+  const checks = hm4Snapshot?.campaign.publicationChecks;
+  const shiftsCheck = checks?.find((item) => item.id === "shifts");
+  const shiftsPassed = shiftsCheck ? shiftsCheck.passed : totalShifts > 0;
+  const failedCampaignChecks = checks
+    ? checks
+        .filter((item) => item.id !== "shifts" && !item.passed)
+        .map((item) => item.label)
+    : [];
+  const publishReady = shiftsPassed && failedCampaignChecks.length === 0;
+  const nextStepText =
+    !hasActivities && !publishReady
+      ? "Bước tiếp theo: Tạo hoạt động đầu tiên cho chiến dịch, sau đó thêm ca tình nguyện."
+      : !shiftsPassed
+        ? totalShifts > 0
+          ? "Bước tiếp theo: Cập nhật hoặc thêm ít nhất 1 ca tình nguyện hợp lệ chưa bắt đầu để đủ điều kiện công bố."
+          : "Bước tiếp theo: Thêm ít nhất 1 ca tình nguyện hợp lệ để đủ điều kiện công bố."
+        : !publishReady
+          ? `Bước tiếp theo: Bổ sung thông tin chiến dịch (${failedCampaignChecks.join(", ")}) để đủ điều kiện công bố.`
+          : "Bước tiếp theo: Kiểm tra thông tin tại màn Xem trước & công bố để mở đăng ký cho tình nguyện viên.";
   const steps: readonly [
     CampaignWorkflowStep,
     CampaignWorkflowStep,
@@ -89,24 +107,29 @@ export function buildCampaignWorkflow(
       id: "shifts",
       stepNumber: 2,
       title: "Bước 2 · Ca tình nguyện",
-      missing: !hasShifts,
-      statusLabel: hasShifts
-        ? `Đã có ${campaign.shiftCount} ca tình nguyện`
-        : "Còn thiếu · Chưa có ca tình nguyện",
+      missing: !shiftsPassed,
+      statusLabel: shiftsPassed
+        ? `Đã có ${totalShifts} ca tình nguyện`
+        : totalShifts > 0
+          ? "Còn thiếu · Chưa có ca hợp lệ chưa bắt đầu"
+          : "Còn thiếu · Chưa có ca tình nguyện",
       description:
         "Thêm ít nhất một ca hợp lệ (thời gian, địa điểm, sức chứa) để tình nguyện viên đăng ký.",
-      actionLabel: hasShifts ? "Quản lý ca tình nguyện" : "Thêm ca tình nguyện",
+      actionLabel:
+        totalShifts > 0 ? "Quản lý ca tình nguyện" : "Thêm ca tình nguyện",
       to: shiftsPath(campaign.id),
     },
     {
       id: "publish",
       stepNumber: 3,
       title: "Bước 3 · Xem trước & công bố",
-      missing: !hasShifts,
-      ready: hasShifts,
-      statusLabel: hasShifts
-        ? "Sẵn sàng xem trước & công bố"
-        : "Còn thiếu · Cần ít nhất 1 ca hợp lệ",
+      missing: !publishReady,
+      ready: publishReady,
+      statusLabel: publishReady
+        ? "Sẵn sàng công bố"
+        : !shiftsPassed
+          ? "Còn thiếu · Cần ít nhất 1 ca hợp lệ chưa bắt đầu"
+          : `Còn thiếu · ${failedCampaignChecks.join(", ")}`,
       description:
         "Mở màn hình xem trước và công bố chiến dịch để bắt đầu nhận đăng ký mà không cần qua trang danh sách ca.",
       actionLabel: "Xem trước & công bố",

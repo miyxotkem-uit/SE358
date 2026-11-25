@@ -12,7 +12,12 @@ import {
   type Hm4Snapshot,
 } from "../contracts.ts";
 import { validateShift } from "../validation.ts";
-import { createFixtures, type DemoData } from "./fixtures.ts";
+import {
+  createFixtures,
+  HM4_DEMO_NOW,
+  type CampaignRecord,
+  type DemoData,
+} from "./fixtures.ts";
 
 export interface DemoAccess {
   principalKey: string;
@@ -27,6 +32,30 @@ export type DemoFault =
   | "pending"
   | "cancel-race"
   | "edit-race";
+export interface SyncCampaignInput {
+  id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: CampaignRecord["status"];
+  version: number;
+  activities?: readonly { id: string; name: string }[];
+}
+export const HM4_DEMO_CLOCKS: Record<string, string> = {
+  baseline: HM4_DEMO_NOW,
+  edit72: "2027-07-02T07:00:00+07:00",
+  edit24: "2027-07-04T07:00:00+07:00",
+  cancel72: "2027-07-03T07:00:00+07:00",
+  cancel48: "2027-07-04T07:00:00+07:00",
+  cancel24: "2027-07-05T07:00:00+07:00",
+  ongoing: "2027-07-06T09:00:00+07:00",
+  ended: "2027-07-06T12:00:00+07:00",
+  "race-edit": "2027-07-03T06:59:00+07:00",
+  "race-cancel": "2027-07-04T06:59:00+07:00",
+};
 const HOUR = 3600_000;
 const allowed = (
   condition: boolean,
@@ -45,12 +74,14 @@ export function createHm4Demo({
   data: initial,
   delay = 350,
   advanceClock,
+  onMutate,
 }: {
   clock: Clock;
   getAccess: () => DemoAccess;
   data?: DemoData;
   delay?: number;
   advanceClock?: (instant: string) => void;
+  onMutate?: (snapshot: Hm4Snapshot) => void;
 }) {
   let data = structuredClone(initial ?? createFixtures());
   let fault: DemoFault | undefined;
@@ -339,8 +370,10 @@ export function createHm4Demo({
     }
     next.revision += 1;
     data = next;
+    const snapshot = project(campaign.id);
+    onMutate?.(structuredClone(snapshot));
     return {
-      snapshot: project(campaign.id),
+      snapshot,
       notice,
       savedShiftId,
       affectedRegistrations,
@@ -460,6 +493,99 @@ export function createHm4Demo({
           data.revision += 1;
         }
       },
+      syncCampaign(
+        record: SyncCampaignInput,
+        options?: { bumpRevision?: boolean },
+      ) {
+        const existing = data.campaigns.find((item) => item.id === record.id);
+        const byId = new Map<string, { id: string; name: string }>();
+        for (const act of existing?.activities ?? []) {
+          byId.set(act.id, { id: act.id, name: act.name });
+        }
+        for (const act of record.activities ?? []) {
+          byId.set(act.id, { id: act.id, name: act.name });
+        }
+        const activities = [...byId.values()];
+        const campaignStartInstant = record.startDate
+          ? `${record.startDate}T07:00:00+07:00`
+          : (existing?.campaignStartInstant ?? "2099-01-01T07:00:00+07:00");
+        if (existing) {
+          Object.assign(existing, {
+            code: record.code,
+            title: record.title,
+            description: record.description,
+            location: record.location,
+            startDate: record.startDate,
+            endDate: record.endDate,
+            status: record.status,
+            version: record.version,
+            campaignStartInstant,
+            activities,
+          });
+        } else {
+          data.campaigns.push({
+            id: record.id,
+            code: record.code,
+            title: record.title,
+            description: record.description,
+            location: record.location,
+            startDate: record.startDate,
+            endDate: record.endDate,
+            status: record.status,
+            version: record.version,
+            campaignStartInstant,
+            activities,
+          });
+        }
+        if (options?.bumpRevision) data.revision += 1;
+      },
     },
   };
 }
+
+export function createHm4DemoController(options?: {
+  onMutate?: (snapshot: Hm4Snapshot) => void;
+  initialCampaignIds?: readonly string[];
+}) {
+  let instant = HM4_DEMO_NOW;
+  let context = "coordinator";
+  let timeContext = "baseline";
+  const campaignIds = new Set<string>(
+    options?.initialCampaignIds ?? ["can-gio", "tra-vinh", "thieu-noi-dung"],
+  );
+  const getAccess = (): DemoAccess => ({
+    principalKey: `hm4-${context}-${timeContext}`,
+    state:
+      context === "expired"
+        ? "expired"
+        : context === "forbidden"
+          ? "forbidden"
+          : "ready",
+    campaignIds: context === "scoped" ? ["tra-vinh"] : [...campaignIds],
+    readOnly: context === "readonly",
+  });
+  const demo = createHm4Demo({
+    clock: { now: () => instant },
+    getAccess,
+    advanceClock: (value) => {
+      instant = value;
+    },
+    onMutate: options?.onMutate,
+  });
+  return {
+    ...demo,
+    setScenario(value: string) {
+      context = value;
+    },
+    setClock(value: string) {
+      timeContext = value;
+      instant = HM4_DEMO_CLOCKS[value] ?? HM4_DEMO_NOW;
+    },
+    grantCampaign(id: string) {
+      campaignIds.add(id);
+    },
+    now: () => instant,
+  };
+}
+
+export type Hm4DemoController = ReturnType<typeof createHm4DemoController>;

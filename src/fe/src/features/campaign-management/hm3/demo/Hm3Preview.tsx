@@ -92,19 +92,7 @@ export default function Hm3Preview({
               variant="outline"
               onClick={() => {
                 const parts = location.pathname.split("/");
-                const campaign = runtime.data.campaigns.find(
-                  (row) => row.id === parts[3],
-                );
-                const activity = runtime.data.activities.find(
-                  (row) => row.campaignId === parts[3] && row.id === parts[5],
-                );
-                if (activity) {
-                  activity.version += 1;
-                  activity.name = "Hoạt động cập nhật từ phiên khác";
-                } else if (campaign) {
-                  campaign.version += 1;
-                  campaign.title = "Chiến dịch cập nhật từ phiên khác";
-                }
+                runtime.control.simulateConflict(parts[3], parts[5]);
                 setFeedback(
                   "Đã mô phỏng phiên bản mới từ một phiên làm việc khác.",
                 );

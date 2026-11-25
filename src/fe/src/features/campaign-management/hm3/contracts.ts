@@ -3,6 +3,7 @@ import type {
   CommandOutcome,
   PageResult,
 } from "@/contracts/ports";
+import type { Hm4Service } from "../hm4/contracts.ts";
 
 /** Contract riêng HM3 để B/BE nối adapter; không phải API đã được duyệt. */
 export type CampaignStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
@@ -85,6 +86,8 @@ export interface Hm3Dependencies {
   };
   /** Chỉ bật khi HM4 đã được ghép; không giả nút ca hoạt động trên nền trống. */
   shiftsAvailable?: boolean;
+  /** Nguồn kiểm tra điều kiện ca và công bố của HM4 để đồng bộ Bước 2–3 với màn xem trước & công bố. */
+  shiftService?: Hm4Service;
 }
 export class Hm3Error extends Error {
   code: string;

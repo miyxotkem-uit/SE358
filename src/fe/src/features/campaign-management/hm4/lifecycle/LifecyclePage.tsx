@@ -171,7 +171,9 @@ export default function LifecyclePage({
                     </p>
                   </section>
                 ))}
-              {snapshot.shifts.length === 0 && <p>Chưa có ca để công bố.</p>}
+              {snapshot.shifts.every((row) => row.status !== "SCHEDULED") && (
+                <p>Chưa có ca để công bố.</p>
+              )}
             </article>
             <aside className="space-y-4 rounded-xl border bg-background p-6">
               <h2 className="text-lg font-bold">
