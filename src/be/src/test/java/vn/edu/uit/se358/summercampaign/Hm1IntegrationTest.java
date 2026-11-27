@@ -157,11 +157,17 @@ class Hm1IntegrationTest {
     @Test void otherModulesAreNotExposedByHm1EvenWithSignedToken() throws Exception {
         var accessToken=token(ADMIN);
         // Các đường dẫn chưa mở trong SecurityConfig vẫn bị denyAll dù token hợp lệ.
-        for(var path:List.of("/api/v1/manage/campaigns",
-                "/api/v1/shifts/"+USER+"/attendance","/api/v1/reports")) {
+        for(var path:List.of("/api/v1/manage/campaigns","/api/v1/reports")) {
             mvc.perform(get(path).header("Authorization","Bearer "+accessToken)
                 .header("X-User-Id",ADMIN)).andExpect(status().isForbidden());
         }
+    }
+    @Test void shiftAttendanceRequiresBearerTokenAndCoordinatorRole() throws Exception {
+        mvc.perform(get("/api/v1/shifts/"+USER+"/attendance")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/shifts/"+USER+"/attendance").header("X-User-Id",ADMIN.toString()))
+            .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/shifts/"+USER+"/attendance").header("Authorization","Bearer "+token(USER)))
+            .andExpect(status().isForbidden());
     }
     @Test void ownRegistrationsRequireTokenAndIgnoreUserIdHeaderAlone() throws Exception {
         // HM6 mở /me/registrations cho người đã đăng nhập; danh tính lấy từ JWT.
