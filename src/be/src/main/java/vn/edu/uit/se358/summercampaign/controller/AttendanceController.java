@@ -22,8 +22,6 @@ public class AttendanceController {
 
     public record MarkRequest(String status, Integer expectedVersion, String reason) {}
 
-    public record CloseRequest() {}
-
     public record ReopenRequest(String reason) {}
 
     @GetMapping("/shifts/{id}/attendance")
@@ -44,7 +42,6 @@ public class AttendanceController {
     @PostMapping("/shifts/{id}/attendance/close")
     public ShiftAttendanceResultDto closeAttendance(
         @PathVariable UUID id,
-        @RequestBody(required = false) CloseRequest body,
         @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey
     ) {
         return attendanceService.closeAttendance(id, idempotencyKey);

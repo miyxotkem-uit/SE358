@@ -150,63 +150,39 @@ public class AttendanceRepository {
         ).stream().findFirst();
     }
 
+    private static final String ATTENDANCE_ITEM_SELECT = """
+        SELECT r.id AS registration_id,
+               p.full_name AS volunteer_name,
+               p.email AS email,
+               COALESCE(a.status, 'UNMARKED') AS status,
+               a.reason AS reason,
+               a.version AS version,
+               (a.id IS NULL) AS missing
+        FROM registrations r
+        JOIN profiles p ON p.id = r.user_id
+        LEFT JOIN attendances a ON a.registration_id = r.id
+        """;
+
+    private static final RowMapper<AttendanceItemRow> ATTENDANCE_ITEM_MAPPER = (rs, rowNum) -> new AttendanceItemRow(
+        rs.getObject("registration_id", UUID.class),
+        rs.getString("volunteer_name"),
+        rs.getString("email"),
+        rs.getString("status"),
+        rs.getString("reason"),
+        rs.getObject("version", Integer.class),
+        rs.getBoolean("missing")
+    );
+
     public List<AttendanceItemRow> findAttendanceByShift(UUID shiftId) {
-        String sql = """
-            SELECT r.id AS registration_id,
-                   p.full_name AS volunteer_name,
-                   p.email AS email,
-                   COALESCE(a.status, 'UNMARKED') AS status,
-                   a.reason AS reason,
-                   a.version AS version,
-                   (a.id IS NULL) AS missing
-            FROM registrations r
-            JOIN profiles p ON p.id = r.user_id
-            LEFT JOIN attendances a ON a.registration_id = r.id
-            WHERE r.shift_id = :shiftId AND r.status = 'CONFIRMED'
-            ORDER BY lower(p.full_name), r.created_at, r.id
-            """;
-        return jdbc.query(sql, new MapSqlParameterSource("shiftId", shiftId), (rs, rowNum) -> {
-            boolean missing = rs.getBoolean("missing");
-            Integer version = rs.getObject("version", Integer.class);
-            return new AttendanceItemRow(
-                rs.getObject("registration_id", UUID.class),
-                rs.getString("volunteer_name"),
-                rs.getString("email"),
-                missing ? "UNMARKED" : rs.getString("status"),
-                missing ? null : rs.getString("reason"),
-                missing ? null : version,
-                missing
-            );
-        });
+        String sql = ATTENDANCE_ITEM_SELECT
+            + "WHERE r.shift_id = :shiftId AND r.status = 'CONFIRMED'\nORDER BY lower(p.full_name), r.created_at, r.id";
+        return jdbc.query(sql, new MapSqlParameterSource("shiftId", shiftId), ATTENDANCE_ITEM_MAPPER);
     }
 
     public Optional<AttendanceItemRow> findAttendanceItemByRegistration(UUID registrationId) {
-        String sql = """
-            SELECT r.id AS registration_id,
-                   p.full_name AS volunteer_name,
-                   p.email AS email,
-                   COALESCE(a.status, 'UNMARKED') AS status,
-                   a.reason AS reason,
-                   a.version AS version,
-                   (a.id IS NULL) AS missing
-            FROM registrations r
-            JOIN profiles p ON p.id = r.user_id
-            LEFT JOIN attendances a ON a.registration_id = r.id
-            WHERE r.id = :registrationId
-            """;
-        return jdbc.query(sql, new MapSqlParameterSource("registrationId", registrationId), (rs, rowNum) -> {
-            boolean missing = rs.getBoolean("missing");
-            Integer version = rs.getObject("version", Integer.class);
-            return new AttendanceItemRow(
-                rs.getObject("registration_id", UUID.class),
-                rs.getString("volunteer_name"),
-                rs.getString("email"),
-                missing ? "UNMARKED" : rs.getString("status"),
-                missing ? null : rs.getString("reason"),
-                missing ? null : version,
-                missing
-            );
-        }).stream().findFirst();
+        String sql = ATTENDANCE_ITEM_SELECT + "WHERE r.id = :registrationId";
+        return jdbc.query(sql, new MapSqlParameterSource("registrationId", registrationId), ATTENDANCE_ITEM_MAPPER)
+            .stream().findFirst();
     }
 
     public Optional<AttendanceRecord> lockAttendanceByRegistration(UUID registrationId) {
