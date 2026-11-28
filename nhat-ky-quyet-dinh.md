@@ -169,8 +169,8 @@ Khi PR #54 merge và #42 được nghiệm thu, bổ sung ngày/SHA merge, công
 
 ## QĐ-04 · Xử lý SC-05 (đợt 2)
 
-- Người chuẩn bị: N02-A. Người quyết: N02-B. N02-C đồng ý phương án A.
-- Ngày N02-A báo B đã duyệt: 25/11/2026. Thời điểm B duyệt chưa được cung cấp.
+- Người chuẩn bị: N02-A. Người quyết: N02-B. Cả nhóm N02-A–E duyệt phương án A (N02-B xác nhận trong review PR #64).
+- Ngày ghi nhận quyết định: 25/11/2026. Ngày họp thực tế chờ đối chiếu biên bản nhóm.
 - Phiếu: `phieu-su-co/dot2_N02_SC-05.md`. Log: `log-tac-tu/phieu-dot2.md`.
 - Phân tích và các ước lượng dưới đây dùng dữ liệu ngày 22/11/2026.
 
@@ -196,15 +196,29 @@ Các số bổ sung dưới đây là **ước lượng lập kế hoạch của
 
 ### Phương án chọn và người quyết
 
-Theo xác nhận của N02-A, N02-B duyệt phương án A. Trong mô phỏng, lấy ngày bàn giao kho mã 20/12/2026 làm mốc ra mắt ban đầu, đặt mục tiêu nghiệm thu ngày 06/12/2026, sớm 14 ngày. Chuẩn bị hồi quy #12 song song với viết README #13. Giữ đủ F01–F07 và trần ngân sách 110 triệu đồng.
+N02-B quyết định thực hiện phương án A sau khi cả nhóm duyệt. Trong mô phỏng, lấy ngày bàn giao kho mã 20/12/2026 làm mốc ra mắt ban đầu, đặt mục tiêu nghiệm thu ngày 06/12/2026, sớm 14 ngày. Chuẩn bị hồi quy #12 song song với viết README #13. Giữ đủ F01–F07 và trần ngân sách 110 triệu đồng.
 
 | Công việc | Người phụ trách | Mốc mục tiêu | Tình trạng |
 |---|---|---|---|
-| Hoàn tất hồi quy F01–F07 (#12), gửi kết quả | N02-D | 04/12 | N02-D đã xác nhận lịch thực hiện, theo N02-A |
-| Rà soát và cập nhật README hiện có (#13), thu xếp người ngoài nhóm chạy trên máy sạch và ghi kết quả | N02-E | 05/12 | N02-E đã xác nhận lịch thực hiện, theo N02-A |
+| Hoàn tất hồi quy F01–F07 (#12), gửi kết quả | N02-D | 04/12 | N02-D đã xác nhận mốc này |
+| Rà soát và cập nhật README hiện có (#13), thu xếp người ngoài nhóm chạy trên máy sạch và ghi kết quả | N02-E | 05/12 | N02-E đã xác nhận mốc này |
 | Nghiệm thu dựa trên kết quả hồi quy và chạy thử | N02-B | 06/12 | Mốc mục tiêu |
 
+### Đối chiếu khối lượng với thời gian khả dụng
+
+Ngày 22/11, chuỗi #9 → #12 → #13 cần khoảng 20,17 giờ PERT. Cộng 6,33 giờ điều phối và làm lại cho phương án A được **26,50 giờ công**. Đến 25/11, #9 đã có cả BE (#53) và FE (#59) trên main; #42 cũng đã merge qua #54. #42 chạy song song và đã nằm ngoài phép cộng trên.
+
+Sau khi loại 7,83 giờ của #9, nhu cầu lập kế hoạch còn **18,67 giờ** (D: 8,17 giờ cho #12 đến 04/12; E: 4,17 giờ cho #13 đến 05/12; dự phòng chung: 6,33 giờ). Để giữ lịch, D và E cần đủ công cho phần của mình trước từng hạn, đồng thời nhóm phải bố trí được phần dự phòng và người thử ngoài trước nghiệm thu. Hai thành viên đã nhận mốc ngày; số giờ khả dụng theo người chưa được ghi nhận. Chưa thể tính phần dư hoặc thiếu thực tế. Khi có số giờ, đối chiếu từng hạn rồi báo B điều phối nếu thiếu.
+
 ### Cái phải đánh đổi và đường cơ sở
+
+| Hạng mục | Đường cơ sở trước SC-05 | Sau quyết định A |
+|---|---|---|
+| #12 · Hồi quy | 30/11–06/12 | D gửi kết quả chậm nhất 04/12 |
+| #13 · README và thử ngoài | #13 xếp 07–13/12; thử ngoài trong khoảng 14–19/12 | E chuẩn bị song song với #12, có kết quả chậm nhất 05/12 |
+| Bàn giao trong mô phỏng | 20/12 | B nghiệm thu ngày 06/12, sớm 14 ngày |
+| Ngân sách | Trần 110 triệu đồng | Dự kiến dùng thêm khoảng 950.000 đồng trong trần |
+| Backlog | F01–F07, hồi quy và bàn giao | Giữ toàn bộ phạm vi và tiêu chí nghiệm thu |
 
 - Chuẩn bị kiểm thử và tài liệu sớm giúp rút thời gian chờ, nhưng thay đổi API có thể khiến nhóm phải sửa README và chạy lại test. Phần công bổ sung ước tính 6,33 giờ, khoảng 950.000 đồng trong trần hiện có.
 - Lịch đề xuất kéo hồi quy từ 06/12 về 04/12 và đưa kết quả thử ngoài nhóm về 05/12. Nếu một mốc có nguy cơ trễ, báo B để cân nhắc điều thêm người trong trần ngân sách hoặc thương lượng lại ngày ra mắt. Nghiệm thu cần kết quả của cả hai phần.
