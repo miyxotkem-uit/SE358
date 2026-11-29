@@ -1,49 +1,55 @@
 # Báo cáo Sprint 2
 
-Nhóm `N02` · Đề tài: `ĐT-E3` Cổng thông tin cho chiến dịch tình nguyện mùa hè · Đánh giá chéo: `N02` review `N01` · Thành viên và vai Sprint 2: `N02-A` (Vận hành & chi phí), `N02-B` (Chủ sản phẩm, Quản trị dự án Sprint 2), `N02-C` (Vận hành & chi phí), `N02-D` & `N02-E` (Phụ trách chất lượng).
+Nhóm `N02` · `ĐT-E3` Cổng thông tin cho chiến dịch tình nguyện mùa hè · Review chéo `N01`.
 
-> Số liệu chốt đến `26/11/2026` 14:10 (đóng `#9`) trên `main` `c2c860c`, theo `scripts/kiem_goi.py --goi 4` chạy cục bộ. Trước khi gắn thẻ `goi-4`, đối chiếu lại với `ket-qua.md` của `kiem-goi`.
+`N02-A` và `N02-C` phụ trách vận hành, chi phí. `N02-B` là chủ sản phẩm và quản trị Sprint 2. `N02-D` và `N02-E` phụ trách chất lượng.
 
 ## 1. Cam kết và thực tế
 
-- **Cam kết đầu Sprint 2:** 5 hạng mục, ước lượng `20 / 30 / 47` giờ: `HM7`–`HM10` (`#8`–`#11`: `F04` xuất danh sách, `F05`–`F07`) và `#42` (sửa trải nghiệm `F02` theo `SC-08`, `QĐ-03`).
-- **Phát sinh trong sprint:** 3 hạng mục tài liệu Gói 4, `2,5` giờ khả năng nhất: `#57` (kiểm lại `#7 AC02`), `#60` (phiếu `SC-05`), `#62` (cập nhật `QĐ-02`, `QĐ-03`).
-- **Thực tế:** milestone Sprint 2 có 8 hạng mục, **đã đóng `8/8`** (`32,5` giờ khả năng nhất). Cam kết đóng `5/5`: `#8` (`19/11`), `#11` (`19/11`), `#10` (`21/11`), `#42` (`25/11`), `#9` (`26/11`). Phát sinh đóng `3/3`: `#62` (`25/11`), `#57` (`25/11`), `#60` (`26/11`).
-- **Chưa xong và lý do:** không còn hạng mục mở. `#9` (`HM8`, `F05`) đóng muộn nhất: FE `PR #59` qua 3 vòng review (`N02-C`), merge `25/11`; issue đóng tay ngày `26/11` vì mô tả PR ghi "Đóng #9", GitHub không tự nhận từ khoá tiếng Việt.
+- Đã đóng **8/8** hạng mục (`32,5` giờ khả năng nhất), gồm **5/5** cam kết (`#8`–`#11`, `#42`) và **3/3** phát sinh (`#57`, `#60`, `#62`).
+- Hạng mục đóng cuối là `#9` ngày `26/11`, sau khi FE merge qua PR `#59` ngày `25/11`. Nhóm đóng tay vì GitHub không tự nhận từ khóa `Đóng #`.
 
 ## 2. Sáu con số
 
-| Con số | Sprint này (Sprint 2) | Sprint trước (Sprint 1) |
+| Con số | Sprint 2 | Sprint 1 |
 |---|---|---|
-| Velocity | `8` hạng mục (`32,5` giờ khả năng nhất; `8/8` của milestone) | `15` hạng mục (`76,0` giờ khả năng nhất) |
+| Velocity | `8` hạng mục, `32,5` giờ khả năng nhất | `15` hạng mục, `76,0` giờ khả năng nhất |
 | Cycle time trung bình | `23,0` ngày (`n = 8`) | `7,5` ngày (`n = 15`) |
-| Sai số ước lượng | `−67%` (`10,8 / 32,5` giờ; `n = 8`) | `−38%` (`43,5 / 70,0` giờ; `n = 14`) |
-| Tỷ lệ chấp nhận PR tác tử lần đầu | `8/11` (`73%`; `n = 11`) | `5/16` (`31%`; `n = 16`) |
-| Tỷ trọng thẩm định | `60%` (`6,5 / 10,8` giờ công; `n = 12`) | `37%` (`16,3 / 43,5` giờ công; `n = 16`) |
-| Chi phí token | `0 đ` (`n = 12`) | `20.000 đ` (`n = 16`) |
+| Sai số ước lượng | `−65%` (`11,2 / 32,5` giờ, `n = 8`) | `−38%` (`43,5 / 70,0` giờ, `n = 14`) |
+| Tỷ lệ chấp nhận PR tác tử lần đầu | `9/12` (`75%`) | `5/16` (`31%`) |
+| Tỷ trọng thẩm định | `60%` (`6,7 / 11,2` giờ công, `n = 13`) | `37%` (`16,3 / 43,5` giờ công, `n = 16`) |
+| Chi phí token | `0 đ` (`n = 13`) | `20.000 đ` (`n = 16`) |
 
-**Xu hướng:** tỷ lệ PR tác tử đạt lần đầu tăng từ `31%` lên `73%`, nhưng sai số ước lượng xấu đi (`−38%` → `−67%`) và tỷ trọng thẩm định tăng (`37%` → `60%`). Phần lớn do giờ công khai báo thiếu: `PR #61`, `#63` không có mục Số liệu thực tế, nên `#60`, `#62` ghi `0` giờ. Velocity giảm (`15` → `8` hạng mục) vì Sprint 2 cam kết ít hơn, không phải vì trễ: milestone đóng đủ `8/8`. Cycle time tăng vì `#8`–`#11` được tạo từ `12/10`, lúc lập backlog, chứ không phải lúc bắt đầu làm.
+Tỷ lệ chấp nhận lần đầu tăng từ `31%` lên `75%`, tỷ trọng thẩm định tăng từ `37%` lên `60%` và sai số ước lượng tăng về độ lớn từ `38%` lên `65%`.
 
-> *Nguồn:* cột Sprint 2 lấy từ `ket-qua.md` do `scripts/kiem_goi.py` sinh ngày `26/11`. Cột Sprint 1 lấy từ `bao-cao/goi3-sprint1.md` mục 2.
+Nguồn Sprint 2 là `ket-qua.md` do `kiem_goi.py --goi 4` sinh từ dữ liệu GitHub chốt lúc `10:55 ngày 29/11/2026` (UTC+7). Cột Sprint 1 lấy theo [bản chốt Gói 3 ngày 15/11/2026](goi3-sprint1.md#2-sáu-con-số).
 
 ## 3. Quyết định và sự cố
 
-- **Sự cố `SC-05` (đợt 2) & [`QĐ-04`](../nhat-ky-quyet-dinh.md).** Phiếu `phieu-su-co/dot2_N02_SC-05.md` (`PR #61`, merge `26/11`) yêu cầu rút mốc bàn giao kho mã từ `20/12` về `06/12` (14 ngày), giữ phạm vi `F01`–`F07` và trần `110.000.000 đ`. `QĐ-04` đã vào Sổ NKQĐ trên `main` qua [PR #64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64), merge ngày `28/11/2026` tại commit `04fec77`. Cả nhóm (`N02-A`–`N02-E`) duyệt (`N02-B` xác nhận ngày `26/11`) và `N02-B` quyết định chọn **phương án A**, chuẩn bị hồi quy `#12` song song với viết README `#13`. Phần điều phối và làm lại dự kiến `6,33` giờ PERT, khoảng `950.000 đ` trong trần. Mốc mục tiêu gồm `N02-D` gửi kết quả hồi quy chậm nhất `04/12`, `N02-E` gửi kết quả thử README trên máy sạch chậm nhất `05/12` và `N02-B` nghiệm thu ngày `06/12`.
-- **[`QĐ-03`](../nhat-ky-quyet-dinh.md) (`SC-08`, đợt 1):** phương án A đã làm xong ở `#42` (`PR #54`, merge `25/11`). `AC05` thử lần 1 (`20/11`) chưa đạt. Lần 2 (`25/11`): một người ngoài nhóm khác hoàn tất luồng từ tạo chiến dịch đến công bố trong `01:50`, không cần trợ giúp, nên **đạt** `S3`. Người thử lần 2 được đưa sẵn nội dung để nhập.
-- **[`QĐ-02`](../nhat-ky-quyet-dinh.md):** đã điền `Kết quả thực tế` (`PR #63`, merge `25/11`): `PR #43` sửa phân quyền, merge `14/11`, test `Hm1IntegrationTest` `15/15`.
-- **Cần hỗ trợ:** nhờ giảng viên xác nhận cách nhóm hiểu "ngày ra mắt" trong `SC-05` là mốc bàn giao kho mã `20/12` (phiếu, mục "Chỗ không đủ dữ liệu").
+- **[SC-05](../phieu-su-co/dot2_N02_SC-05.md) và [QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2).** Nhóm duyệt phương án A, `N02-B` quyết định chuẩn bị hồi quy `#12` song song với README `#13`. Mục tiêu bàn giao `06/12`, sớm 14 ngày, giữ phạm vi và trần ngân sách. QĐ-04 vào `main` ngày `28/11` tại `04fec77`. [PR #64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64)
+- **[QĐ-03](../nhat-ky-quyet-dinh.md#qđ-03--xử-lý-sc-08-đợt-1).** `#42` đã merge qua PR #54. Lần thử AC05 thứ hai đạt S3 trong `01:50` với dữ liệu nhập có sẵn. **[QĐ-02](../nhat-ky-quyet-dinh.md#qđ-02--giữ-nguyên-lỗi-phân-quyền-hm3hm4-khi-khôi-phục-sprint-1-sửa-ở-pr-riêng)** đã ghi kết quả thực tế qua PR #63.
 
 ## 4. Retro ba dòng
 
-- **Điều làm tốt:** `#8`, `#10`, `#11` đóng trong `19–21/11`, sớm hơn lịch biểu Gói 3 (`#8` dự kiến `21–25/11`, `#10` `22–25/11`, `#11` `26–29/11`). Tỷ lệ PR tác tử đạt lần đầu tăng từ `31%` lên `73%`. Review bắt lỗi trước khi merge: `PR #50` vòng 2 thêm test tranh chấp snapshot; `PR #54` vòng 3 đồng bộ điều kiện công bố giữa HM3 và HM4. `AC05` không bị hiểu nới để ghi đạt: lần 1 ghi chưa đạt, nhóm sửa rồi thử lại với người khác.
-- **Điều chưa tốt:** `#9`, `#57` đã merge đủ mã nhưng phải đóng tay sau 1 ngày, do mô tả PR viết "Đóng #…" mà GitHub không tự đóng. `PR #61`, `#63` thiếu mục Số liệu thực tế nên sai số ước lượng bị kéo về `−67%`. Thân PR lệch log (`PR #54` ghi `Số vòng 1` tới vòng 3). Số phút của lần thử `AC05` thứ nhất ghi khác nhau giữa comment PR và `QĐ-03`. `PR #47` phải mở riêng để xoá email lọt vào log `PR #46`.
-- **Điều sẽ đổi ở Sprint 3** (B đề xuất ngày `26/11`, chờ họp retro xác nhận):
-  1. Ghi `Closes #<số>` trong mô tả PR và kiểm issue đã đóng ngay sau khi merge: `N02-B`.
-  2. Mọi PR đóng hạng mục điền đủ mục Số liệu thực tế, cập nhật sau mỗi vòng sửa: `N02-A`.
-  3. Chạy `kiem_goi.py` cục bộ 2 ngày trước hạn gói và báo mục chưa đạt cho nhóm: `N02-C`.
-  4. Ghi kết quả thử tay vào PR ngay sau khi thử; muốn sửa số thì thêm comment đính chính, không sửa comment cũ: `N02-D`, `N02-E`.
+- **Điều làm tốt.** `#8`, `#10`, `#11` đóng sớm hơn lịch Gói 3. Review giúp bổ sung kiểm thử ở PR #50 và sửa điều kiện công bố ở PR #54.
+- **Điều chưa tốt.** `#9` và `#57` phải đóng tay. Số liệu công còn thiếu ở PR #61/#63, số vòng và kết quả thử từng lệch giữa các bản ghi.
+- **Điều sẽ đổi.** `N02-B` dùng `Closes #` và kiểm tra issue sau merge. `N02-A` cập nhật giờ công sau mỗi vòng. `N02-C` chạy `kiem_goi` sớm. `N02-D` và `N02-E` ghi kết quả thử ngay vào PR.
 
-**Điều "sẽ đổi" của Sprint 1 đã làm tới đâu** (nguồn: `bao-cao/goi3-sprint1.md` mục 4; tình trạng đến `26/11`):
+**Theo dõi cải tiến Sprint 1.** Đã gắn đủ milestone, chạy kiểm gói sớm, kiểm lại AC02 và điền kết quả QĐ-02. Việc đồng bộ log và lịch biểu còn dở. [Chi tiết](#theo-dõi-cải-tiến-sprint-1)
+
+## Phần bổ sung
+
+### Chi tiết Sprint 2
+
+- Cam kết đầu sprint là `HM7`–`HM10` và `#42`, ước lượng `20 / 30 / 47` giờ. Ba hạng mục tài liệu phát sinh có tổng `2,5` giờ khả năng nhất. `#8` và `#11` đóng ngày `19/11`, `#10` ngày `21/11`, `#42`, `#57` và `#62` ngày `25/11`, `#9` và `#60` ngày `26/11`.
+- Velocity giảm từ `15` xuống `8` hạng mục. Sprint 2 đóng đủ cả 8 mục trong milestone. Cycle time tính từ ngày tạo issue, gồm `#8`–`#11` được tạo khi lập backlog ngày `12/10`. PR #61 và #63 thiếu số liệu thực tế, nên công của `#60` và `#62` được tính là `0` giờ trong Sổ Ước lượng.
+- Phiếu SC-05 vào kho qua PR #61 ngày `26/11`. QĐ-04 giữ phạm vi `F01`–`F07` và trần `110.000.000 đ`. Điều phối và làm lại dự kiến `6,33` giờ PERT, khoảng `950.000 đ`. Mốc mục tiêu là `N02-D` gửi kết quả hồi quy chậm nhất `04/12`, `N02-E` gửi kết quả thử README trên máy sạch chậm nhất `05/12` và `N02-B` nghiệm thu ngày `06/12`. Nhóm cần giảng viên xác nhận cách hiểu ngày ra mắt trong SC-05 là mốc bàn giao kho mã `20/12`.
+- Với QĐ-03, AC05 lần 1 ngày `20/11` chưa đạt. Lần 2 ngày `25/11`, một người ngoài nhóm khác hoàn tất luồng tạo chiến dịch đến công bố trong `01:50`, không cần trợ giúp. Với QĐ-02, PR #43 merge ngày `14/11` và `Hm1IntegrationTest` đạt `15/15`.
+- Các việc sẽ đổi ở Sprint 3 là đề xuất ngày `26/11` của `N02-B`, chờ họp Retro xác nhận. `N02-C` dự kiến chạy `kiem_goi` cục bộ trước hạn hai ngày và báo các mục chưa đạt. `N02-D` và `N02-E` bổ sung bình luận đính chính khi kết quả thử thay đổi.
+
+### Theo dõi cải tiến Sprint 1
+
+Nguồn là [Retro Gói 3](goi3-sprint1.md#4-retro-ba-dòng), đối chiếu tình trạng đến `26/11`.
 
 | Phụ trách | Điều sẽ đổi | Tình trạng |
 |---|---|---|
@@ -53,18 +59,18 @@ Nhóm `N02` · Đề tài: `ĐT-E3` Cổng thông tin cho chiến dịch tình n
 | `N02-D` | Chốt đồng bộ báo cáo/log sau mỗi đợt merge lớn; chạy `kiem_pr`/`kiem_goi` trước khi gửi review | Một phần: mọi PR đạt `kiem-pr`, nhưng thân `PR #54` lệch log tới vòng 3, sửa ngày `25/11` sau review |
 | `N02-E` | Sửa email ở `RegistrationRaceIntegrationTest.java:66`; kiểm mẫu log trước khi mở PR; thêm `#42` vào lịch biểu | Đã xoá email khỏi tệp test. `#42` chưa được thêm vào lịch biểu trên `main` (`goi3-sprint1.md` vẫn ghi "cập nhật ở Sprint 2") |
 
-## Phần bổ sung: Sổ rủi ro
+### Sổ rủi ro
 
 Xác suất và tác động xếp ba mức Thấp / Trung bình / Cao. Đánh giá ngày `26/11/2026`.
 
 | Mã | Rủi ro | Xác suất | Tác động | Ứng phó | Người theo dõi |
 |---|---|---|---|---|---|
-| R-01 | Nén tiến độ theo `SC-05` từ `20/12` về `06/12` trong khi giữ phạm vi và ngân sách. Sau khi các PR của `#9` đã merge, `QĐ-04` ước tính còn `18,67` giờ công gồm `#12`, `#13` và `6,33` giờ điều phối và làm lại | Cao | Cao | Làm theo `QĐ-04` phương án A; theo dõi mốc `04/12` (hồi quy), `05/12` (README), `06/12` (nghiệm thu); mốc nào có nguy cơ trễ thì báo `N02-B` để cân nhắc phương án B (tăng nguồn lực) hoặc C (thương lượng) | `N02-A` |
+| R-01 | Nén tiến độ theo `SC-05` từ `20/12` về `06/12` trong khi giữ phạm vi và ngân sách. Theo `QĐ-04`, nhu cầu ước tính còn `18,67` giờ công cho `#12`, `#13` và phần điều phối, làm lại (`6,33` giờ) | Cao | Cao | Đối chiếu nhu cầu với lịch khả dụng của D/E. Theo dõi mốc `04/12` (hồi quy), `05/12` (README), `06/12` (nghiệm thu). Nếu có nguy cơ trễ, báo `N02-B` để cân nhắc tăng nguồn lực hoặc thương lượng | `N02-A` |
 | R-02 | Phần còn lại của đường găng `HM11 → HM12` (`#12`, `#13`) chưa có PR và không có dự trữ sau khi rút mốc; một việc trễ làm trễ bàn giao | Trung bình | Cao | Mở PR `#12` sớm theo hợp đồng API đã merge; review PR đường găng trong ngày; `HM8`–`HM10` đã merge nên chỉ còn hai việc nối tiếp | `N02-B` |
 | R-03 | Người không chuyên tự nghĩ nội dung khi nhập sẽ chậm hơn lần thử `AC05` thứ 2 (`01:50`, có sẵn nội dung) và có thể vượt 3 phút | Thấp | Trung bình | Đưa mẫu nội dung chiến dịch, hoạt động, ca vào cẩm nang ở `#13`; thử README trên máy sạch với người ngoài nhóm trước `05/12` | `N02-D` |
 | R-04 | Tranh chỗ cuối hoặc gửi lặp tái phát khi đổi/huỷ ca (`F05`) và điểm danh (`F06`) trên cùng ca (lỗi L-21 từng trả HTTP `500`) | Thấp | Cao | Giữ `RegistrationRaceIntegrationTest` trong bộ test; thêm ca tranh chỗ khi đổi ca vào hồi quy `#12` | `N02-B` |
 | R-05 | Lộ dữ liệu cá nhân tình nguyện viên qua xuất danh sách, API công khai hoặc phân quyền sai (tiền lệ `#28`: thiếu kiểm đăng nhập, gán cứng quyền) | Trung bình | Cao | Test 403 cho mỗi endpoint mới; API công khai chỉ trả số liệu `PUBLISHED`; chạy `quet_rieng_tu()` trước khi gắn thẻ | `N02-A` |
-| R-06 | Giờ công khai báo thiếu làm sai các con số: `PR #61`, `#63` đã merge mà không có Số liệu thực tế nên `#60`, `#62` tính `0` giờ; tỷ trọng thẩm định Sprint 2 là `60%` | Cao | Trung bình | Từ Sprint 3, PR đóng hạng mục phải có đủ ô số liệu trước khi gửi review; người review chặn PR thiếu ô | `N02-A` |
+| R-06 | Khai thiếu giờ công làm lệch số liệu. PR #61 và #63 thiếu Số liệu thực tế nên `#60` và `#62` được tính `0` giờ. Sprint 2 ghi nhận `11,2 / 32,5` giờ, sai số `−65%`, tỷ trọng thẩm định `60%` | Cao | Trung bình | Từ Sprint 3, PR đóng hạng mục phải điền đủ số liệu trước khi gửi review và cập nhật sau mỗi vòng sửa | `N02-A` |
 | R-07 | Thư viện `xlsx` `0.18.5` dùng cho xuất XLSX (`src/fe/package.json`) là bản cũ, có thể có lỗ hổng đã công bố | Trung bình | Trung bình | Chạy `npm audit`; nếu có lỗ hổng, nâng phiên bản hoặc chỉ dùng chiều ghi tệp, không đọc tệp người dùng tải lên | `N02-E` |
 | R-08 | Người tiếp nhận không chạy được theo README: cổng `8080` có thể bị dịch vụ khác chiếm, test PostgreSQL nhúng cần thêm tham số `commons-lang3`, Playwright cần tải đúng phiên bản trình duyệt | Trung bình | Trung bình | Ghi cách đổi cổng, lệnh test đầy đủ và `npx playwright install` vào README; thử trên máy sạch trước `05/12` theo `QĐ-04` | `N02-E` |
 | R-09 | Hết hạn mức tác tử theo cửa sổ 5 giờ hoặc theo tuần khi dồn việc cuối sprint, nhất là khi lịch đã rút còn `06/12` | Trung bình | Trung bình | Chia việc tác tử đều; khi hết hạn mức chuyển sang việc làm tay; ghi token thật từng PR, đối chiếu trần `5.500.000 đ` | `N02-A` |
