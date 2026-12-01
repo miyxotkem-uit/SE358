@@ -13,6 +13,8 @@
     "docker:down": "docker compose down",
     "setup": "npm --prefix src/fe ci",
     "test:be": "node tools/maven.mjs test",
+    "test": "node tools/test-all.mjs",
+    "test:full": "node tools/test-all.mjs --e2e",
     "be:dev": "node tools/maven.mjs run",
     "test:bridge": "node tools/maven.mjs bridge"
   }
