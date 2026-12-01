@@ -1,0 +1,96 @@
+# Cẩm nang điều phối viên (không chuyên IT)
+
+Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ vận hành thường ngày trên giao diện web đã cấu hình sẵn: đăng nhập, chỉnh sửa nội dung chiến dịch, kiểm tra mục ảnh chiến dịch và xuất danh sách đăng ký ra tệp Excel (`.xlsx`).
+
+> **Yêu cầu tài khoản và phạm vi:**
+> - Cần tài khoản đang ở trạng thái hoạt động (`ACTIVE`) với vai trò **Điều phối viên** (`COORDINATOR`, đã được phân công vào chiến dịch cần thao tác) hoặc **Điều phối viên chính** (`PRIMARY_COORDINATOR`). Tài khoản tự đăng ký mới mặc định là **Tình nguyện viên** (`VOLUNTEER`), chưa vào được khu điều phối (`src/fe/src/features/campaign-management/management-access.ts`, `src/be/src/main/java/vn/edu/uit/se358/summercampaign/security/AccessService.java`).
+> - Mọi thao tác thực hiện hoàn toàn trên trình duyệt web, **không cần chỉnh sửa mã nguồn** và **không cần quyền quản trị nền tảng** (Render, Supabase Dashboard hay GitHub).
+
+---
+
+## 1. Đăng nhập vào hệ thống
+
+1. Mở trang chủ `/` hoặc truy cập trực tiếp `/dang-nhap` (hoặc bấm nút **`Đăng nhập`** trên thanh đầu trang). <!-- nguồn: src/fe/src/routes/paths.ts, src/fe/src/components/layout/SiteHeader.tsx -->
+2. Tại màn hình **`Chào bạn trở lại!`** (`/dang-nhap`), nhập thông tin vào hai ô: <!-- nguồn: src/fe/src/features/auth/LoginPage.tsx -->
+   - **`Email`** (ô gợi ý `Nhập email của bạn`)
+   - **`Mật khẩu`** (ô gợi ý `Nhập mật khẩu`)
+3. Bấm nút **`Đăng nhập`**. <!-- nguồn: src/fe/src/features/auth/LoginPage.tsx -->
+4. Sau khi đăng nhập thành công, thanh điều hướng trên đầu trang sẽ hiện mục **`Chiến dịch quản lý`** (với Điều phối viên chính) hoặc **`Chiến dịch được giao`** (với Điều phối viên) — cả hai dẫn tới `/dieu-phoi/chien-dich` (truy cập `/dieu-phoi` cũng tự chuyển về `/dieu-phoi/chien-dich`). <!-- nguồn: src/fe/src/features/permissions/navigation.ts, src/fe/src/routes/AppRoutes.tsx, src/fe/src/routes/paths.ts -->
+
+<!-- TODO N02-E: chèn ảnh/video -->
+
+---
+
+## 2. Chỉnh sửa nội dung chiến dịch
+
+1. Trên thanh điều hướng đầu trang, bấm **`Chiến dịch quản lý`** hoặc **`Chiến dịch được giao`** để mở danh sách tại `/dieu-phoi/chien-dich`. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignListPage.tsx, src/fe/src/features/campaign-management/management-access.ts -->
+2. Có thể lọc nhanh bằng ô **`Tìm chiến dịch`** (gợi ý `Tên, mã hoặc địa điểm`) hoặc danh sách chọn **`Trạng thái`** (`Tất cả trạng thái`, `Nháp`, `Đã công bố`, `Đã đóng đăng ký`). Tại thẻ chiến dịch cần sửa, bấm liên kết **`Thông tin`** để mở trang chi tiết `/dieu-phoi/chien-dich/:campaignId` (tiêu đề **`Thông tin chiến dịch`**). <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignListPage.tsx, src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/routes/paths.ts -->
+   - *Lưu ý nếu tạo mới từ đầu:* bấm **`Tạo chiến dịch`** (`/dieu-phoi/chien-dich/tao-moi`), điền thông tin và bấm **`Lưu nháp`**; chiến dịch sẽ ở trạng thái `Nháp – tình nguyện viên chưa thấy`, sau đó đi theo 3 bước hiển thị trên trang thông tin (**`Hoạt động`** → **`Ca tình nguyện`** → **`Xem trước & công bố`**). <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignListPage.tsx, src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaign-management/hm3/presentation.ts -->
+3. Tại trang **`Thông tin chiến dịch`** (`/dieu-phoi/chien-dich/:campaignId`), bấm nút **`Chỉnh sửa thông tin`** để vào màn hình **`Chỉnh sửa chiến dịch`** (`/dieu-phoi/chien-dich/:campaignId/chinh-sua`). <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/routes/paths.ts -->
+4. Trong khối **`Thông tin cơ bản`**, cập nhật các trường cần thiết: <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx -->
+   - **`Mã chiến dịch`** (bắt buộc `*`)
+   - **`Tên chiến dịch`** (bắt buộc `*`)
+   - **`Mô tả chiến dịch`**
+   - Trong khối **`Thời gian và địa điểm`**: **`Ngày bắt đầu`**, **`Ngày kết thúc`**, **`Địa điểm`** *(nếu chiến dịch đã đóng hoặc đã tới ngày bắt đầu, các trường thời gian và địa điểm sẽ khóa; vẫn sửa được **`Tên chiến dịch`** và **`Mô tả chiến dịch`**)*. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/be/src/main/java/vn/edu/uit/se358/summercampaign/repository/CoordinatorCampaignRepository.java -->
+5. Bấm nút **`Lưu thay đổi`** (hoặc bấm **`Hủy thay đổi`** nếu muốn bỏ chỉnh sửa). Hệ thống quay về `/dieu-phoi/chien-dich/:campaignId` và hiển thị thông báo trạng thái đã lưu. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaign-management/hm3/presentation.ts -->
+
+<!-- TODO N02-E: chèn ảnh/video -->
+
+---
+
+## 3. Đổi ảnh chiến dịch (và giới hạn hiện tại)
+
+1. Trên màn hình **`Chỉnh sửa chiến dịch`** (`/dieu-phoi/chien-dich/:campaignId/chinh-sua`) hoặc **`Tạo chiến dịch`** (`/dieu-phoi/chien-dich/tao-moi`), cột bên phải là khối **`Ảnh chiến dịch`**. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/components/shared/ImagePicker.tsx -->
+2. Bấm ô chọn tệp (`accept="image/*"`) để chọn một tệp ảnh từ máy tính; ảnh được hiển thị xem trước ngay trong khung bên trên (có thể bấm **`Bỏ ảnh đã chọn`** để chọn lại). <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx -->
+3. **Lưu ý trung thực về giới hạn kỹ thuật:** Phiên bản hiện tại **chưa hỗ trợ tải lên và lưu ảnh chiến dịch thật lên máy chủ/CSDL**. Ngay bên dưới ô chọn tệp, giao diện ghi rõ: *"Ảnh chọn trên máy chỉ để xem trước, chưa được tải lên hoặc lưu."* (`ImagePicker.tsx`). Khi bấm **`Lưu thay đổi`** hoặc **`Lưu nháp`**, `CampaignPage.tsx` chỉ gửi dữ liệu văn bản/ngày/địa điểm, không gửi tệp ảnh và bảng `campaigns` (`database/schema.sql`) chưa có cột lưu ảnh; các trang công khai hiện dùng bộ ảnh tĩnh theo mã chiến dịch trong `src/fe/src/features/campaigns/assets.ts`. Việc bổ sung lưu trữ ảnh thật được ghi nhận trong [`docs/ban-giao/backlog-con-lai.md`](backlog-con-lai.md). <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx, src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaigns/assets.ts, database/schema.sql -->
+
+<!-- TODO N02-E: chèn ảnh/video -->
+
+---
+
+## 4. Xuất danh sách đăng ký ra tệp `.xlsx`
+
+1. Từ trang **`Thông tin chiến dịch`** (`/dieu-phoi/chien-dich/:campaignId`), bấm tab **`Ca tình nguyện`** trên thanh điều hướng của chiến dịch để mở `/dieu-phoi/chien-dich/:campaignId/ca` (tiêu đề **`Ca tình nguyện`**). <!-- nguồn: src/fe/src/features/campaign-management/hm3/Hm3UI.tsx, src/fe/src/features/campaign-management/hm4/shifts/ShiftListPage.tsx, src/fe/src/routes/paths.ts -->
+2. Trên hàng nút hành động ở đầu trang **`Ca tình nguyện`**, bấm nút **`Danh sách đăng ký`** để mở `/dieu-phoi/chien-dich/:campaignId/dang-ky` (tiêu đề **`Danh sách đăng ký`**). <!-- nguồn: src/fe/src/features/campaign-management/hm4/shifts/ShiftListPage.tsx, src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx, src/fe/src/routes/paths.ts -->
+3. Ở ô chọn **`Phạm vi`** (`Chọn ca`), giữ mặc định **`Tất cả ca của chiến dịch`** hoặc chọn một ca cụ thể. <!-- nguồn: src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx -->
+   - *Lưu ý:* mỗi lần xuất tối đa `200` hàng (`CoordinatorRegistrationsService.java`). Nếu phạm vi vượt quá 200 đăng ký, hệ thống báo **`Phạm vi vượt giới hạn xuất`** và không cắt bớt âm thầm; hãy chọn từng ca để thu hẹp phạm vi. <!-- nguồn: src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx, src/be/src/main/java/vn/edu/uit/se358/summercampaign/service/CoordinatorRegistrationsService.java -->
+4. Khi có ít nhất 1 đăng ký trong bảng, bấm nút **`Xuất .xlsx`** ở góc phải đầu trang. Trình duyệt sẽ tải về tệp `dang-ky_<mã-chiến-dịch>_<thời-điểm>.xlsx` (tệp được tạo trực tiếp trên trình duyệt, không lưu lên máy chủ). <!-- nguồn: src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx, src/fe/src/lib/xlsx-export.ts -->
+
+<!-- TODO N02-E: chèn ảnh/video -->
+
+---
+
+## 5. Mẫu nội dung chiến dịch dùng để thử nghiệm (sao chép – dán)
+
+> Dữ liệu bên dưới là **dữ liệu mẫu tổng hợp**, không dùng tên, email hay thông tin cá nhân của người thật.
+
+| Trường trên biểu mẫu | Nội dung mẫu để sao chép |
+|---|---|
+| **`Mã chiến dịch`** | `TN-MAU-2027` |
+| **`Tên chiến dịch`** | `Chiến dịch Mùa Hè Xanh – Tuyến đường xanh (Mẫu)` |
+| **`Mô tả chiến dịch`** | `Chiến dịch mẫu phục vụ nghiệm thu bàn giao: dọn vệ sinh tuyến đường nội khu, trồng cây xanh và hỗ trợ điểm sinh hoạt cộng đồng cuối tuần tại địa bàn phường mẫu.` |
+| **`Ngày bắt đầu`** | `2027-07-10` |
+| **`Ngày kết thúc`** | `2027-07-20` |
+| **`Địa điểm`** | `Nhà Văn hóa Sinh viên, Khu đô thị ĐHQG (Địa điểm mẫu)` |
+
+*(Nếu thử thêm luồng tạo hoạt động và ca: **`Tên hoạt động`** = `Trồng cây và vệ sinh môi trường (Mẫu)`, **`Tên ca tình nguyện`** = `Ca Sáng Thứ Bảy (Mẫu)`, **`Địa điểm / điểm hẹn`** = `Cổng chính Nhà Văn hóa Sinh viên`, **`Sức chứa`** = `20`.)*
+
+---
+
+## 6. Cách đo ngưỡng hoàn thành "dưới 3 phút" (#13 AC02 / S3)
+
+- **Điều kiện chuẩn bị trước khi bấm giờ:**
+  - Người thử là điều phối viên tiếp nhận không chuyên IT (hoặc người ngoài nhóm chưa được hỗ trợ trực tiếp khi thao tác), đã được cấp sẵn tài khoản đúng quyền (`COORDINATOR` được phân công hoặc `PRIMARY_COORDINATOR`).
+  - Hệ thống đã chạy sẵn và có sẵn dữ liệu chiến dịch mẫu kèm ít nhất 1 lượt đăng ký để kiểm tra nút **`Xuất .xlsx`**.
+  - Mẫu nội dung ở Mục 5 được mở sẵn bên cạnh để tránh mất thời gian tự nghĩ văn bản (theo bài học từ rủi ro `R-03` trong `bao-cao/goi4-sprint2.md`).
+- **Mốc bắt đầu (`T_start`):** người thử đã đăng nhập sẵn và đang đứng tại trang chủ `/`; đồng hồ bắt đầu bấm khi người thử bấm mục điều hướng **`Chiến dịch quản lý`** / **`Chiến dịch được giao`**.
+- **Thứ tự thao tác trong khoảng thời gian đo:** sửa mô tả chiến dịch và bấm **`Lưu thay đổi`** → chọn một ảnh trong **`Ảnh chiến dịch`** (chỉ xem trước cục bộ, xem Mục 3) → xuất tệp ở **`Xuất .xlsx`**.
+- **Mốc kết thúc (`T_end`):** trình duyệt tải xuống xong tệp `.xlsx` từ nút **`Xuất .xlsx`**.
+- **Người bấm giờ:** một thành viên nhóm `N02` không phải người thử, dùng đồng hồ bấm giờ độc lập và không trợ giúp thao tác.
+- **Ngưỡng đạt:** tổng thời gian `T_end - T_start < 180 giây` (`3 phút`), thực hiện qua giao diện web mà không sửa mã nguồn và không cần quyền quản trị nền tảng.
+
+### Nhật ký đo thao tác
+
+| Ngày | Commit | Mã người thử | Mã người bấm giờ | Thời gian (giây) | Đạt/Không |
+|---|---|---|---|---|---|
+| | | | | | |
