@@ -71,6 +71,17 @@ Backend xác thực bằng JWT của Supabase Auth và luôn đối chiếu `rol
 5. **Thu hồi JWT và xóa dữ liệu dây chuyền:** thu hồi quyền/tạm khóa tài khoản có hiệu lực ở request API tiếp theo nhưng không tự hủy JWT đang còn hạn ở Supabase Auth; dữ liệu chiến dịch/ca/đăng ký dùng trạng thái hủy/thu hồi thay vì xóa dây chuyền (`database/DATABASE.md`).
 6. **Ngoài phạm vi ĐT-E3 (`bao-cao/goi2-ke-hoach.md`):** không bao gồm quyên góp/thanh toán trực tuyến, chứng nhận điện tử, danh sách chờ, điểm danh QR, SMS/email hàng loạt, ứng dụng di động, tuyển chọn nhiều vòng.
 
+### Kết quả kiểm thử ngày 2026-12-01
+
+Chạy trên nhánh `docs/hm12-ban-giao` tại commit `47e1d7c` (chỉ thêm tài liệu so với `main` `bdf7113`, không đổi mã). Đây là lần chạy riêng của N02-E, chưa phải lệnh chung của `#12`.
+
+| Bộ kiểm thử | Lệnh | Môi trường | Kết quả |
+|---|---|---|---|
+| FE đơn vị | `npm --prefix src/fe test` | Node trên máy, sau `npm --prefix src/fe ci` | 123 ca: 123 đạt, 0 hỏng, 0 bỏ qua |
+| FE build | `npm run fe:build` | Như trên | Đạt; cảnh báo một chunk lớn hơn 500 kB |
+| E2E (Playwright, chromium, 3 viewport) | `npm run test:e2e` (sau `npx playwright install chromium`) | Vite `127.0.0.1:5188`, auth mock | 181 đạt, thoát mã 0, 18,2 phút. Dòng tổng hợp số bỏ qua/flaky bị cắt khi lưu log; cần chạy lại để ghi đủ |
+| BE | `mvn -B test -Dtest.supabaseSchema=true -Dcommons-lang3.version=3.18.0` | Docker `maven:3.9-eclipse-temurin-21`, PostgreSQL nhúng | 83 ca: 70 đạt, 13 lỗi, 0 bỏ qua (`BUILD FAILURE`). Lỗi thấy được đều ở `PublicCampaignIntegrationTest`, cùng số lượng với ghi nhận trong `log-tac-tu/PR-50.md`; chưa xác minh nguyên nhân gốc |
+
 ---
 
 ## 5. Chi phí, giới hạn, người thanh toán Supabase/Render, đầu mối hỗ trợ
