@@ -68,9 +68,55 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 | Backend dừng ngay sau khi bật hoặc `Restarting (1)` | Xem `docker compose logs backend`; chạy `docker compose down -v && docker compose up -d --build` để xoá volume cũ và khởi tạo lại |
 | Mở `http://localhost:8080/` báo `HTTP 500 (No static resource .)` | Bình thường: Backend không phục vụ trang tĩnh ở `/`, hãy mở `http://localhost:8080/api/v1/public/campaigns` hoặc giao diện ở `http://localhost:5173` |
 
+### Yêu cầu máy sạch
+
+- **Git** và **Docker Desktop** (hoặc Docker Engine có **Docker Compose v2**) đang ở trạng thái *Engine running*; cơ sở dữ liệu dùng PostgreSQL 16 (`postgres:16-alpine`), cổng máy chủ mặc định `POSTGRES_PORT=5436`.
+- **Node.js `20.19+` hoặc `22.12+`** kèm `npm` (`src/fe/package.json` không khai báo trường `engines`, phiên bản theo yêu cầu của Vite).
+- **JDK 21** (`java.version=21` trong `src/be/pom.xml`; image Docker `eclipse-temurin:21`) và **Maven `3.9+`** (hoặc đặt `MAVEN_HOME`): **chỉ cần cài trên máy chủ khi chạy hoặc kiểm thử backend ngoài Docker**; nếu chỉ dựng hệ thống bằng `docker compose up -d --build` thì không cần cài Java hay Maven.
+
+### Đổi cổng backend 8080
+
+- **Chạy trực tiếp JAR hoặc `npm run be:dev`:** `src/be/src/main/resources/application.yml` dùng `server.port: ${PORT:8080}`, nên có thể đổi bằng biến môi trường `PORT` (ví dụ `PORT=9090`).
+- **Chạy bằng Docker Compose:** trong `docker-compose.yml`, ánh xạ cổng backend `"8080:8080"` được viết cứng (không có biến môi trường); muốn đổi cổng máy chủ khi chạy Docker phải sửa trực tiếp vế trái của dòng đó trong `docker-compose.yml` (ví dụ `"9090:8080"`).
+- **Frontend dev server (`src/fe/vite.config.ts`):** cấu hình `proxy: { "/api": "http://127.0.0.1:8080" }` đang viết cứng (không có biến môi trường); để đổi cổng đích của proxy `/api` cần sửa trực tiếp `src/fe/vite.config.ts`. Phương án thay thế ở frontend là đặt `VITE_API_BASE_URL` trong `src/fe/.env.local` (để trống = dùng cùng origin `/api/v1` qua proxy của Vite; lưu ý riêng tra cứu công khai trong `src/fe/src/features/campaigns/services/http-catalog-service.ts` dùng fallback `http://localhost:8080/api/v1` khi biến này rỗng).
+- **CORS khi khác origin:** nếu backend chạy ở origin khác với frontend, biến `CORS_ALLOWED_ORIGINS` của backend (mặc định `http://localhost:5173,http://127.0.0.1:5173`) phải bao gồm origin của frontend.
+- **Cổng PostgreSQL cục bộ:** đổi qua biến `POSTGRES_PORT` trong `.env` (mặc định `5436`).
+
 ### Kiểm thử
 
-Khung Sprint 0 kiểm tra bằng `npm --prefix src/fe run lint`, `npm run fe:build` và kiểm tra khởi chạy Flyway + gọi thử endpoint công khai qua Docker Compose. Từ Sprint 1, lệnh chạy kiểm thử tự động (`mvn -f src/be/pom.xml test`) và số ca đạt/hỏng được ghi tại đây.
+- **Backend (`src/be`):** chạy `npm run test:be` (gọi `mvn -B test` tại `src/be` qua `tools/maven.mjs`; yêu cầu JDK 21+ và Maven 3.9+ trên máy chủ hoặc `MAVEN_HOME`). Các bài kiểm thử tích hợp dùng PostgreSQL nhúng (`io.zonky.test:embedded-postgres`), không kết nối Supabase cloud. Schema mặc định là `../../database/schema.sql` (tính từ `src/be`); có thể ghi đè bằng `-Dtest.schema=<đường dẫn>` (đường dẫn tính tương đối từ `src/be`). Cờ `-Dtest.supabaseSchema=true` tạo thêm các role kiểu Supabase và `auth.users` trên cùng PostgreSQL nhúng; các lớp `PublicCampaignAggregateIntegrationTest` và `RegistrationRaceIntegrationTest` sẽ bị bỏ qua (`Assumptions`) nếu không bật cờ này. Lệnh chạy từ gốc kho (theo `log-tac-tu/PR-50.md`):
+  ```bash
+  mvn -f src/be/pom.xml -B test -Dtest.supabaseSchema=true -Dcommons-lang3.version=3.18.0
+  ```
+  *(Lưu ý theo `log-tac-tu/PR-50.md`: trên `main`, mọi test BE đều lỗi `NoSuchMethodError` do `embedded-postgres` kéo `commons-compress` 1.28 nếu không truyền `-Dcommons-lang3.version=3.18.0`; ngoài ra `PR-50` ghi nhận `PublicCampaignIntegrationTest` có `13` lỗi nạp context cũng lỗi trên `main`.)*
+- **Frontend đơn vị:**
+  ```bash
+  npm --prefix src/fe test
+  npm --prefix src/fe run lint
+  npm --prefix src/fe run test:types
+  npm run fe:build
+  ```
+- **Frontend E2E (Playwright):** `src/fe/playwright.config.ts` dùng trình duyệt `chromium`, khởi động Vite tại `127.0.0.1:5188` với chế độ auth mock (có thể trỏ tới máy chủ ngoài qua biến `PLAYWRIGHT_BASE_URL`):
+  ```bash
+  cd src/fe && npx playwright install chromium
+  npm run test:e2e
+  ```
+
+### Một lệnh chạy toàn bộ kiểm thử
+
+Chờ #12 (N02-D).
+
+### Thử trên máy sạch
+
+| Ngày | Commit | Mã người thử | Thời gian | Phản hồi |
+|---|---|---|---|---|
+| | | | | |
+
+## Tài liệu bàn giao
+
+- [Cẩm nang điều phối viên](docs/ban-giao/cam-nang-dieu-phoi-vien.md) — hướng dẫn thao tác thường ngày cho điều phối viên không chuyên IT và cách đo mốc dưới 3 phút.
+- [Hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) — địa chỉ hệ thống, phân quyền theo vai trò, xử lý sự cố, giới hạn, rủi ro thư viện, khung chi phí/backup-restore và đối chiếu mức tối thiểu môn học với MVP 7 tính năng.
+- [Backlog còn lại (Gói 6)](docs/ban-giao/backlog-con-lai.md) — các hạng mục mở và tồn đọng thực tế sau bàn giao.
 
 ## Quy trình của kho (Kho mẫu SE358)
 
