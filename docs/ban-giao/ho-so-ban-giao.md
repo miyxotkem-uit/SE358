@@ -1,0 +1,139 @@
+# Hồ sơ bàn giao hệ thống (Gói 6 · #13)
+
+Hồ sơ tổng hợp thông tin vận hành, phân quyền, xử lý sự cố, giới hạn kỹ thuật, rủi ro thư viện, khung chi phí/sao lưu và đối chiếu hoàn thành cho **Cổng thông tin chiến dịch tình nguyện mùa hè (N02 · ĐT-E3)**.
+
+---
+
+## 1. Địa chỉ hệ thống
+
+### Môi trường triển khai (Supabase / Render)
+
+- **Địa chỉ giao diện triển khai (Production/Staging FE):** chưa có (không có URL triển khai thật trong kho mã nguồn).
+- **Địa chỉ Backend API triển khai (Render):** chưa có (các tệp `src/fe/.env.example`, `src/fe/src/services/config.ts` chỉ có chuỗi giữ chỗ).
+- **Dự án Supabase (Auth + PostgreSQL):** chưa có (các tệp `.env.example`, `src/be/.env.example`, `src/fe/.env.example`, `src/be/src/main/resources/application.yml` chỉ có URL mẫu giữ chỗ `your-project.supabase.co` / `example.supabase.co`).
+- **Người giữ tài khoản hạ tầng sau bàn giao:** Chưa có người nhận (chờ `N02-C` cập nhật).
+
+### Môi trường chạy cục bộ (`docker-compose.yml` & Vite)
+
+| Thành phần | Địa chỉ / Cổng mặc định | Ghi chú từ cấu hình kho |
+|---|---|---|
+| Giao diện web (Vite dev) | `http://localhost:5173` (hoặc `http://127.0.0.1:5173`) | Proxy `/api` trỏ tới `http://127.0.0.1:8080` (`src/fe/vite.config.ts`) |
+| Giao diện E2E (Playwright) | `http://127.0.0.1:5188` | Dùng khi chạy `npm run test:e2e` với mock auth (`src/fe/playwright.config.ts`) |
+| Backend API (Spring Boot) | `http://localhost:8080/api/v1/...` | Kiểm tra nhanh: `GET http://localhost:8080/api/v1/public/campaigns`; mở `/` trả `HTTP 500` vì không phục vụ trang tĩnh |
+| PostgreSQL 16 (Docker) | `localhost:5436` (DB `summer_campaign_db`) | Đổi qua biến `POSTGRES_PORT` (`docker-compose.yml`, `.env.example`) |
+
+Các nhóm đường dẫn chính trên giao diện (`src/fe/src/routes/paths.ts`):
+- **Công khai:** `/`, `/chien-dich`, `/chien-dich/:campaignId`, `/chien-dich/:campaignId/bao-cao`
+- **Tài khoản & TNV:** `/dang-nhap`, `/dang-ky`, `/xac-thuc-email`, `/tai-khoan/callback`, `/quen-mat-khau`, `/dat-lai-mat-khau`, `/chien-dich/:campaignId/ca/:shiftId/dang-ky`, `/lich-ca-nhan`
+- **Khu điều phối:** `/dieu-phoi/chien-dich`, `/dieu-phoi/phan-quyen`, `/dieu-phoi/chien-dich/:campaignId`, `/dieu-phoi/chien-dich/:campaignId/chinh-sua`, `/dieu-phoi/chien-dich/:campaignId/hoat-dong`, `/dieu-phoi/chien-dich/:campaignId/ca`, `/dieu-phoi/chien-dich/:campaignId/dang-ky`, `/dieu-phoi/chien-dich/:campaignId/ca/:shiftId/diem-danh`, `/dieu-phoi/chien-dich/:campaignId/bao-cao`
+
+---
+
+## 2. Quyền tài khoản theo vai trò
+
+Backend xác thực bằng JWT của Supabase Auth và luôn đối chiếu `role`, `status` và phân công hiện hành trực tiếp trong PostgreSQL ở mỗi yêu cầu — không tin `role` trong JWT metadata hay dữ liệu quyền do client tự gửi (`PermissionService.java`, `AccessService.java`, `SecurityConfig.java`). Trên frontend, `management-access.ts`, `navigation.ts` và `PermissionGate.tsx` chỉ hiển thị/chặn giao diện theo `/api/v1/coordinator/permissions/context`.
+
+| Vai trò & Trạng thái | Phạm vi đường dẫn & chức năng được phép | Phạm vi bị chặn / Ràng buộc bảo vệ |
+|---|---|---|
+| **Khách vãng lai** (chưa đăng nhập) | - `GET /api/v1/public/**`: xem danh sách/chi tiết chiến dịch `PUBLISHED` hoặc `CLOSED`, xem snapshot báo cáo `PUBLISHED` (`/chien-dich/:campaignId/bao-cao`). | - Không xem được chiến dịch `DRAFT`, báo cáo `DRAFT`/`WITHDRAWN`, hồ sơ cá nhân hay danh sách đăng ký.<br>- Vào `/dieu-phoi/...` bị `ManagementGuard` chuyển về `/dang-nhap`; vào `/dieu-phoi/phan-quyen` bị `PermissionGate` chặn. |
+| **Tình nguyện viên** (`VOLUNTEER`, `ACTIVE`) *(mặc định khi tự đăng ký)* | - Xem/sửa hồ sơ cá nhân (`GET/PUT /api/v1/me`, `POST /api/v1/me/onboarding`).<br>- Đăng ký ca, xem `/lich-ca-nhan`, đổi ca cùng chiến dịch, hủy đăng ký trước hạn (`ParticipationController.java`).<br>- Đọc `GET /api/v1/coordinator/permissions/context` (`createCampaign=false`, `managedCampaignIds=[]`). | - Bị trả `403 FORBIDDEN` khi gọi mọi API khu điều phối, điểm danh, danh sách đăng ký điều phối, báo cáo nội bộ và phân quyền.<br>- Trên FE không thấy mục điều phối và bị `managementAccess` / `PermissionGate` chặn. |
+| **Điều phối viên** (`COORDINATOR`, `ACTIVE`) | - Toàn bộ quyền người dùng `ACTIVE` cá nhân.<br>- Tạo chiến dịch mới (`createCampaign=true` theo quyết định L-06; `CoordinatorCampaignRepository.createCampaign` tự thêm phân công cho chính người tạo).<br>- Trong các chiến dịch được phân công (`coordinator_assignments`): xem/sửa chiến dịch, tạo/sửa hoạt động, tạo/sửa/hủy ca, công bố/đóng nhận đăng ký, xem/xuất danh sách đăng ký, điểm danh/chốt/mở lại điểm danh, xem/tạo nháp/công bố/thu hồi báo cáo. | - Truy cập chiến dịch không có trong `coordinator_assignments` bị `AccessService.campaign` chặn `403 FORBIDDEN`.<br>- Không truy cập được `/dieu-phoi/phan-quyen` và các API `snapshot`, đổi vai trò, khóa tài khoản, giao/thu hồi phân công (`AccessService.primary()`). |
+| **Điều phối viên chính** (`PRIMARY_COORDINATOR`, `ACTIVE`) | - Toàn quyền quản lý nghiệp vụ trên **tất cả** chiến dịch (không cần phân công từng chiến dịch).<br>- Quản trị điều phối tại `/dieu-phoi/phan-quyen`: xem `snapshot` toàn hệ thống, đổi vai trò (`VOLUNTEER` / `COORDINATOR` / `PRIMARY_COORDINATOR`), tạm khóa/kích hoạt tài khoản (`ACTIVE` / `INACTIVE`), giao và thu hồi phân công cho `COORDINATOR` đang `ACTIVE`. | - **Bảo vệ người cuối cùng (`LAST_PRIMARY`):** không thể hạ vai trò hoặc tạm khóa người `PRIMARY_COORDINATOR` `ACTIVE` cuối cùng (khóa advisory `35801` + kiểm tra lại trong transaction).<br>- Đổi vai trò khác `COORDINATOR` hoặc đặt `INACTIVE` tự động xóa mọi phân công hiện tại; kích hoạt lại không tự khôi phục phân công cũ. |
+| **Tài khoản tạm khóa** (`INACTIVE`, mọi vai trò) | - Không có quyền nghiệp vụ; chỉ đăng xuất khỏi phiên hiện tại ở phía Supabase Auth. | - `AccessService.current()` trả `403 ACCOUNT_INACTIVE` ở mọi API cần xác thực, có hiệu lực từ yêu cầu kế tiếp ngay cả khi JWT cũ chưa hết hạn. |
+
+*(Nguồn: `src/be/.../service/PermissionService.java`, `src/be/.../security/AccessService.java`, `src/be/.../config/SecurityConfig.java`, `src/be/.../repository/CoordinatorCampaignRepository.java`, `src/be/.../controller/*`, `src/fe/src/features/campaign-management/management-access.ts`, `src/fe/src/features/permissions/navigation.ts`, `src/fe/src/features/permissions/PermissionGate.tsx`.)*
+
+---
+
+## 3. Xử lý sự cố thường gặp
+
+| Hiện tượng | Nguyên nhân thường gặp | Cách xử lý | Nguồn |
+|---|---|---|---|
+| Cổng `5436`, `8080` hoặc `5173` đang bận | Có dịch vụ khác trên máy đang dùng cổng | Tắt dịch vụ chiếm cổng, hoặc đổi `POSTGRES_PORT` trong `.env` / đổi cổng backend theo mục *Đổi cổng backend 8080* trong `README.md` | `README.md` |
+| `docker compose` báo lỗi không kết nối daemon (`dockerDesktopLinuxEngine`) | Docker Desktop chưa khởi động | Mở **Docker Desktop**, chờ trạng thái *Engine running* rồi chạy lại | `README.md` |
+| Container `backend` dừng ngay hoặc `Restarting (1)` | Lỗi khởi tạo DB/volume cũ | Xem `docker compose logs backend`; nếu cần tạo lại từ đầu chạy `docker compose down -v && docker compose up -d --build` | `README.md` |
+| Mở `http://localhost:8080/` báo `HTTP 500 (No static resource .)` | Backend chỉ phục vụ API `/api/v1/...` | Mở `http://localhost:8080/api/v1/public/campaigns` để kiểm tra API, hoặc mở giao diện ở `http://localhost:5173` | `README.md` |
+| Liên kết xác thực email / đặt lại mật khẩu báo `otp_expired` hoặc `flow_state_expired` | Mở link khác origin (`localhost` vs `127.0.0.1`) hoặc mất PKCE verifier | Mở liên kết trên đúng trình duyệt/origin đã yêu cầu; hoặc đăng nhập lại bằng email/mật khẩu, hay yêu cầu liên kết đặt lại mật khẩu mới | `docs/HM1-INTEGRATION.md`, `LoginPage.tsx` |
+| Sau đăng nhập báo `PROFILE_NOT_FOUND` | Chưa có bản ghi trong `profiles` khớp `auth.users` | Kiểm tra trigger đồng bộ hồ sơ (migration V3) trên PostgreSQL Supabase | `AccessService.java`, `docs/HM1-INTEGRATION.md` |
+| Tài khoản báo `ACCOUNT_INACTIVE` | Tài khoản đã bị tạm khóa | Liên hệ Điều phối viên chính kiểm tra và kích hoạt lại tại `/dieu-phoi/phan-quyen` | `AccessService.java`, `PermissionsPage.tsx` |
+| Điều phối viên bấm **Lưu nháp** tưởng đã công bố, hoặc không thấy nút công bố | Hiểu nhầm trạng thái F02 | Chiến dịch `Nháp – tình nguyện viên chưa thấy` cần đủ **Hoạt động** + **Ca tình nguyện** hợp lệ chưa bắt đầu, sau đó bấm **`Xem trước & công bố`** ngay trên trang chiến dịch; **`Đóng nhận đăng ký`** chỉ chặn đăng ký mới | `phieu-su-co/dot1_N02_SC-08.md`, `CampaignPage.tsx` |
+| Gặp lỗi `STALE_VERSION` / `STALE` hoặc mất mạng khi gửi lệnh | Có người khác vừa cập nhật hoặc mất phản hồi HTTP | Bấm **`Tải bản mới`** / **`Tải trạng thái mới`** nếu xung đột phiên bản; bấm **`Kiểm tra kết quả`** / **`Gửi lại cùng thao tác`** nếu chưa rõ kết quả (giữ nguyên `Idempotency-Key`) | `CampaignPage.tsx`, `LifecyclePage.tsx`, `PermissionsPage.tsx` |
+| Chạy test BE báo `NoSuchMethodError` ở `commons-compress` | Xung đột phụ thuộc của `embedded-postgres` | Thêm tham số `-Dcommons-lang3.version=3.18.0` vào lệnh `mvn` | `docs/bien-ban-kiem-lai-7-ac02.md`, `log-tac-tu/PR-50.md` |
+
+---
+
+## 4. Giới hạn đã biết
+
+1. **Chưa lưu ảnh chiến dịch thật lên máy chủ:** `ImagePicker` chỉ xem trước ảnh ở trình duyệt (`CampaignPage.tsx` không gửi tệp ảnh lên API, bảng `campaigns` trong `database/schema.sql` chưa có cột ảnh, trang công khai dùng ảnh tĩnh theo mã trong `src/fe/src/features/campaigns/assets.ts`).
+2. **Giới hạn xuất danh sách đăng ký (HM7):** `CoordinatorRegistrationsService.java` giới hạn tối đa `200` dòng mỗi lần truy vấn/xuất (`EXPORT_LIMIT = 200`); chiến dịch đông hơn 200 lượt phải lọc từng ca.
+3. **Cấu hình đổi cổng còn viết cứng một phần:** `docker-compose.yml` viết cứng `"8080:8080"`; `src/fe/vite.config.ts` viết cứng proxy `/api` tới `http://127.0.0.1:8080`; `src/fe/src/features/campaigns/services/http-catalog-service.ts` fallback về `http://localhost:8080/api/v1` khi `VITE_API_BASE_URL` trống.
+4. **Chế độ kiểm thử backend và hồi quy:** `PublicCampaignAggregateIntegrationTest` và `RegistrationRaceIntegrationTest` bị bỏ qua nếu thiếu `-Dtest.supabaseSchema=true`; trên `main` từng ghi nhận cần `-Dcommons-lang3.version=3.18.0` để tránh `NoSuchMethodError` và có 13 lỗi nạp context ở `PublicCampaignIntegrationTest` (`log-tac-tu/PR-50.md`). Hiện chưa có lệnh duy nhất chạy toàn bộ kiểm thử (chờ `#12`).
+5. **Thu hồi JWT và xóa dữ liệu dây chuyền:** thu hồi quyền/tạm khóa tài khoản có hiệu lực ở request API tiếp theo nhưng không tự hủy JWT đang còn hạn ở Supabase Auth; dữ liệu chiến dịch/ca/đăng ký dùng trạng thái hủy/thu hồi thay vì xóa dây chuyền (`database/DATABASE.md`).
+6. **Ngoài phạm vi ĐT-E3 (`bao-cao/goi2-ke-hoach.md`):** không bao gồm quyên góp/thanh toán trực tuyến, chứng nhận điện tử, danh sách chờ, điểm danh QR, SMS/email hàng loạt, ứng dụng di động, tuyển chọn nhiều vòng.
+
+---
+
+## 5. Chi phí, giới hạn, người thanh toán Supabase/Render, đầu mối hỗ trợ
+
+> *Phương án dự kiến trong `bao-cao/goi2-ke-hoach.md` mục 1.4:* Render Starter (7 USD) + Supabase Pro (25 USD) = 32 USD/tháng (~832.000 đ/tháng theo tỷ giá giả định 26.000 đ/USD tra ngày 19/10/2026), mục tiêu S4 dưới `1.000.000 đ/tháng`. Mục thông tin vận hành thật dưới đây **Chờ N02-C** điền và chốt người tiếp nhận.
+
+| Hạng mục | Nội dung / Giới hạn | Người phụ trách / Tiếp nhận | Trạng thái |
+|---|---|---|---|
+| Tài khoản & gói dịch vụ Supabase | *(ghi gói Free/Pro, hạn mức DB/Auth/MAU thực tế)* | Chưa có người nhận | Chờ N02-C |
+| Tài khoản & gói dịch vụ Render | *(ghi gói Free/Starter, sleep/RAM/bandwidth thực tế)* | Chưa có người nhận | Chờ N02-C |
+| Người thanh toán Supabase / Render | *(ghi thông tin vai trò thanh toán, không ghi số thẻ/khóa)* | Chưa có người nhận | Chờ N02-C |
+| Hóa đơn tháng đầu & chi phí phát sinh | *(đối chiếu mục tiêu `< 1.000.000 đ/tháng`)* | Chưa có người nhận | Chờ N02-C |
+| Đầu mối hỗ trợ kỹ thuật sau bàn giao | *(ghi kênh liên hệ/vai trò trực sự cố, không ghi email/SĐT cá nhân vào kho công khai)* | Chưa có người nhận | Chờ N02-C |
+
+---
+
+## 6. Backup/restore (khung diễn tập #13 AC04)
+
+> Việc sao lưu và khôi phục do **người phụ trách kỹ thuật** thực hiện, không yêu cầu điều phối viên không chuyên IT tự quản trị máy chủ. Bảng dưới đây là khung chờ `N02-A` thực hiện diễn tập trên dữ liệu thử và ghi kết quả thật.
+
+| Phần | Nội dung cần ghi khi diễn tập | Người thực hiện | Trạng thái |
+|---|---|---|---|
+| **Lệnh backup / restore** | *(ghi lệnh `pg_dump` / `pg_restore` hoặc thao tác snapshot trên PostgreSQL thử)* | `N02-A` (kỹ thuật) · Tiếp nhận lâu dài: Chưa có người nhận | Chờ N02-A |
+| **Log diễn tập khôi phục** | *(ghi ngày, commit/môi trường thử, thời lượng và log thoát lệnh)* | `N02-A` | Chờ N02-A |
+| **Dữ liệu kiểm sau khôi phục** | *(ghi số lượng bản ghi đối chiếu trước/sau restore ở `campaigns`, `shifts`, `registrations`, `attendances`, `report_snapshots`)* | `N02-A` | Chờ N02-A |
+
+---
+
+## 7. Rủi ro thư viện
+
+Kết quả chạy `npm audit` trong `src/fe` (ngày `2026-12-01`):
+- **Tổng số cảnh báo ở `src/fe`:** `25` lỗ hổng (`1` critical, `9` high, `15` moderate).
+- **Trọng tâm thư viện xuất Excel (`xlsx`):**
+  - Phiên bản đang khóa cứng trong `src/fe/package.json`: `xlsx` `0.18.5`, mức độ `high`.
+  - Hai khuyến cáo liên quan: `GHSA-4r6h-8v6p-xvw6` (*Prototype Pollution*, ảnh hưởng `< 0.19.3`) và `GHSA-5pgg-2g8v-p4x9` (*ReDoS*, ảnh hưởng `< 0.20.2`).
+  - Trạng thái khắc phục: `fixAvailable: false` — phiên bản mới nhất trên npm registry vẫn là `0.18.5`, các bản đã vá chưa được phát hành trên npm.
+- **Biện pháp giảm thiểu hiện tại (`src/fe/src/lib/xlsx-export.ts`, rủi ro `R-07`):** hệ thống **chỉ dùng `xlsx` ở chiều ghi/xuất tệp** trên trình duyệt (`write`), không nhận hay đọc tệp `.xlsx` do người dùng tải lên; toàn bộ ô văn bản ghi theo kiểu chuỗi `t: "s"` và không gán công thức `f` để chặn CSV/formula injection.
+- **Phụ thuộc công cụ phát triển khác:** `docs/HM1-INTEGRATION.md` cũng từng ghi nhận cảnh báo ở chuỗi `shadcn` / `ts-morph` / `glob` trong `devDependencies` (cần cập nhật có kiểm tra tương thích trong PR riêng).
+
+---
+
+## 8. Đối chiếu mức tối thiểu môn học và MVP 7 tính năng
+
+Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.2 và mục 1.5, tiêu chí `S1`):
+1. **Mức tối thiểu môn học (`S1`):** tối thiểu **4 tính năng** có hành vi thật ở Gói 6 (trong khung 5–8 tính năng của môn học).
+2. **Mức hoàn thành MVP 7 tính năng (`F01`–`F07`):** toàn bộ 7 tính năng người dùng thấy được (`HM1`–`HM10`) cùng hạ tầng khởi đầu (`HM0`), hồi quy tích hợp (`HM11 #12`) và bàn giao (`HM12 #13`).
+
+| Hạng mục | Tính năng / Phạm vi | Trạng thái Issue | Milestone | Ghi chú thực tế đối chiếu |
+|---|---|---|---|---|
+| `#1` `HM0` | Khung dự án, cấu hình môi trường, CI | `CLOSED` | Sprint 1 | Khung FE/BE/Docker Compose hoạt động |
+| `#2` `HM1` | `F01` Đăng ký và đăng nhập | `CLOSED` | Sprint 1 | Supabase Auth + JWT + `/api/v1/me` |
+| `#3` `HM2` | `F01` Phân quyền tình nguyện viên và điều phối viên | `CLOSED` | Sprint 1 | `PRIMARY_COORDINATOR`, `COORDINATOR`, `VOLUNTEER`, lock `35801` |
+| `#4` `HM3` | `F02` Quản lý chiến dịch và hoạt động | `CLOSED` | Sprint 1 | Kèm `#42` sửa trải nghiệm F02 (`CLOSED`, Sprint 2); ảnh chỉ xem trước cục bộ |
+| `#5` `HM4` | `F02` Quản lý và công bố ca hoạt động | `CLOSED` | Sprint 1 | Kèm `#31` đưa màn quản lý ca qua API BE (`CLOSED`, Sprint 1) |
+| `#6` `HM5` | `F03` Tra cứu và lọc cơ hội tình nguyện | `CLOSED` | Sprint 1 | Công khai không cần đăng nhập |
+| `#7` `HM6` | `F04` Đăng ký ca và xác nhận chỗ an toàn | `CLOSED` | Sprint 1 | Kèm `#44` sửa lỗi 500 tranh chỗ cuối và `#57` kiểm lại AC02 (`CLOSED`) |
+| `#8` `HM7` | `F04` Điều phối viên xem và xuất danh sách đăng ký | `CLOSED` | Sprint 2 | Xuất `.xlsx`, giới hạn `200` hàng/lần |
+| `#9` `HM8` | `F05` Xem lịch, đổi và hủy ca | `CLOSED` | Sprint 2 | Đổi/hủy trong transaction với `Idempotency-Key` |
+| `#10` `HM9` | `F06` Điểm danh, chốt và mở lại theo ca | `CLOSED` | Sprint 2 | Ghi, sửa có lý do, chốt và mở lại ca |
+| `#11` `HM10` | `F07` Tổng hợp, xuất và công bố số liệu chiến dịch | `CLOSED` | Sprint 2 | Snapshot `DRAFT`/`PUBLISHED`/`WITHDRAWN` + báo cáo công khai |
+| `#12` `HM11` | Hồi quy tích hợp F01–F07 và các tình huống cạnh tranh | `OPEN` | Sprint 3 | Chưa hoàn tất lệnh chạy toàn bộ kiểm thử và biên bản hồi quy Gói 5/6 |
+| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | Đang hoàn thiện tài liệu; chờ thử máy sạch, cẩm nang, chi phí (`N02-C`), backup (`N02-A`), rồi mới gắn `goi-6` |
+
+**Kết luận đối chiếu:**
+- **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; kết luận "đạt S1" chỉ chốt sau hồi quy #12 trên bản phát hành.
+- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#12 HM11` (hồi quy tích hợp toàn bộ F01–F07 + một lệnh kiểm thử) và các bước kiểm chứng thực địa của `#13 HM12` (chạy thử máy sạch, đo cẩm nang `< 3 phút`, thông tin chi phí/vận hành thật từ `N02-C`, diễn tập backup/restore từ `N02-A`) vẫn đang mở trước khi con người phát hành thẻ `goi-6`.
