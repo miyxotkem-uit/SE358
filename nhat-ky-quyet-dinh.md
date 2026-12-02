@@ -177,3 +177,41 @@ Sau khi loại 7,83 giờ của #9, nhu cầu lập kế hoạch còn **18,67 gi
 ### Kết quả thực tế (điền ở Gói 5)
 
 Chờ kết quả hồi quy, chạy thử và nghiệm thu để đối chiếu ngày bàn giao, phạm vi, giờ công và chi phí với kế hoạch đã duyệt.
+
+## QĐ-05 · Xử lý SC-04 (đợt 3)
+
+**Dự thảo cho cuộc họp trước hạn 04/12/2026.** N02-C chủ trì, N02-E được phân công review. [Phiếu SC-04](phieu-su-co/dot3_N02_SC-04.md) · [Log sinh phiếu](log-tac-tu/phieu-dot3.md)
+
+### Phân tích tác động có số liệu
+
+Trong mô phỏng, giá Supabase tăng gấp đôi từ tháng 01/2027. Phép tính dưới đây dùng dự toán ngày 19/10 và tỷ giá kế hoạch 26.000 đ/USD. S4 yêu cầu tổng hóa đơn vận hành **dưới 1.000.000 đ/tháng**. [Kế hoạch dự án, mục 1.4 và S4](bao-cao/goi2-ke-hoach.md)
+
+| Phí dự toán | Trước tăng, mỗi tháng | Nếu ở lại, mỗi tháng | Nếu ở lại, 12 tháng chịu giá mới |
+|---|---:|---:|---:|
+| Supabase | 650.000 đ (25 USD) | 1.300.000 đ (50 USD) | 15.600.000 đ |
+| Render | 182.000 đ (7 USD) | 182.000 đ | 2.184.000 đ |
+| **Tổng** | **832.000 đ** | **1.482.000 đ** | **17.784.000 đ** |
+
+Riêng hai dịch vụ đã vượt mốc S4 **482.000 đ/tháng**. So với 9.984.000 đ cho 12 tháng theo giá cũ, phần tăng là 7.800.000 đ. Các số này chưa gồm tên miền, thuế, phí vượt hạn mức hoặc công vận hành. Gói thực dùng và hóa đơn còn chờ đối chiếu.
+
+QĐ-04 đặt mục tiêu nghiệm thu ngày 06/12, trước thời điểm tăng giá trong mô phỏng. Đổi dịch vụ trước nghiệm thu sẽ buộc nhóm kiểm lại đăng nhập, quyền và các giao dịch đăng ký/đổi ca trên bản ứng viên. Nhóm chưa đo công chuyển hoặc thời gian gián đoạn.
+
+### Ba phương án
+
+| Phương án | Chi phí và đánh đổi |
+|---|---|
+| **A · Giữ Supabase Pro** | Dự toán 1.482.000 đ/tháng. Giữ tích hợp Auth và PostgreSQL hiện tại. Cần bên tiếp nhận xác nhận người trả và người có thẩm quyền duyệt điều chỉnh S4. |
+| **B · Chuyển sang dịch vụ được quản lý** | Lấy báo giá gồm cả PostgreSQL, xác thực và hosting. Tính thêm công chuyển dữ liệu, đổi tích hợp, hồi quy, diễn tập khôi phục và phí chạy song song. Giảm được phí tháng nếu báo giá đủ thấp, nhưng phải chứng minh tài khoản và quyền hoạt động sau chuyển. |
+| **C · Tái thiết kế để giảm dịch vụ thuê** | Khảo sát giữ Java/PostgreSQL và tách phần xác thực khỏi gói hiện tại. Tính riêng công phát triển, bảo trì, email và sao lưu. Đề tài E3 không có người vận hành chuyên trách, nên phương án này cần đầu mối kỹ thuật nhận việc sau bàn giao. |
+
+Để so tổng chi phí sở hữu, đặt **M** là chi phí chuyển một lần (giờ chuyển × 150.000 đ + phí trực tiếp), **P** là tổng phí dịch vụ mỗi tháng của phương án mới và **O** là công vận hành tăng thêm mỗi tháng quy ra đồng. Với các khoản chung bằng nhau, chuyển rẻ hơn ở lại sau 12 tháng khi **M + 12 × (P + O) < 17.784.000 đ**. S4 được kiểm riêng trên tổng hóa đơn tháng.
+
+*Ví dụ để nhóm kiểm ngưỡng.* Nếu P = 832.000 đ/tháng, cần 12 giờ chuyển và không có phí trực tiếp hay công vận hành tăng thêm, tháng chuyển tốn 2.632.000 đ. Tổng 12 tháng là 11.784.000 đ, thấp hơn ở lại 6.000.000 đ và hoàn vốn trong tháng thứ ba. Đây là giả định để so sánh. N02-A cần thay bằng báo giá và ước lượng có căn cứ trước khi nhóm duyệt.
+
+### Phương án chọn và người quyết
+
+Đến 02/12/2026, nhóm xác nhận chưa họp. Phương án B đáng khảo sát nếu giữ được F01–F07, đạt S4 và có thể kiểm chứng trên môi trường thử mà vẫn giữ mốc nghiệm thu. Khi họp, nhóm ghi phương án được duyệt, mã người quyết, ngày quyết và lý do.
+
+### Cái phải đánh đổi
+
+Với A, ghi mức chi và thay đổi S4 được duyệt. Với B hoặc C, ghi công và lịch chuyển, kết quả kiểm Auth/DB và người nhận vận hành. Đối chiếu mốc 06/12 và F01–F07 khi ghi thay đổi đường cơ sở. Kết quả thực tế sẽ cập nhật sau quyết định.
