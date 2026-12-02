@@ -6,6 +6,8 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
 > - Cần tài khoản đang ở trạng thái hoạt động (`ACTIVE`) với vai trò **Điều phối viên** (`COORDINATOR`, đã được phân công vào chiến dịch cần thao tác) hoặc **Điều phối viên chính** (`PRIMARY_COORDINATOR`). Tài khoản tự đăng ký mới mặc định là **Tình nguyện viên** (`VOLUNTEER`), chưa vào được khu điều phối (`src/fe/src/features/campaign-management/management-access.ts`, `src/be/src/main/java/vn/edu/uit/se358/summercampaign/security/AccessService.java`).
 > - Mọi thao tác thực hiện hoàn toàn trên trình duyệt web, **không cần chỉnh sửa mã nguồn** và **không cần quyền quản trị nền tảng** (Render, Supabase Dashboard hay GitHub).
 
+> Ảnh minh họa chụp ngày 02/12/2026 trên giao diện chạy chế độ mock (`VITE_AUTH_MODE=mock`, commit `75969ae`), dữ liệu giả lập; đã ẩn các thanh thử nghiệm của bản demo.
+
 ---
 
 ## 1. Đăng nhập vào hệ thống
@@ -17,7 +19,9 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
 3. Bấm nút **`Đăng nhập`**. <!-- nguồn: src/fe/src/features/auth/LoginPage.tsx -->
 4. Sau khi đăng nhập thành công, thanh điều hướng trên đầu trang sẽ hiện mục **`Chiến dịch quản lý`** (với Điều phối viên chính) hoặc **`Chiến dịch được giao`** (với Điều phối viên) — cả hai dẫn tới `/dieu-phoi/chien-dich` (truy cập `/dieu-phoi` cũng tự chuyển về `/dieu-phoi/chien-dich`). <!-- nguồn: src/fe/src/features/permissions/navigation.ts, src/fe/src/routes/AppRoutes.tsx, src/fe/src/routes/paths.ts -->
 
-<!-- TODO N02-E: chèn ảnh/video -->
+![Màn hình đăng nhập](anh/01-dang-nhap.png)
+
+![Danh sách chiến dịch sau khi đăng nhập](anh/02-danh-sach-chien-dich.png)
 
 ---
 
@@ -34,7 +38,7 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
    - Trong khối **`Thời gian và địa điểm`**: **`Ngày bắt đầu`**, **`Ngày kết thúc`**, **`Địa điểm`** *(nếu chiến dịch đã đóng hoặc đã tới ngày bắt đầu, các trường thời gian và địa điểm sẽ khóa; vẫn sửa được **`Tên chiến dịch`** và **`Mô tả chiến dịch`**)*. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/be/src/main/java/vn/edu/uit/se358/summercampaign/repository/CoordinatorCampaignRepository.java -->
 5. Bấm nút **`Lưu thay đổi`** (hoặc bấm **`Hủy thay đổi`** nếu muốn bỏ chỉnh sửa). Hệ thống quay về `/dieu-phoi/chien-dich/:campaignId` và hiển thị thông báo trạng thái đã lưu. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaign-management/hm3/presentation.ts -->
 
-<!-- TODO N02-E: chèn ảnh/video -->
+![Màn hình Chỉnh sửa chiến dịch với nút Lưu thay đổi](anh/03-chinh-sua-chien-dich.png)
 
 ---
 
@@ -44,7 +48,7 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
 2. Bấm ô chọn tệp (`accept="image/*"`) để chọn một tệp ảnh từ máy tính; ảnh được hiển thị xem trước ngay trong khung bên trên (có thể bấm **`Bỏ ảnh đã chọn`** để chọn lại). <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx -->
 3. **Lưu ý trung thực về giới hạn kỹ thuật:** Phiên bản hiện tại **chưa hỗ trợ tải lên và lưu ảnh chiến dịch thật lên máy chủ/CSDL**. Ngay bên dưới ô chọn tệp, giao diện ghi rõ: *"Ảnh chọn trên máy chỉ để xem trước, chưa được tải lên hoặc lưu."* (`ImagePicker.tsx`). Khi bấm **`Lưu thay đổi`** hoặc **`Lưu nháp`**, `CampaignPage.tsx` chỉ gửi dữ liệu văn bản/ngày/địa điểm, không gửi tệp ảnh và bảng `campaigns` (`database/schema.sql`) chưa có cột lưu ảnh; các trang công khai hiện dùng bộ ảnh tĩnh theo mã chiến dịch trong `src/fe/src/features/campaigns/assets.ts`. Việc bổ sung lưu trữ ảnh thật được ghi nhận trong [`docs/ban-giao/backlog-con-lai.md`](backlog-con-lai.md). <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx, src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaigns/assets.ts, database/schema.sql -->
 
-<!-- TODO N02-E: chèn ảnh/video -->
+![Khối Ảnh chiến dịch sau khi chọn tệp, chỉ xem trước](anh/04-anh-chien-dich.png)
 
 ---
 
@@ -56,7 +60,9 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
    - *Lưu ý:* mỗi lần xuất tối đa `200` hàng (`CoordinatorRegistrationsService.java`). Nếu phạm vi vượt quá 200 đăng ký, hệ thống báo **`Phạm vi vượt giới hạn xuất`** và không cắt bớt âm thầm; hãy chọn từng ca để thu hẹp phạm vi. <!-- nguồn: src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx, src/be/src/main/java/vn/edu/uit/se358/summercampaign/service/CoordinatorRegistrationsService.java -->
 4. Khi có ít nhất 1 đăng ký trong bảng, bấm nút **`Xuất .xlsx`** ở góc phải đầu trang. Trình duyệt sẽ tải về tệp `dang-ky_<mã-chiến-dịch>_<thời-điểm>.xlsx` (tệp được tạo trực tiếp trên trình duyệt, không lưu lên máy chủ). <!-- nguồn: src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx, src/fe/src/lib/xlsx-export.ts -->
 
-<!-- TODO N02-E: chèn ảnh/video -->
+![Danh sách đăng ký một ca với nút Xuất .xlsx](anh/05-xuat-danh-sach.png)
+
+![Thông báo Phạm vi vượt giới hạn xuất khi chọn tất cả ca](anh/06-vuot-gioi-han-xuat.png)
 
 ---
 

@@ -5,7 +5,7 @@ Danh sách các hạng mục còn mở và tồn đọng kỹ thuật thực t�
 | STT | Hạng mục tồn đọng | Nguồn ghi nhận |
 |---|---|---|
 | 1 | Thực thi hồi quy tích hợp F01–F07, đối chiếu đầy đủ các ca T01–T18 và cung cấp một lệnh chạy toàn bộ kiểm thử in số đạt/hỏng/bỏ qua (`N02-D`). | Issue `#12` (`OPEN`), `README.md`, `bao-cao/goi4-sprint2.md` (`R-02`, `R-04`) |
-| 2 | Hoàn tất nghiệm thu bàn giao `#13`: người ngoài nhóm chạy thử trên máy sạch (`<= 30 phút`), bổ sung ảnh/video cẩm nang (`TODO N02-E`) và đo tác vụ điều phối `< 3 phút`. | Issue `#13` (`OPEN`, AC01–AC02), `bao-cao/goi4-sprint2.md` (`R-03`, `R-08`) |
+| 2 | Hoàn tất nghiệm thu bàn giao `#13`: người ngoài nhóm chạy thử trên máy sạch (`<= 30 phút`), đo tác vụ điều phối `< 3 phút` theo cẩm nang (ảnh minh họa đã có, video chưa quay). | Issue `#13` (`OPEN`, AC01–AC02), `bao-cao/goi4-sprint2.md` (`R-03`, `R-08`) |
 | 3 | Chốt đầu mối giữ tài khoản, người thanh toán, hạn mức gói và hóa đơn tháng đầu cho Supabase/Render cùng đầu mối hỗ trợ sau bàn giao (`N02-C`), đồng thời cấu hình URL triển khai thật. | Issue `#13` (AC03), `bao-cao/goi2-ke-hoach.md` (mục 3), `bao-cao/goi4-sprint2.md` (`R-10`) |
 | 4 | Thực hiện diễn tập sao lưu và khôi phục dữ liệu (backup/restore) trên dữ liệu thử, lưu log và biên bản đối chiếu dữ liệu sau khôi phục (`N02-A`). | Issue `#13` (AC04), `docs/ban-giao/ho-so-ban-giao.md` |
 | 5 | Bổ sung luồng tải lên, lưu trữ (DB/Storage) và hiển thị ảnh chiến dịch thật từ API thay cho xem trước cục bộ ở `ImagePicker` và ảnh tĩnh theo mã ở trang công khai. | `src/fe/src/components/shared/ImagePicker.tsx`, `src/fe/src/features/campaign-management/hm3/CampaignPage.tsx`, `database/schema.sql`, `src/fe/src/features/campaigns/assets.ts` |
