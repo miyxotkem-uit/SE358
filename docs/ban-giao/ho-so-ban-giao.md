@@ -86,15 +86,18 @@ Chạy trên nhánh `docs/hm12-ban-giao` tại commit `47e1d7c` (chỉ thêm tà
 
 ## 5. Chi phí, giới hạn, người thanh toán Supabase/Render, đầu mối hỗ trợ
 
-> *Phương án dự kiến trong `bao-cao/goi2-ke-hoach.md` mục 1.4:* Render Starter (7 USD) + Supabase Pro (25 USD) = 32 USD/tháng (~832.000 đ/tháng theo tỷ giá giả định 26.000 đ/USD tra ngày 19/10/2026), mục tiêu S4 dưới `1.000.000 đ/tháng`. Mục thông tin vận hành thật dưới đây **Chờ N02-C** điền và chốt người tiếp nhận.
+Phần AC03, ghép từ dự thảo của N02-C (PR #73, cập nhật 01/12/2026). N02-C chịu trách nhiệm chốt gói, hạn mức, hóa đơn tháng đầu, người giữ tài khoản, người thanh toán và đầu mối hỗ trợ; N02-A hỗ trợ đối chiếu chi phí. Vai trò còn trống ghi "Chưa có người nhận".
 
-| Hạng mục | Nội dung / Giới hạn | Người phụ trách / Tiếp nhận | Trạng thái |
-|---|---|---|---|
-| Tài khoản & gói dịch vụ Supabase | *(ghi gói Free/Pro, hạn mức DB/Auth/MAU thực tế)* | Chưa có người nhận | Chờ N02-C |
-| Tài khoản & gói dịch vụ Render | *(ghi gói Free/Starter, sleep/RAM/bandwidth thực tế)* | Chưa có người nhận | Chờ N02-C |
-| Người thanh toán Supabase / Render | *(ghi thông tin vai trò thanh toán, không ghi số thẻ/khóa)* | Chưa có người nhận | Chờ N02-C |
-| Hóa đơn tháng đầu & chi phí phát sinh | *(đối chiếu mục tiêu `< 1.000.000 đ/tháng`)* | Chưa có người nhận | Chờ N02-C |
-| Đầu mối hỗ trợ kỹ thuật sau bàn giao | *(ghi kênh liên hệ/vai trò trực sự cố, không ghi email/SĐT cá nhân vào kho công khai)* | Chưa có người nhận | Chờ N02-C |
+| Dịch vụ | Gói và phí theo dự toán Gói 2 | Gói thực dùng, phí và giới hạn cần đối chiếu | Người giữ tài khoản | Người thanh toán | Trạng thái |
+|---|---|---|---|---|---|
+| Supabase (Auth + PostgreSQL) | Pro, 25 USD/tháng (650.000 đ) | Chưa xác nhận gói, thực chi và hạn mức của project. Cần đối chiếu dung lượng cơ sở dữ liệu, lưu trữ, băng thông, Auth/email và sao lưu. | Chưa có người nhận | Chưa có người nhận | Chờ N02-C |
+| Render (backend) | Starter, 7 USD/tháng (182.000 đ) | Chưa xác nhận gói, thực chi và hạn mức của service. Cần đối chiếu tài nguyên máy chủ, băng thông, thời gian build và thời hạn giữ log. | Chưa có người nhận | Chưa có người nhận | Chờ N02-C |
+
+- **Chi phí so với mục tiêu S4:** S4 yêu cầu tổng hóa đơn tháng **dưới 1.000.000 đ/tháng**. Kế hoạch ngày 19/10/2026 dự toán hai dịch vụ **32 USD/tháng ≈ 832.000 đ/tháng** (tỷ giá giả định 26.000 đ/USD), chưa gồm tên miền và phí phát sinh. Đến 01/12/2026 chưa có hóa đơn hay xác nhận từ tài khoản thanh toán để ghi thực chi. Nguồn: [`bao-cao/goi2-ke-hoach.md`](../../bao-cao/goi2-ke-hoach.md) mục 1.4 và S4.
+- **Kịch bản tăng giá (mô phỏng SC-04, đợt 3):** nếu giá Supabase tăng gấp đôi, tổng dự toán lên 1.482.000 đ/tháng, cao hơn mốc S4 (1.000.000 đ) 482.000 đ. Cách xử lý chờ QĐ-05 ([PR #70](https://github.com/uit-se358-2026-hk1/se358-N02/pull/70), issue #69).
+- **Hóa đơn tháng đầu và phí phát sinh:** Chưa có người nhận. Trong buổi bàn giao, N02-C đối chiếu gói và hạn mức trên từng tài khoản với người giữ nền tảng; N02-A kiểm hóa đơn tháng đầu, kỳ phí và khoản phát sinh; ghi ngày kiểm, mã người giữ tài khoản và mã người thanh toán cho từng dịch vụ vào bảng trên.
+- **Đầu mối hỗ trợ kỹ thuật sau bàn giao:** Chưa có người nhận. Chỉ ghi loại kênh (ví dụ GitHub Issues của kho hoặc nhóm chat lớp) hoặc vai trò trực sự cố; không ghi email, số điện thoại, số thẻ hay khóa vào kho công khai.
+- **Theo dõi rủi ro:** N02-C cập nhật R-10 ([Sổ rủi ro Gói 4](../../bao-cao/goi4-sprint2.md)) khi người nhận xác nhận trách nhiệm.
 
 ---
 
