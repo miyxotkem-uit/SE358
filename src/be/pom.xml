@@ -88,7 +88,6 @@
                 <configuration>
                     <systemPropertyVariables>
                         <test.supabaseSchema>${test.supabaseSchema}</test.supabaseSchema>
-                        <commons-lang3.version>${commons-lang3.version}</commons-lang3.version>
                         <net.bytebuddy.experimental>${net.bytebuddy.experimental}</net.bytebuddy.experimental>
                     </systemPropertyVariables>
                 </configuration>
@@ -97,6 +96,14 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
+                <configuration>
+                    <systemProperties>
+                        <systemProperty>
+                            <key>test.supabaseSchema</key>
+                            <value>${test.supabaseSchema}</value>
+                        </systemProperty>
+                    </systemProperties>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

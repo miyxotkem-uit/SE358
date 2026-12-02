@@ -34,14 +34,11 @@ if (!maven) {
 
 const mode = process.argv[2] || 'test'
 const tasks = {
-  test: ['-B', '-Dtest.supabaseSchema=true', '-Dcommons-lang3.version=3.18.0', '-Dnet.bytebuddy.experimental=true', 'test'],
+  test: ['-B', 'test'],
   package: ['-B', 'package', '-DskipTests'],
   run: ['-B', 'spring-boot:run'],
   bridge: [
     '-B',
-    '-Dtest.supabaseSchema=true',
-    '-Dcommons-lang3.version=3.18.0',
-    '-Dnet.bytebuddy.experimental=true',
     'test-compile',
     'exec:java',
     '-Dexec.mainClass=vn.edu.uit.se358.summercampaign.Hm1BrowserBridge',
@@ -52,7 +49,14 @@ if (!Object.hasOwn(tasks, mode)) {
   console.error('Chế độ hợp lệ: test, package, run, bridge')
   process.exit(1)
 }
-const extraArgs = process.argv.slice(3).filter(arg => /^[A-Za-z0-9_.,:=/-]+$/.test(arg))
+const extraArgs = []
+for (const arg of process.argv.slice(3)) {
+  if (/^[A-Za-z0-9_.,:=/-]+$/.test(arg)) {
+    extraArgs.push(arg)
+  } else {
+    console.warn(`[maven.mjs] Bỏ qua tham số không hợp lệ: ${arg}`)
+  }
+}
 const finalArgs = [...tasks[mode], ...extraArgs]
 
 const command = windows ? process.env.ComSpec || 'cmd.exe' : maven

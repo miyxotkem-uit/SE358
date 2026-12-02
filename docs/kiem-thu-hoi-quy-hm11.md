@@ -21,34 +21,34 @@
 
 ### Kết quả thực thi `npm test` trên nhánh `test/hm11-hoi-quy`
 
-- **Thời điểm bắt đầu:** `2026-12-01T15:21:31.510Z` — **Tổng thời gian:** `218.4s` — **Mã thoát:** `0` (`KẾT LUẬN: ĐẠT`)
+- **Thời điểm bắt đầu:** `2026-12-02T07:33:53.206Z` — **Tổng thời gian:** `203.7s` — **Mã thoát:** `0` (`KẾT LUẬN: ĐẠT`)
 
 | Tầng kiểm thử | Trạng thái | Đạt | Hỏng | Bỏ qua | Thời gian | Ghi chú |
 |---|---|---:|---:|---:|---:|---|
-| Backend PostgreSQL | ĐẠT | 92 | 0 | 0 | 165.0s | 13 suites, `EmbeddedPostgres` + `supabaseSchema=true` |
-| Frontend Unit/Types/Lint | ĐẠT | 123 | 0 | 0 | 15.2s | `test:types` + `eslint` + `node --test` |
-| Browser Auth/Quyền (AC05) | ĐẠT | 8 | 0 | 0 | 37.7s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
+| Backend PostgreSQL | ĐẠT | 93 | 0 | 0 | 146.3s | 13 suites, `EmbeddedPostgres` + `supabaseSchema=true` |
+| Frontend Unit/Types/Lint | ĐẠT | 123 | 0 | 0 | 22.5s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (AC05) | ĐẠT | 8 | 0 | 0 | 34.5s | `Hm1BrowserBridge` + Chromium (`http://127.0.0.1:49264`; `flaky=0`) |
 | Playwright E2E (UI) | CHƯA THỰC HIỆN | 0 | 0 | 0 | 0.0s | Chạy riêng bằng `npm run test:full` / `--e2e` (không tính là đạt) |
-| **Cộng các bộ đã chạy (`npm test`)** | **ĐẠT** | **223** | **0** | **0** | **218.4s** | `KẾT LUẬN: ĐẠT` |
+| **Cộng các bộ đã chạy (`npm test`)** | **ĐẠT** | **224** | **0** | **0** | **203.7s** | `KẾT LUẬN: ĐẠT` |
 
-### Chi tiết 13 lớp kiểm thử Backend PostgreSQL (92/92 đạt)
+### Chi tiết 13 lớp kiểm thử Backend PostgreSQL (93/93 đạt)
 
 | STT | Lớp kiểm thử | Số ca | Đạt | Hỏng | Bỏ qua | Thời gian Surefire |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | `CoordinatorCampaignControllerTest` | 8 | 8 | 0 | 0 | 2.278s |
-| 2 | `CoordinatorShiftIntegrationTest` | 7 | 7 | 0 | 0 | 19.232s |
-| 3 | `Hm10ReportIntegrationTest` | 8 | 8 | 0 | 0 | 14.700s |
-| 4 | `Hm10ReportRaceIntegrationTest` | 1 | 1 | 0 | 0 | 11.845s |
-| 5 | `Hm11RegressionIntegrationTest` | 9 | 9 | 0 | 0 | 13.493s |
-| 6 | `Hm1IntegrationTest` | 16 | 16 | 0 | 0 | 13.462s |
-| 7 | `Hm2IntegrationTest` | 8 | 8 | 0 | 0 | 11.935s |
-| 8 | `Hm7RegistrationsTest` | 3 | 3 | 0 | 0 | 11.794s |
-| 9 | `Hm8ParticipationTest` | 10 | 10 | 0 | 0 | 13.269s |
-| 10 | `Hm9AttendanceIntegrationTest` | 5 | 5 | 0 | 0 | 12.873s |
-| 11 | `PublicCampaignAggregateIntegrationTest` | 3 | 3 | 0 | 0 | 12.306s |
-| 12 | `PublicCampaignIntegrationTest` | 13 | 13 | 0 | 0 | 12.663s |
-| 13 | `RegistrationRaceIntegrationTest` | 1 | 1 | 0 | 0 | 11.534s |
-| | **Tổng Backend** | **92** | **92** | **0** | **0** | — |
+| 1 | `CoordinatorCampaignControllerTest` | 8 | 8 | 0 | 0 | 2.517s |
+| 2 | `CoordinatorShiftIntegrationTest` | 7 | 7 | 0 | 0 | 13.542s |
+| 3 | `Hm10ReportIntegrationTest` | 8 | 8 | 0 | 0 | 11.222s |
+| 4 | `Hm10ReportRaceIntegrationTest` | 1 | 1 | 0 | 0 | 10.248s |
+| 5 | `Hm11RegressionIntegrationTest` | 10 | 10 | 0 | 0 | 12.780s |
+| 6 | `Hm1IntegrationTest` | 16 | 16 | 0 | 0 | 10.586s |
+| 7 | `Hm2IntegrationTest` | 8 | 8 | 0 | 0 | 11.431s |
+| 8 | `Hm7RegistrationsTest` | 3 | 3 | 0 | 0 | 10.140s |
+| 9 | `Hm8ParticipationTest` | 10 | 10 | 0 | 0 | 11.891s |
+| 10 | `Hm9AttendanceIntegrationTest` | 5 | 5 | 0 | 0 | 11.531s |
+| 11 | `PublicCampaignAggregateIntegrationTest` | 3 | 3 | 0 | 0 | 9.798s |
+| 12 | `PublicCampaignIntegrationTest` | 13 | 13 | 0 | 0 | 11.301s |
+| 13 | `RegistrationRaceIntegrationTest` | 1 | 1 | 0 | 0 | 11.089s |
+| | **Tổng Backend** | **93** | **93** | **0** | **0** | — |
 
 ### Kết quả `npm run test:full` (kèm Playwright E2E đa khung nhìn)
 
@@ -83,10 +83,10 @@ Theo yêu cầu `AC06`, biên bản giữ lại đầy đủ kết quả thất 
    - **Khắc phục:** Sửa câu `INSERT` thành `ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, status = 'ACTIVE'` cho `profiles` và `ON CONFLICT (id) DO NOTHING` cho `campaigns`.
    - **Chạy lại sau sửa:** Tầng `Browser Auth/Quyền (AC05)` (`Hm1BrowserBridge` + Chromium) đạt **8/8** (`0` hỏng, `0` bỏ qua, `flaky=0`).
 
-3. **`CoordinatorShiftRepository.cancelShift` và `updateShift` thiếu khóa dòng `shifts FOR UPDATE` (`T08`):**
-   - **Hiện tượng phát hiện khi rà mã nguồn:** `cancelShift` trước đây thực hiện `UPDATE registrations SET status = 'CANCELLED'` trước khi khóa hàng ca trong bảng `shifts` (và kiểm thời gian bằng `OffsetDateTime.now()` phía JVM), tạo khe hở nếu giao dịch `registerShift` chen vào giữa bước hủy đăng ký và bước chuyển `shifts.status = 'CANCELLED'`.
-   - **Khắc phục:** Bổ sung khóa `SELECT id FROM campaigns WHERE id = :campaignId FOR SHARE` rồi `SELECT id FROM shifts WHERE id = :shiftId FOR UPDATE` ở đầu `cancelShift` và `updateShift`, đồng thời đối chiếu giờ bắt đầu bằng `SELECT clock_timestamp()` của PostgreSQL.
-   - **Chạy lại sau sửa:** `CoordinatorShiftIntegrationTest` đạt **7/7**, ca cạnh tranh đa luồng `t08_concurrentCapacityReductionAndShiftCancelPreserveInvariants` đạt **ĐẠT**.
+3. **`CoordinatorShiftRepository.cancelShift` và `updateShift` khóa chặt chống race (`T08`) và chống deadlock nâng khóa (`40P01`):**
+   - **Hiện tượng phát hiện khi rà mã nguồn & review vòng 2 (`N02-E`):** (i) Ban đầu `cancelShift` chạy `UPDATE registrations SET status = 'CANCELLED'` trước khi giữ khóa `shifts FOR UPDATE`, tiềm ẩn `registerShift` chen giữa giao dịch; (ii) Khi khóa `campaigns FOR SHARE` trước rồi `UPDATE campaigns SET version = version + 1`, hai điều phối viên đồng thời sửa/hủy 2 ca khác nhau của cùng chiến dịch bị PostgreSQL báo deadlock (`40P01` → `HTTP 500`, đã tái hiện thất bại ngay vòng 0 trong `t08b_concurrentUpdatesAndCancelOnTwoShiftsOfSameCampaignNeverDeadlock`).
+   - **Khắc phục:** Đổi khóa ở đầu `updateShift` và `cancelShift` thành `SELECT id FROM campaigns WHERE id = :id FOR NO KEY UPDATE` → `SELECT id FROM shifts WHERE id = :id FOR UPDATE` (xếp hàng sạch sẽ theo chiến dịch, vừa chặn đổi trạng thái chiến dịch vừa tránh nâng khóa từ `SHARE`), bỏ kiểm tra `dbNow != null` thừa vì `clock_timestamp()` luôn trả giá trị khác null.
+   - **Chạy lại sau sửa:** `CoordinatorShiftIntegrationTest` đạt **7/7**, `Hm11RegressionIntegrationTest` đạt **10/10** (cả `t08` lẫn `t08b` với 8 vòng đồng thời `PUT` 2 ca + 1 lượt `PUT`/`cancel` đều `200`, `0` lỗi `500`).
 
 ---
 
@@ -103,7 +103,7 @@ Mọi ca đều được thực thi và kiểm chứng trực tiếp sau Commit 
 | **T05** | F05: Đổi sang ca đầy / trùng lịch / khác chiến dịch → ca cũ giữ nguyên `CONFIRMED` | `Hm8ParticipationTest.t05RejectTransferToFullOrOverlappingOrDifferentCampaignKeepingSourceConfirmed` | MockMvc + `EmbeddedPostgres`; kiểm DB giữ nguyên ca cũ | **ĐẠT** |
 | **T06** | F04/F05: Đăng ký mới và đổi ca cùng lúc tranh chỗ cuối → chỉ 1 giao dịch nhận chỗ | `Hm8ParticipationTest.t06ConcurrentRegisterAndTransferCompeteForLastSlot` | 2 luồng + `CountDownLatch` trên `EmbeddedPostgres`; kiểm `COUNT(CONFIRMED)=1` | **ĐẠT** |
 | **T07** | F05: Hủy lặp cùng `Idempotency-Key` chỉ trả 1 chỗ; đăng ký lại là giao dịch mới khi còn hạn | `Hm8ParticipationTest.t07CancelIdempotentReplayReleasesOneSlotAndAllowsFreshReRegistration` | MockMvc + `EmbeddedPostgres`; kiểm slot và vòng đời `CANCELLED -> CONFIRMED` | **ĐẠT** |
-| **T08** | F02/F04: Giảm sức chứa / hủy ca đồng thời với đăng ký → không vượt chỗ; ca `CANCELLED` có `0` đăng ký `CONFIRMED` | `Hm11RegressionIntegrationTest.t08_concurrentCapacityReductionAndShiftCancelPreserveInvariants` | 2 luồng × 2 kịch bản + `CountDownLatch` trên `EmbeddedPostgres` | **ĐẠT** |
+| **T08** | F02/F04: Giảm sức chứa / hủy ca đồng thời với đăng ký → không vượt chỗ; ca `CANCELLED` có `0` `CONFIRMED`; sửa/hủy đồng thời 2 ca cùng chiến dịch → không deadlock `500` | `Hm11RegressionIntegrationTest.t08_concurrentCapacityReductionAndShiftCancelPreserveInvariants` & `t08b_concurrentUpdatesAndCancelOnTwoShiftsOfSameCampaignNeverDeadlock` | 2 luồng × `CountDownLatch` trên `EmbeddedPostgres` (`FOR NO KEY UPDATE` trên `campaigns`) | **ĐẠT** |
 | **T09** | F05: Lỗi CSDL giữa chừng khi đổi ca → rollback sạch cả ca nguồn lẫn ca đích | `Hm8ParticipationTest.t09TransferFailureMidTransactionRollsBackSourceAndTarget` | MockMvc + trigger/lỗi thật trong `EmbeddedPostgres`; kiểm rollback toàn phần | **ĐẠT** |
 | **T10** | F04/F05: Quá hạn / hết giờ đóng trong lúc chờ khóa → từ chối theo `clock_timestamp()` của DB sau chờ khóa | `Hm11RegressionIntegrationTest.t10_f04RegistrationWindowCheckedUsingDbTimeAfterLockWait` (F04) & `Hm8ParticipationTest.t10TransferAtOrAfterDeadlineRejectedAfterLockWait` (F05) | Kết nối JDBC giữ `FOR UPDATE` đẩy giờ đóng trước khi nhả khóa trên `EmbeddedPostgres` | **ĐẠT** |
 | **T11** | F01/F04/F05: Truy cập/đổi/hủy/đối soát key của người khác (IDOR) → từ chối, không lộ dữ liệu | `Hm1IntegrationTest` (F01) + `Hm11RegressionIntegrationTest.t11_f04OperationReceiptCannotBeReadByAnotherVolunteer` (F04) + `Hm8ParticipationTest.t11CannotTransferOrCancelAnotherVolunteersRegistration` (F05) | MockMvc + `EmbeddedPostgres` (kiểm cả trường hợp giả mạo `X-User-Id`) | **ĐẠT** |
@@ -146,7 +146,7 @@ node tools/test-all.mjs --skip-provider "-Dtest=KhongTonTaiTest"
 ## 6. Đối chiếu lỗi đã biết & kết luận nghiệm thu (`AC06`)
 
 ### Các hạng mục đã biết ngoài phạm vi chặn `F01–F07`
-- **Nợ kiểm thử E2E mock giao diện (`66` ca ở 5 tệp spec mock Sprint 0–1 thuộc `src/fe/e2e`):** `routes.spec.ts` (9 ca placeholder Sprint 0), `sprint1-b-hm2.spec.ts` (33 ca) & `hm5.spec.ts` (14 ca cần `HM2_PREVIEW=1`), `header-figma.spec.ts` (5 ca) & `hm4.spec.ts:649` (5 ca lệch 1px `border-b`). Các ca này không làm sai lệch hành vi nghiệp vụ `F01–F07` hay phân quyền thật vốn đã kiểm đạt `223/223` qua `npm test` (BE PostgreSQL + FE unit/types/lint + Browser Auth Bridge); kiến nghị dọn spec mock cũ hoặc tách riêng cờ `HM2_PREVIEW` ở backlog Gói 6.
+- **Nợ kiểm thử E2E mock giao diện (`66` ca ở 5 tệp spec mock Sprint 0–1 thuộc `src/fe/e2e`):** `routes.spec.ts` (9 ca placeholder Sprint 0), `sprint1-b-hm2.spec.ts` (33 ca) & `hm5.spec.ts` (14 ca cần `HM2_PREVIEW=1`), `header-figma.spec.ts` (5 ca) & `hm4.spec.ts:649` (5 ca lệch 1px `border-b`). Các ca này không làm sai lệch hành vi nghiệp vụ `F01–F07` hay phân quyền thật vốn đã kiểm đạt `224/224` qua `npm test` (BE PostgreSQL + FE unit/types/lint + Browser Auth Bridge); kiến nghị dọn spec mock cũ hoặc tách riêng cờ `HM2_PREVIEW` ở backlog Gói 6.
 - **`xlsx@0.18.5` (theo nhật ký quyết định `R-07`):** Chỉ sử dụng ở chiều xuất tệp (viết workbook tải về), không phân tích tệp tải lên từ người dùng nên không nằm trong đường tấn công parser đầu vào.
 - **Ngưỡng xuất danh sách phía client (`EXPORT_LIMIT = 200` ở `HM7`):** Đã được kiểm chứng trong `hm7.test.ts` (hiển thị cảnh báo khi tổng vượt ngưỡng theo thiết kế Sprint 2).
 

@@ -28,7 +28,15 @@ const pwCli = join(FE_DIR, 'node_modules', '@playwright', 'test', 'cli.js')
 const rawArgs = process.argv.slice(2)
 const includeE2e = rawArgs.includes('--e2e')
 const skipProvider = rawArgs.includes('--skip-provider')
-const beExtraArgs = rawArgs.filter(arg => arg.startsWith('-D') && /^[A-Za-z0-9_.,:=/-]+$/.test(arg))
+const beExtraArgs = []
+for (const arg of rawArgs) {
+  if (arg === '--e2e' || arg === '--skip-provider') continue
+  if (arg.startsWith('-D') && /^[A-Za-z0-9_.,:=/-]+$/.test(arg)) {
+    beExtraArgs.push(arg)
+  } else {
+    console.warn(`[test-all.mjs] Bỏ qua tham số không hợp lệ hoặc không hỗ trợ: ${arg}`)
+  }
+}
 
 function resolveNpm(args) {
   return npmCli

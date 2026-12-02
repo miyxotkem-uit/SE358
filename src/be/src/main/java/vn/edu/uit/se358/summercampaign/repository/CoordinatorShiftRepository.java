@@ -198,7 +198,7 @@ public class CoordinatorShiftRepository {
     public ShiftSummaryDto updateShift(UUID campaignId, UUID activityId, UUID shiftId, Integer expectedVersion, ShiftDraftInput draft) {
         validateDraft(draft);
 
-        jdbc.query("SELECT id FROM campaigns WHERE id = :id FOR SHARE", Map.of("id", campaignId), (rs, i) -> rs.getObject("id", UUID.class));
+        jdbc.query("SELECT id FROM campaigns WHERE id = :id FOR NO KEY UPDATE", Map.of("id", campaignId), (rs, i) -> rs.getObject("id", UUID.class));
         jdbc.query("SELECT id FROM shifts WHERE id = :id FOR UPDATE", Map.of("id", shiftId), (rs, i) -> rs.getObject("id", UUID.class));
 
         ShiftSummaryDto current = findShiftById(shiftId)
@@ -308,8 +308,8 @@ public class CoordinatorShiftRepository {
             (rs, i) -> rs.getObject("campaign_id", UUID.class)
         ).stream().findFirst().orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy ca tình nguyện.", HttpStatus.NOT_FOUND));
 
-        // Khóa theo thứ tự campaigns -> shifts trước khi kiểm và hủy đăng ký, chặn registerShift chen giữa giao dịch (T08).
-        jdbc.query("SELECT id FROM campaigns WHERE id = :id FOR SHARE", Map.of("id", campaignId), (rs, i) -> rs.getObject("id", UUID.class));
+        // Khóa theo thứ tự campaigns (FOR NO KEY UPDATE) -> shifts (FOR UPDATE) trước khi hủy, vừa tuần tự hóa theo chiến dịch vừa chặn registerShift chen giữa (T08).
+        jdbc.query("SELECT id FROM campaigns WHERE id = :id FOR NO KEY UPDATE", Map.of("id", campaignId), (rs, i) -> rs.getObject("id", UUID.class));
         jdbc.query("SELECT id FROM shifts WHERE id = :id FOR UPDATE", Map.of("id", shiftId), (rs, i) -> rs.getObject("id", UUID.class));
 
         ShiftSummaryDto current = findShiftById(shiftId)
@@ -321,7 +321,7 @@ public class CoordinatorShiftRepository {
 
         OffsetDateTime dbNow = jdbc.queryForObject("SELECT clock_timestamp()", Map.of(), OffsetDateTime.class);
         OffsetDateTime start = OffsetDateTime.parse(current.startTime());
-        if (dbNow != null && !start.isAfter(dbNow)) {
+        if (!start.isAfter(dbNow)) {
             throw new BusinessException("VALIDATION", "Chỉ có thể hủy ca trước giờ bắt đầu.", HttpStatus.BAD_REQUEST);
         }
 

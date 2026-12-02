@@ -252,7 +252,6 @@ class Hm11RegressionIntegrationTest {
         assertEquals("confirmed", json.readTree(initialReg.getResponse().getContentAsString()).path("status").asText());
 
         String updatePayload = json.writeValueAsString(Map.of(
-            "id", capShift.toString(),
             "version", 0,
             "draft", Map.of(
                 "name", "Ca giam suc chua",
@@ -318,6 +317,119 @@ class Hm11RegressionIntegrationTest {
             assertEquals("CANCELLED", jdbc.queryForObject("SELECT status FROM shifts WHERE id = ?", String.class, cancelShift));
             assertEquals(0L, count("SELECT count(*) FROM registrations WHERE shift_id = ? AND status = 'CONFIRMED'", cancelShift));
         }
+    }
+
+    @Test
+    @DisplayName("T08b: Hai điều phối viên đồng thời sửa hoặc hủy hai ca khác nhau cùng chiến dịch -> tuần tự hóa, không deadlock 500")
+    void t08b_concurrentUpdatesAndCancelOnTwoShiftsOfSameCampaignNeverDeadlock() throws Exception {
+        LocalDate day = LocalDate.now(VN).plusDays(7);
+        UUID shiftA = insertShift(CAMPAIGN_A, day, "07:00", "09:00", 5);
+        UUID shiftB = insertShift(CAMPAIGN_A, day, "10:00", "12:00", 5);
+        UUID shiftC = insertShift(CAMPAIGN_A, day, "14:00", "16:00", 5);
+        int initialCampaignVersion = jdbc.queryForObject(
+            "SELECT version FROM campaigns WHERE id = ?", Integer.class, CAMPAIGN_A);
+
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            for (int round = 0; round < 8; round++) {
+                String bodyA = json.writeValueAsString(Map.of(
+                    "version", round,
+                    "draft", Map.of(
+                        "name", "Ca A vong " + round,
+                        "location", "Bến Tre",
+                        "startTime", day + "T07:00:00+07:00",
+                        "endTime", day + "T09:00:00+07:00",
+                        "registrationOpenAt", LocalDate.now(VN).minusDays(5) + "T00:00:00+07:00",
+                        "registrationCloseAt", day + "T06:00:00+07:00",
+                        "transferCancelDeadline", day + "T06:00:00+07:00",
+                        "capacity", 10 + round
+                    )
+                ));
+                String bodyB = json.writeValueAsString(Map.of(
+                    "version", round,
+                    "draft", Map.of(
+                        "name", "Ca B vong " + round,
+                        "location", "Bến Tre",
+                        "startTime", day + "T10:00:00+07:00",
+                        "endTime", day + "T12:00:00+07:00",
+                        "registrationOpenAt", LocalDate.now(VN).minusDays(5) + "T00:00:00+07:00",
+                        "registrationCloseAt", day + "T06:00:00+07:00",
+                        "transferCancelDeadline", day + "T06:00:00+07:00",
+                        "capacity", 20 + round
+                    )
+                ));
+
+                CountDownLatch gate = new CountDownLatch(1);
+                Future<MvcResult> fA = pool.submit(() -> {
+                    gate.await();
+                    return mvc.perform(put("/api/v1/coordinator/campaigns/" + CAMPAIGN_A + "/shifts/" + shiftA)
+                            .header("Authorization", bearer(ADMIN))
+                            .header("Idempotency-Key", key())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(bodyA))
+                        .andReturn();
+                });
+                Future<MvcResult> fB = pool.submit(() -> {
+                    gate.await();
+                    return mvc.perform(put("/api/v1/coordinator/campaigns/" + CAMPAIGN_A + "/shifts/" + shiftB)
+                            .header("Authorization", bearer(COORD))
+                            .header("Idempotency-Key", key())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(bodyB))
+                        .andReturn();
+                });
+                gate.countDown();
+
+                MvcResult resA = fA.get(20, TimeUnit.SECONDS);
+                MvcResult resB = fB.get(20, TimeUnit.SECONDS);
+                assertNotEquals(500, resA.getResponse().getStatus(), "Deadlock/500 ở shiftA vòng " + round + ": " + resA.getResponse().getContentAsString());
+                assertNotEquals(500, resB.getResponse().getStatus(), "Deadlock/500 ở shiftB vòng " + round + ": " + resB.getResponse().getContentAsString());
+                assertEquals(200, resA.getResponse().getStatus(), "shiftA status=" + resA.getResponse().getStatus() + " body=" + resA.getResponse().getContentAsString());
+                assertEquals(200, resB.getResponse().getStatus(), "shiftB status=" + resB.getResponse().getStatus() + " body=" + resB.getResponse().getContentAsString());
+            }
+
+            String finalBodyA = json.writeValueAsString(Map.of(
+                "version", 8,
+                "draft", Map.of(
+                    "name", "Ca A sau cung",
+                    "location", "Bến Tre",
+                    "startTime", day + "T07:00:00+07:00",
+                    "endTime", day + "T09:00:00+07:00",
+                    "registrationOpenAt", LocalDate.now(VN).minusDays(5) + "T00:00:00+07:00",
+                    "registrationCloseAt", day + "T06:00:00+07:00",
+                    "transferCancelDeadline", day + "T06:00:00+07:00",
+                    "capacity", 30
+                )
+            ));
+            CountDownLatch gate = new CountDownLatch(1);
+            Future<MvcResult> updateA = pool.submit(() -> {
+                gate.await();
+                return mvc.perform(put("/api/v1/coordinator/campaigns/" + CAMPAIGN_A + "/shifts/" + shiftA)
+                        .header("Authorization", bearer(ADMIN))
+                        .header("Idempotency-Key", key())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(finalBodyA))
+                    .andReturn();
+            });
+            Future<MvcResult> cancelC = pool.submit(() -> {
+                gate.await();
+                return mvc.perform(post("/api/v1/coordinator/shifts/" + shiftC + "/cancel")
+                        .header("Authorization", bearer(COORD))
+                        .header("Idempotency-Key", key())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"Hủy ca song song cùng chiến dịch\"}"))
+                    .andReturn();
+            });
+            gate.countDown();
+
+            MvcResult resUpdate = updateA.get(20, TimeUnit.SECONDS);
+            MvcResult resCancel = cancelC.get(20, TimeUnit.SECONDS);
+            assertEquals(200, resUpdate.getResponse().getStatus(), "Lỗi cập nhật ca A song song hủy ca C: " + resUpdate.getResponse().getContentAsString());
+            assertEquals(200, resCancel.getResponse().getStatus(), "Lỗi hủy ca C song song cập nhật ca A: " + resCancel.getResponse().getContentAsString());
+        }
+
+        assertEquals("CANCELLED", jdbc.queryForObject("SELECT status FROM shifts WHERE id = ?", String.class, shiftC));
+        int finalCampaignVersion = jdbc.queryForObject("SELECT version FROM campaigns WHERE id = ?", Integer.class, CAMPAIGN_A);
+        assertEquals(initialCampaignVersion + 18, finalCampaignVersion);
     }
 
     @Test
