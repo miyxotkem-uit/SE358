@@ -44,7 +44,7 @@
 
 ### Đầu vào cục bộ đã lọc
 
-Thư mục đối chiếu: `D:/SE358/se358-N02/ket-qua-kiem-goi/n02c-dot3-inputs/`.
+Thư mục đối chiếu: `thư mục đầu vào cục bộ`.
 
 - `simulator-inputs/issues.json` · SHA-256 `3c0e6cb102ec59019e030c8957e2e2400a31af3274150e022384e4a4b203838b`
 - `simulator-inputs/pulls.json` · SHA-256 `33621b8d11ec03a8f0d33c45e639fa83af4b923b60e8599910ea76befae091c6`
@@ -58,7 +58,7 @@ Thư mục đối chiếu: `D:/SE358/se358-N02/ket-qua-kiem-goi/n02c-dot3-inputs
 - Artifact chính thức run 43739815521 ngày 15/11, SHA `3409a6e26e38d141351e403f2d8350c34ae7d190`, cũ hơn main. Hai run 29/11 thất bại không có artifact theo kiểm tra đầu vào. Sổ cục bộ 01/12 không thay artifact chính thức.
 - PR #68 cho #12 đang mở theo đầu vào điều phối; không lấy làm công đã merge/nghiệm thu. SC-04 không chọn hạng mục neo và PR mở không đổi tập dịch vụ tại main, không cần đưa PR này vào tập lựa chọn.
 - Gói ràng buộc E3: DOCX gốc, bảng nguồn 282/dòng 1295 bản trích xuất; hash DOCX `8045c8d7c8a68a8ab5db18fdcb2c0667d294d6ac7ebbfe473d7f240fa3cab054`. Ràng buộc đề bài không chứng minh hoạt động thật.
-- Không dùng thư mục raw-private-do-not-feed hoặc log phiên đợt 2; không đọc `.env` thật, không gọi dịch vụ/hạ tầng nhà cung cấp. Không tra giá mới: chỉ đọc nguồn nhóm cung cấp, dùng giá lịch sử có nhãn dự toán.
+- Không dùng thư mục dữ liệu thô hoặc log phiên đợt 2; không đọc `.env` thật, không gọi dịch vụ/hạ tầng nhà cung cấp. Không tra giá mới: chỉ đọc nguồn nhóm cung cấp, dùng giá lịch sử có nhãn dự toán.
 
 ## Diễn tiến lệnh và kết quả của pha này
 
@@ -73,6 +73,11 @@ Thư mục đối chiếu: `D:/SE358/se358-N02/ket-qua-kiem-goi/n02c-dot3-inputs
 
 ## Toàn bộ phiếu đầu ra của chính phiên này
 
+SHA-256 của tệp phiếu trong Git (UTF-8, xuống dòng LF): `c72cdc559c9671278d5da180e0590df027e9e9b69d9538025752f196e92c496b`.
+
+Ghi chú đối chiếu sau review: [cần GV xác nhận] cách chọn dịch vụ cho dòng ĐT-E3, vì bảng không ghi tên dịch vụ cụ thể.
+
+~~~~markdown
 # Phiếu sự cố đã sinh — SC-04 · Nhà cung cấp tăng giá
 
 | Ô | Nội dung |
@@ -138,6 +143,7 @@ Gói 5 (cuối tuần 10), trước **23:59 ngày 13/12/2026** theo thông báo 
 - Không đủ dữ liệu hóa đơn, gói thuê, giá hợp đồng, lượng sử dụng và phí vượt mức thực tế đến ngày chạy trong Kế hoạch, Sổ NKQĐ, Sổ Ước lượng và bộ đầu vào đã lọc. Giá thực trả hiện tại chưa xác định; chỉ tính cú sốc trên dự toán cơ sở có nguồn.
 - Không đủ dữ liệu chi phí chuyển đổi, kiểm thử lại, gián đoạn và công vận hành phương án thay thế; nhóm ước lượng có căn cứ ở phần xử lý, không coi chênh lệch thuê bao là toàn bộ TCO.
 - Ngày phát động thực chưa xác nhận trong Kế hoạch mục 1.3. Sổ chính thức có sẵn gần nhất là artifact 15/11/2026; bản sinh cục bộ ngày 01/12 là nguồn bổ sung, không phải artifact Actions mới.
+~~~~
 
 
 ## Tóm tắt phiên
