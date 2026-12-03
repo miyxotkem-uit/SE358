@@ -194,7 +194,7 @@ Trong mô phỏng, giá Supabase tăng gấp đôi từ tháng 01/2027. Phép t�
 
 Tổng phí 1.482.000 đ/tháng cao hơn ngưỡng S4 (1.000.000 đ/tháng) đúng **482.000 đ/tháng**. Chọn kỳ 12 tháng từ tháng 01 đến hết tháng 12/2027 để đối chiếu phí vận hành của năm đầu chịu giá mới với chi phí chuyển đổi trả một lần. So với 9.984.000 đ cho 12 tháng theo giá cũ, phần tăng là 7.800.000 đ. Các số này chưa gồm tên miền, thuế, phí vượt hạn mức hoặc công vận hành. Gói thực dùng và hóa đơn còn chờ đối chiếu.
 
-QĐ-04 đặt mục tiêu nghiệm thu ngày 06/12, trước thời điểm tăng giá trong mô phỏng. Đổi dịch vụ trước nghiệm thu sẽ buộc nhóm kiểm lại đăng nhập, quyền và các giao dịch đăng ký/đổi ca trên bản ứng viên. Từ 02/12 đến mốc 06/12 còn 4 ngày lịch. Nếu đổi nền tảng, F01 chịu tác động trực tiếp ở đăng nhập và phân quyền, còn F02–F07 cần kiểm lại khi đọc và ghi dữ liệu. Phạm vi nghiệm thu vẫn gồm 7/7 chức năng. Với B hoặc C, dự kiến chạy lại tối thiểu 100 ca gồm 92 ca backend PostgreSQL và 8 ca trình duyệt Auth/quyền. Đây là số ca lấy từ kết quả được D ghi trong [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68), PR đang mở tại `382ba7b` ngày 02/12. Cần đối chiếu lại khi PR được merge và kiểm trên cấu hình đích. Nhóm chưa đo thời gian gián đoạn.
+QĐ-04 đặt mục tiêu nghiệm thu ngày 06/12, trước thời điểm tăng giá trong mô phỏng. Đổi dịch vụ trước nghiệm thu sẽ buộc nhóm kiểm lại đăng nhập, quyền và các giao dịch đăng ký/đổi ca trên bản ứng viên. Từ 02/12 đến mốc 06/12 còn 4 ngày lịch. Nếu đổi nền tảng, F01 chịu tác động trực tiếp ở đăng nhập và phân quyền, còn F02–F07 cần kiểm lại khi đọc và ghi dữ liệu. Phạm vi nghiệm thu vẫn gồm 7/7 chức năng. Với B hoặc C, dự kiến chạy lại tối thiểu 101 ca gồm 93 ca backend PostgreSQL và 8 ca trình duyệt Auth/quyền. Đây là số ca lấy từ kết quả được D ghi trong [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68), PR đang mở tại `977893f` ngày 03/12. Cần đối chiếu lại khi PR được merge và kiểm trên cấu hình đích. Nhóm chưa đo thời gian gián đoạn.
 
 ### Ba phương án
 
@@ -204,18 +204,23 @@ QĐ-04 đặt mục tiêu nghiệm thu ngày 06/12, trước thời điểm tăn
 | **B · Khảo sát chuyển sang AWS (Amazon RDS for PostgreSQL và Amazon Cognito)** | Lấy báo giá gồm cả PostgreSQL, xác thực và hosting. Tính thêm công chuyển dữ liệu, đổi tích hợp, hồi quy, diễn tập khôi phục và phí chạy song song. Giảm được phí tháng nếu báo giá đủ thấp, nhưng phải chứng minh tài khoản và quyền hoạt động sau chuyển. |
 | **C · Tái thiết kế để giảm dịch vụ thuê** | Khảo sát giữ Java/PostgreSQL và tách phần xác thực khỏi gói hiện tại. Tính riêng công phát triển, bảo trì, email và sao lưu. Đề tài E3 không có người vận hành chuyên trách, nên phương án này cần đầu mối kỹ thuật nhận việc sau bàn giao. |
 
-**Ước lượng sơ bộ để thảo luận ngày 04/12.** Các khoảng sau là giả định lập kế hoạch. N02-A cần kiểm tra phí theo tải, N02-D và N02-E cần xác nhận công trên bản ứng viên. Để so sánh cùng mặt bằng, thử cùng giả định tổng phí thuê 832.000 đ/tháng cho B và C (gồm hosting). Mức này lấy từ dự toán cũ để kiểm ngưỡng, chưa có báo giá cho cấu hình thay thế.
+**Ước lượng sơ bộ để thảo luận ngày 04/12.** Các khoảng sau là giả định lập kế hoạch. N02-A cần kiểm tra phí theo tải, N02-D và N02-E cần xác nhận công trên bản ứng viên.
 
-| Phương án | Giờ thấp / khả năng nhất / cao | Công một lần ở 150.000 đ/giờ | Giờ kỳ vọng PERT và chi phí tháng chuyển |
+| Phương án | Giờ thấp / khả năng nhất / cao | Công một lần ở 150.000 đ/giờ | Giờ kỳ vọng PERT và tiền công một lần |
 |---|---:|---:|---|
-| B · Di chuyển DB, ánh xạ tài khoản, chỉnh cấu hình, thử và diễn tập quay lui | 8 / 12 / 28 | 1.200.000 / 1.800.000 / 4.200.000 đ | 14 giờ, tương ứng 2.100.000 đ tiền công. Cộng phí thuê giả định thành 2.932.000 đ. |
-| C · Tách phần xác thực, sửa luồng đăng nhập và quyền, hồi quy và bàn giao vận hành | 16 / 32 / 64 | 2.400.000 / 4.800.000 / 9.600.000 đ | 34,67 giờ, tương ứng 5.200.000 đ tiền công trước làm tròn giờ. Cộng phí thuê giả định thành 6.032.000 đ. |
+| B · Di chuyển DB, ánh xạ tài khoản, chỉnh cấu hình, thử và diễn tập quay lui | 8 / 12 / 28 | 1.200.000 / 1.800.000 / 4.200.000 đ | 14 giờ, tương ứng 2.100.000 đ tiền công. |
+| C · Tách phần xác thực, sửa luồng đăng nhập và quyền, hồi quy và bàn giao vận hành | 16 / 32 / 64 | 2.400.000 / 4.800.000 / 9.600.000 đ | 34,67 giờ, tương ứng 5.200.000 đ tiền công trước làm tròn giờ. |
 
-Giờ kỳ vọng = (thấp + 4 × khả năng nhất + cao) / 6. Nếu giữ mức thuê giả định trong 12 tháng, B tốn 12.084.000 đ và C tốn 15.184.000 đ theo công kỳ vọng, trước phí trực tiếp và công vận hành tăng thêm. Khoảng cao của B dành cho trường hợp khó chuyển tài khoản; C còn phải xử lý tương thích xác thực và diễn tập phục hồi. Khi có báo giá và số giờ khảo sát, thay các giả định theo từng phương án.
+Giờ kỳ vọng PERT = (thấp + 4 × khả năng nhất + cao) / 6. Theo cửa sổ 4 ngày từ 02 đến 06/12, B cần trung bình 3,5 giờ công/ngày (7 giờ ở mức cao), C cần 8,67 giờ/ngày (16 giờ ở mức cao). Tại ngày đối chiếu 03/12, nếu bắt đầu sau cuộc họp 04/12 thì còn 2 ngày đến nghiệm thu. Khi đó B cần 7 giờ/ngày và C cần 17,33 giờ/ngày theo PERT. B có thể kịp nếu D/E xác nhận đủ công và thời gian kiểm thử. C cần nhiều người làm song song hoặc dời chuyển đổi qua mốc nghiệm thu. Nhóm chưa xác nhận năng lực khả dụng.
 
-Để so tổng chi phí sở hữu, đặt **M** là chi phí chuyển một lần (giờ chuyển × 150.000 đ + phí trực tiếp), **P** là tổng phí dịch vụ mỗi tháng của phương án mới và **O** là công vận hành tăng thêm mỗi tháng quy ra đồng. Với các khoản chung bằng nhau, chuyển rẻ hơn ở lại sau 12 tháng khi **M + 12 × (P + O) < 17.784.000 đ**. S4 được kiểm riêng trên tổng hóa đơn tháng.
+**Ngưỡng hòa vốn 12 tháng.** Gọi P là tổng hóa đơn dịch vụ mỗi tháng của phương án thay thế, gồm cả hosting. Với tiền công chuyển đổi kỳ vọng, trước phí di chuyển trực tiếp và công vận hành tăng thêm:
 
-*Ví dụ để nhóm kiểm ngưỡng.* Nếu P = 832.000 đ/tháng, cần 12 giờ chuyển và không có phí trực tiếp hay công vận hành tăng thêm, tháng chuyển tốn 2.632.000 đ. Tổng 12 tháng là 11.784.000 đ, thấp hơn ở lại 6.000.000 đ và hoàn vốn trong tháng thứ ba. Đây là giả định để so sánh. N02-A cần thay bằng báo giá và ước lượng có căn cứ trước khi nhóm duyệt.
+| Phương án | Tổng chi phí 12 tháng (đồng) | Điều kiện rẻ hơn A (17.784.000 đồng) |
+|---|---:|---|
+| B | 2.100.000 + 12 × P | P < 1.307.000 đồng/tháng |
+| C | 5.200.000 + 12 × P | P < 12.584.000 / 12 đồng/tháng (tối đa 1.048.666 đồng nếu tính theo đồng nguyên) |
+
+S4 yêu cầu **tổng hóa đơn dưới 1.000.000 đồng/tháng** cho cả hai phương án. N02-A đối chiếu báo giá theo tải dự kiến với S4 và ngưỡng hòa vốn tương ứng. Nếu có phí di chuyển một lần D hoặc công vận hành tăng thêm O đồng/tháng, giảm ngưỡng hòa vốn thêm D/12 + O. Chưa có báo giá thực để kết luận B hoặc C rẻ hơn A.
 
 ### Phương án chọn và người quyết
 
