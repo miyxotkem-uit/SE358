@@ -89,7 +89,7 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
   - Người thử là điều phối viên tiếp nhận không chuyên IT (hoặc người ngoài nhóm chưa được hỗ trợ trực tiếp khi thao tác), đã được cấp sẵn tài khoản đúng quyền (`COORDINATOR` được phân công hoặc `PRIMARY_COORDINATOR`).
   - Hệ thống đã chạy sẵn và có sẵn dữ liệu chiến dịch mẫu kèm ít nhất 1 lượt đăng ký để kiểm tra nút **`Xuất .xlsx`**.
   - Mẫu nội dung ở Mục 5 được mở sẵn bên cạnh để tránh mất thời gian tự nghĩ văn bản (theo bài học từ rủi ro `R-03` trong `bao-cao/goi4-sprint2.md`).
-- **Mốc bắt đầu (`T_start`):** người thử đã đăng nhập sẵn và đang đứng tại trang chủ `/`; đồng hồ bắt đầu bấm khi người thử bấm mục điều hướng **`Chiến dịch quản lý`** / **`Chiến dịch được giao`**.
+- **Mốc bắt đầu (`T_start`):** người thử đã đăng nhập sẵn và đang đứng tại trang danh sách chiến dịch `/dieu-phoi/chien-dich`; đồng hồ bắt đầu bấm khi người thử thao tác đầu tiên trên trang này (ô tìm hoặc thẻ chiến dịch). Không bắt đầu từ trang chủ `/`: ở chế độ mock, trang chủ vẫn hiện nút **`Đăng nhập`** dù đã đăng nhập (thấy khi chạy thử ngày 03/12/2026). Chi tiết chuẩn bị và dữ liệu thử: [phiếu thử AC01–AC02](phieu-thu-ac01-ac02.md).
 - **Thứ tự thao tác trong khoảng thời gian đo:** sửa mô tả chiến dịch và bấm **`Lưu thay đổi`** → chọn một ảnh trong **`Ảnh chiến dịch`** (chỉ xem trước cục bộ, xem Mục 3) → xuất tệp ở **`Xuất .xlsx`**.
 - **Mốc kết thúc (`T_end`):** trình duyệt tải xuống xong tệp `.xlsx` từ nút **`Xuất .xlsx`**.
 - **Người bấm giờ:** một thành viên nhóm `N02` không phải người thử, dùng đồng hồ bấm giờ độc lập và không trợ giúp thao tác.

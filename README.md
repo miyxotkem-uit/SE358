@@ -42,7 +42,21 @@ npm run dev                  # mở http://localhost:5173
 
 > **Lưu ý khi kiểm tra:**
 > - Backend chỉ phục vụ các đường dẫn `/api/v1/...`. Nếu mở trực tiếp gốc `http://localhost:8080/` trên trình duyệt sẽ nhận `HTTP 500` (`{"error":"INTERNAL_SERVER_ERROR","message":"No static resource ."}`); hãy truy cập `http://localhost:8080/api/v1/public/campaigns` để kiểm tra API.
-> - Tại mốc Sprint 0, giao diện ở `http://localhost:5173` là trang khung tĩnh (`Cổng thông tin tình nguyện` với hai nút `Xem chiến dịch` và `Đăng nhập`); việc nối luồng giao diện với API thuộc Sprint 1.
+> - Giao diện ở `http://localhost:5173` là cổng thông tin đầy đủ (trang chủ, danh sách chiến dịch, đăng nhập, khu điều phối `/dieu-phoi/...`). Không có cấu hình Supabase thật thì **không đăng nhập được**: kho chỉ có địa chỉ mẫu, chưa có project Supabase dùng chung (xem [hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) mục 1).
+
+### Dùng thử khu điều phối không cần Supabase (chế độ mock)
+
+Chỉ dùng để thử trên máy cục bộ, dữ liệu là dữ liệu giả lập trong trình duyệt, không đọc/ghi backend.
+
+1. Tạo tệp `src/fe/.env.local` (tệp này không được đưa lên kho) với ba dòng:
+   ```
+   VITE_AUTH_MODE=mock
+   VITE_USE_MOCK=true
+   VITE_PERMISSION_MODE=mock
+   ```
+2. Chạy `npm run dev` (chế độ mock chỉ hoạt động ở máy chủ phát triển, không hoạt động trên bản build).
+3. Mở `http://localhost:5173/dang-nhap`, bấm **Tài khoản thử nghiệm (mock)**, chọn tài khoản điều phối viên; mật khẩu chung hiện ngay trong khối đó. Bấm **Đăng nhập**, rồi mở `http://localhost:5173/dieu-phoi/chien-dich`.
+4. Muốn quay lại chế độ thật, xóa hoặc đổi tên `src/fe/.env.local` rồi chạy lại `npm run dev`.
 
 Không cần tạo tệp `.env` để chạy cục bộ: `docker-compose.yml` dùng giá trị mặc định (DB `summer_campaign_db`, người dùng `postgres`, cổng máy `5436`). Muốn đổi thì chép `.env.example` thành `.env` và sửa các biến `POSTGRES_*`. Không đưa khoá thật vào kho.
 
@@ -116,6 +130,7 @@ Chờ #12 (N02-D).
 
 - [Cẩm nang điều phối viên](docs/ban-giao/cam-nang-dieu-phoi-vien.md) — hướng dẫn thao tác thường ngày cho điều phối viên không chuyên IT và cách đo mốc dưới 3 phút.
 - [Hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) — địa chỉ hệ thống, phân quyền theo vai trò, xử lý sự cố, giới hạn, rủi ro thư viện, khung chi phí/backup-restore và đối chiếu mức tối thiểu môn học với MVP 7 tính năng.
+- [Phiếu thử AC01–AC02](docs/ban-giao/phieu-thu-ac01-ac02.md) — cách tổ chức buổi thử máy sạch và đo tác vụ điều phối dưới 3 phút, cách ghi kết quả.
 - [Backlog còn lại (Gói 6)](docs/ban-giao/backlog-con-lai.md) — các hạng mục mở và tồn đọng thực tế sau bàn giao.
 
 ## Quy trình của kho (Kho mẫu SE358)
