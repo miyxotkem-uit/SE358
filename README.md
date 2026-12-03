@@ -81,6 +81,7 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 | `docker compose` báo không kết nối được daemon (`open //./pipe/dockerDesktopLinuxEngine`) | Mở ứng dụng **Docker Desktop**, chờ trạng thái *Engine running* rồi chạy lại lệnh |
 | Backend dừng ngay sau khi bật hoặc `Restarting (1)` | Xem `docker compose logs backend`; chạy `docker compose down -v && docker compose up -d --build` để xoá volume cũ và khởi tạo lại |
 | Mở `http://localhost:8080/` báo `HTTP 500 (No static resource .)` | Bình thường: Backend không phục vụ trang tĩnh ở `/`, hãy mở `http://localhost:8080/api/v1/public/campaigns` hoặc giao diện ở `http://localhost:5173` |
+| Thanh tiêu đề ở `http://localhost:5173` hiện `Chưa tải được phiên` và không có nút **Đăng nhập** | Bình thường khi chạy cục bộ chưa cấu hình dự án Supabase thật trong `src/fe/.env.local`; để thử đăng nhập và khu điều phối trên máy cục bộ, tạo `src/fe/.env.local` theo mục **Dùng thử khu điều phối không cần Supabase (chế độ mock)** ở trên rồi chạy lại `npm run dev` |
 
 ### Yêu cầu máy sạch
 
@@ -124,7 +125,7 @@ Chờ #12 (N02-D).
 
 | Ngày | Commit | Mã người thử | Thời gian | Phản hồi |
 |---|---|---|---|---|
-| | | | | |
+| 03/12/2026 | 41c6984 | TN-01 | 13 phút | Giao diện và thao tác ổn, thông tin các ca và chức năng rõ ràng. Lỗi: phần đăng nhập hiện "Chưa tải được phiên" và không có nút đăng nhập. Môi trường: Windows 11, Node v24.15.0, Docker version 29.7.2. Hỗ trợ trong lúc thử: N02-D tải repo dưới dạng zip gửi cho TN-01 chạy thử vì repo người ngoài không được truy cập |
 
 ## Tài liệu bàn giao
 
