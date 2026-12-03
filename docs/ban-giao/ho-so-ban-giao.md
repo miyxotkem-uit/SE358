@@ -101,15 +101,23 @@ Phần AC03, ghép từ dự thảo của N02-C (PR #73, cập nhật 01/12/2026
 
 ---
 
-## 6. Backup/restore (khung diễn tập #13 AC04)
+## 6. Diễn tập backup/restore (#13 AC04)
 
-> Việc sao lưu và khôi phục do **người phụ trách kỹ thuật** thực hiện, không yêu cầu điều phối viên không chuyên IT tự quản trị máy chủ. Bảng dưới đây là khung chờ `N02-A` thực hiện diễn tập trên dữ liệu thử và ghi kết quả thật.
+N02-A thực hiện lúc 2026-12-03T22:15:25.949651+07:00 trên PostgreSQL 14.22 cục bộ, Windows, với mã nguồn `41c6984`. Tổng thời gian khởi tạo, nạp mẫu, sao lưu, khôi phục và đối chiếu là 12.11 giây. [Log lệnh, mã thoát và SHA-256 trước/sau](ac04-ket-qua.json).
 
-| Phần | Nội dung cần ghi khi diễn tập | Người thực hiện | Trạng thái |
-|---|---|---|---|
-| **Lệnh backup / restore** | *(ghi lệnh `pg_dump` / `pg_restore` hoặc thao tác snapshot trên PostgreSQL thử)* | `N02-A` (kỹ thuật) · Tiếp nhận lâu dài: Chưa có người nhận | Chờ N02-A |
-| **Log diễn tập khôi phục** | *(ghi ngày, commit/môi trường thử, thời lượng và log thoát lệnh)* | `N02-A` | Chờ N02-A |
-| **Dữ liệu kiểm sau khôi phục** | *(ghi số lượng bản ghi đối chiếu trước/sau restore ở `campaigns`, `shifts`, `registrations`, `attendances`, `report_snapshots`)* | `N02-A` | Chờ N02-A |
+1. Tạo cụm thử riêng bằng `initdb`. Nạp `database/local/00_supabase_stub.sql`, `database/schema.sql` và seed theo `database/local/02_seed_mock_data.sql`. Thêm một snapshot DRAFT cho chiến dịch mẫu để có bản ghi kiểm tra ở cả năm bảng. Bản PostgreSQL nhúng thiếu extension `uuid-ossp`, nên phiên thử bỏ riêng câu tạo extension. Schema dùng hàm tích hợp `gen_random_uuid()`. Phạm vi diễn tập là dữ liệu PostgreSQL cục bộ.
+2. Ghi số hàng và hàm băm toàn bộ nội dung từng bảng. Dừng sạch cụm nguồn bằng `pg_ctl -D SOURCE -m fast -w stop`, rồi dùng Python `archive = shutil.make_archive(backup, 'zip', SOURCE)` để sao lưu toàn bộ thư mục dữ liệu đã dừng.
+3. Chọn thư mục RESTORED mới, dùng `shutil.unpack_archive(archive, RESTORED)`, khởi động bằng cùng bộ PostgreSQL trên cổng loopback riêng. Tính lại số hàng và hàm băm rồi dừng sạch cụm khôi phục. Các lệnh PostgreSQL trong log trả mã 0. Hai thao tác ZIP hoàn tất và cụm khôi phục đọc được dữ liệu.
+
+| Bảng | Trước | Sau | SHA-256 nội dung |
+|---|---:|---:|---|
+| `campaigns` | 3 | 3 | Khớp |
+| `shifts` | 3 | 3 | Khớp |
+| `registrations` | 2 | 2 | Khớp |
+| `attendances` | 2 | 2 | Khớp |
+| `report_snapshots` | 1 | 1 | Khớp |
+
+Người diễn tập: N02-A. Đầu mối vận hành sau bàn giao: chờ xác nhận.
 
 ---
 

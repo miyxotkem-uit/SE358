@@ -1,0 +1,114 @@
+{
+  "start": "2026-12-03T22:15:25.949651+07:00",
+  "seconds": 12.11,
+  "commands": [
+    [
+      "initdb",
+      "-D",
+      "WORK\\source",
+      "-U",
+      "postgres",
+      "-A",
+      "trust",
+      "--no-locale",
+      "-E",
+      "UTF8",
+      0
+    ],
+    [
+      "pg_ctl",
+      "-D",
+      "WORK\\source",
+      "-l",
+      "WORK\\postgres.log",
+      "-o",
+      "-h 127.0.0.1 -p 56197",
+      "-w",
+      "start",
+      0
+    ],
+    [
+      "pg_ctl",
+      "-D",
+      "WORK\\source",
+      "-m",
+      "fast",
+      "-w",
+      "stop",
+      0
+    ],
+    [
+      "pg_ctl",
+      "-D",
+      "WORK\\restored",
+      "-l",
+      "WORK\\postgres.log",
+      "-o",
+      "-h 127.0.0.1 -p 56201",
+      "-w",
+      "start",
+      0
+    ],
+    [
+      "pg_ctl",
+      "-D",
+      "WORK\\restored",
+      "-m",
+      "fast",
+      "-w",
+      "stop",
+      0
+    ]
+  ],
+  "before": {
+    "campaigns": [
+      3,
+      "4a623e2f2317e2dc49defede607348e2cf4a4bb60c73ba0687bb7a1285314cfc"
+    ],
+    "shifts": [
+      3,
+      "76d8750ec9b6cc8a90b5ddd87ce8a83a2ad6be2102406a976758f053df0d95dc"
+    ],
+    "registrations": [
+      2,
+      "b778129e08eece7636d9991ce9764dc7e95bc080606588b5436be2a193b6662c"
+    ],
+    "attendances": [
+      2,
+      "a78695e70a9858a0cb1519d7804fe650bfa4d20ddcc2eeb6ad53dc71803ae251"
+    ],
+    "report_snapshots": [
+      1,
+      "f8d6a513e3a70de98486d98a3c9a9da95c665c0bb2ad728bd43868ffb3572977"
+    ]
+  },
+  "after": {
+    "campaigns": [
+      3,
+      "4a623e2f2317e2dc49defede607348e2cf4a4bb60c73ba0687bb7a1285314cfc"
+    ],
+    "shifts": [
+      3,
+      "76d8750ec9b6cc8a90b5ddd87ce8a83a2ad6be2102406a976758f053df0d95dc"
+    ],
+    "registrations": [
+      2,
+      "b778129e08eece7636d9991ce9764dc7e95bc080606588b5436be2a193b6662c"
+    ],
+    "attendances": [
+      2,
+      "a78695e70a9858a0cb1519d7804fe650bfa4d20ddcc2eeb6ad53dc71803ae251"
+    ],
+    "report_snapshots": [
+      1,
+      "f8d6a513e3a70de98486d98a3c9a9da95c665c0bb2ad728bd43868ffb3572977"
+    ]
+  },
+  "archive_sha256": "0bd255bcc2fd0c1945f7f3b4c97dbbfca2e9037624f7be1bd9f6a622e8423eb9",
+  "commit": "41c6984083094c9f8f2ec2494c1b2a060b289b9b",
+  "postgres": "14.22",
+  "backup_command": "shutil.make_archive(str(w/'backup'), 'zip', src)",
+  "restore_command": "shutil.unpack_archive(arc, dst)",
+  "verification": "COUNT and SHA-256 of newline-separated to_jsonb(row)::text ordered with C collation, UTF-8",
+  "passed": true
+}
