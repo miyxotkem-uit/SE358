@@ -4,9 +4,9 @@
 - **Nhánh ứng viên:** `test/hm11-hoi-quy` (tách cục bộ từ `origin/main` commit `bdf7113`)
 - **Ngày lập biên bản:** `01/12/2026`
 - **Tệp liên quan:**
-  - Bộ điều phối một lệnh: `tools/test-all.mjs`, `tools/maven.mjs`, `package.json` (`test`, `test:full`)
+  - Bộ điều phối một lệnh: `tools/test-all.mjs`, `tools/maven.mjs`, `package.json` (`test`)
   - Bộ test hồi quy PostgreSQL bổ sung: `src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm11RegressionIntegrationTest.java`
-  - Sửa nền chạy sạch & khóa cạnh tranh: `src/be/pom.xml`, `PublicCampaignIntegrationTest.java`, `Hm1BrowserBridge.java`, `CoordinatorShiftRepository.java`
+  - Sửa nền chạy sạch & khóa cạnh tranh: `src/be/pom.xml`, `src/be/mvnw` (`+x`), `PublicCampaignIntegrationTest.java`, `Hm1BrowserBridge.java`, `CoordinatorShiftRepository.java`
 
 ---
 
@@ -16,51 +16,49 @@
 - **Cơ sở dữ liệu kiểm thử:** PostgreSQL nhúng (`io.zonky.test:embedded-postgres`) tự khởi tạo kèm Flyway `V1–V10` và lược đồ `auth` (`-Dtest.supabaseSchema=true`), không phụ thuộc Docker hay PostgreSQL ngoài cổng `5436`.
 - **Cầu nối Auth trình duyệt:** `Hm1BrowserBridge` + Chromium qua `src/fe/playwright.provider.config.ts`.
 - **Lệnh kiểm thử một bước tại gốc kho:**
-  - `npm test` — chạy 3 tầng mặc định (`Backend PostgreSQL`, `Frontend Unit/Types/Lint`, `Browser Auth/Quyền (AC05)`).
-  - `npm run test:full` — chạy cả 4 tầng (kèm `Playwright E2E (UI)` trên 3 khung nhìn `desktop`, `tablet`, `mobile`).
+  - `npm test` — chạy 3 tầng bắt buộc (`Backend PostgreSQL`, `Frontend Unit/Types/Lint`, `Browser Auth/Quyền (AC05)`). *(Đã gỡ `test:full` khỏi `package.json` ở vòng 3 để không duy trì một lệnh luôn đỏ bởi 66 ca thuộc 5 spec mock cũ Sprint 0–1 sẵn có trên `main`; bộ Playwright E2E chạy riêng bằng `npm --prefix src/fe run test:e2e` cho tới khi dọn các spec mock cũ này.)*
 
 ### Kết quả thực thi `npm test` trên nhánh `test/hm11-hoi-quy`
 
-- **Thời điểm bắt đầu:** `2026-12-02T07:33:53.206Z` — **Tổng thời gian:** `203.7s` — **Mã thoát:** `0` (`KẾT LUẬN: ĐẠT`)
+- **Thời điểm bắt đầu:** `2026-12-03T15:41:37.689Z` — **Tổng thời gian:** `233.5s` — **Mã thoát:** `0` (`KẾT LUẬN: ĐẠT`)
 
 | Tầng kiểm thử | Trạng thái | Đạt | Hỏng | Bỏ qua | Thời gian | Ghi chú |
 |---|---|---:|---:|---:|---:|---|
-| Backend PostgreSQL | ĐẠT | 93 | 0 | 0 | 146.3s | 13 suites, `EmbeddedPostgres` + `supabaseSchema=true` |
-| Frontend Unit/Types/Lint | ĐẠT | 123 | 0 | 0 | 22.5s | `test:types` + `eslint` + `node --test` |
-| Browser Auth/Quyền (AC05) | ĐẠT | 8 | 0 | 0 | 34.5s | `Hm1BrowserBridge` + Chromium (`http://127.0.0.1:49264`; `flaky=0`) |
-| Playwright E2E (UI) | CHƯA THỰC HIỆN | 0 | 0 | 0 | 0.0s | Chạy riêng bằng `npm run test:full` / `--e2e` (không tính là đạt) |
-| **Cộng các bộ đã chạy (`npm test`)** | **ĐẠT** | **224** | **0** | **0** | **203.7s** | `KẾT LUẬN: ĐẠT` |
+| Backend PostgreSQL | ĐẠT | 93 | 0 | 0 | 176.7s | 13 suites, `EmbeddedPostgres` + `supabaseSchema=true` |
+| Frontend Unit/Types/Lint | ĐẠT | 123 | 0 | 0 | 15.7s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (AC05) | ĐẠT | 8 | 0 | 0 | 40.5s | `Hm1BrowserBridge` + Chromium (`http://127.0.0.1:52127`; `flaky=0`) |
+| **Cộng `npm test`** | **ĐẠT** | **224** | **0** | **0** | **233.5s** | `KẾT LUẬN: ĐẠT` |
 
 ### Chi tiết 13 lớp kiểm thử Backend PostgreSQL (93/93 đạt)
 
 | STT | Lớp kiểm thử | Số ca | Đạt | Hỏng | Bỏ qua | Thời gian Surefire |
 |---:|---|---:|---:|---:|---:|---:|
-| 1 | `CoordinatorCampaignControllerTest` | 8 | 8 | 0 | 0 | 2.517s |
-| 2 | `CoordinatorShiftIntegrationTest` | 7 | 7 | 0 | 0 | 13.542s |
-| 3 | `Hm10ReportIntegrationTest` | 8 | 8 | 0 | 0 | 11.222s |
-| 4 | `Hm10ReportRaceIntegrationTest` | 1 | 1 | 0 | 0 | 10.248s |
-| 5 | `Hm11RegressionIntegrationTest` | 10 | 10 | 0 | 0 | 12.780s |
-| 6 | `Hm1IntegrationTest` | 16 | 16 | 0 | 0 | 10.586s |
-| 7 | `Hm2IntegrationTest` | 8 | 8 | 0 | 0 | 11.431s |
-| 8 | `Hm7RegistrationsTest` | 3 | 3 | 0 | 0 | 10.140s |
-| 9 | `Hm8ParticipationTest` | 10 | 10 | 0 | 0 | 11.891s |
-| 10 | `Hm9AttendanceIntegrationTest` | 5 | 5 | 0 | 0 | 11.531s |
-| 11 | `PublicCampaignAggregateIntegrationTest` | 3 | 3 | 0 | 0 | 9.798s |
-| 12 | `PublicCampaignIntegrationTest` | 13 | 13 | 0 | 0 | 11.301s |
-| 13 | `RegistrationRaceIntegrationTest` | 1 | 1 | 0 | 0 | 11.089s |
+| 1 | `CoordinatorCampaignControllerTest` | 8 | 8 | 0 | 0 | 4.198s |
+| 2 | `CoordinatorShiftIntegrationTest` | 7 | 7 | 0 | 0 | 21.691s |
+| 3 | `Hm10ReportIntegrationTest` | 8 | 8 | 0 | 0 | 12.548s |
+| 4 | `Hm10ReportRaceIntegrationTest` | 1 | 1 | 0 | 0 | 11.245s |
+| 5 | `Hm11RegressionIntegrationTest` | 10 | 10 | 0 | 0 | 13.159s |
+| 6 | `Hm1IntegrationTest` | 16 | 16 | 0 | 0 | 12.168s |
+| 7 | `Hm2IntegrationTest` | 8 | 8 | 0 | 0 | 13.485s |
+| 8 | `Hm7RegistrationsTest` | 3 | 3 | 0 | 0 | 13.026s |
+| 9 | `Hm8ParticipationTest` | 10 | 10 | 0 | 0 | 16.140s |
+| 10 | `Hm9AttendanceIntegrationTest` | 5 | 5 | 0 | 0 | 13.259s |
+| 11 | `PublicCampaignAggregateIntegrationTest` | 3 | 3 | 0 | 0 | 13.182s |
+| 12 | `PublicCampaignIntegrationTest` | 13 | 13 | 0 | 0 | 15.001s |
+| 13 | `RegistrationRaceIntegrationTest` | 1 | 1 | 0 | 0 | 12.883s |
 | | **Tổng Backend** | **93** | **93** | **0** | **0** | — |
 
-### Kết quả `npm run test:full` (kèm Playwright E2E đa khung nhìn)
+### Kết quả chạy rời bộ Playwright E2E đa khung nhìn (`npm --prefix src/fe run test:e2e`)
 
-- **Thời điểm bắt đầu:** `2026-12-01T15:25:47.178Z` — **Tổng thời gian:** `1326.3s` — **Mã thoát:** `1` (`KẾT LUẬN: THẤT BẠI`)
+- **Thời điểm bắt đầu:** `2026-12-01T15:25:47.178Z` — **Tổng thời gian cả lượt chạy gồm 4 tầng:** `1326.3s` — **Mã thoát:** `1` (`KẾT LUẬN: THẤT BẠI`)
 
 | Tầng kiểm thử | Trạng thái | Đạt | Hỏng | Bỏ qua | Thời gian | Ghi chú |
 |---|---|---:|---:|---:|---:|---|
 | Backend PostgreSQL | ĐẠT | 92 | 0 | 0 | 167.5s | 13 suites, `EmbeddedPostgres` + `supabaseSchema=true` |
 | Frontend Unit/Types/Lint | ĐẠT | 123 | 0 | 0 | 15.0s | `test:types` + `eslint` + `node --test` |
 | Browser Auth/Quyền (AC05) | ĐẠT | 8 | 0 | 0 | 32.5s | `Hm1BrowserBridge` + Chromium (`http://127.0.0.1:58859`; `flaky=0`) |
-| Playwright E2E (UI) | THẤT BẠI | 180 | 66 | 0 | 1111.0s | `exit=1`; 180 ca đạt, 66 ca hỏng ở 5 tệp spec mock cũ |
-| **Cộng các bộ đã chạy (`npm run test:full`)** | **THẤT BẠI** | **403** | **66** | **0** | **1326.3s** | Không nuốt lỗi (`EXIT_CODE=1`) |
+| Playwright E2E (UI mock) | THẤT BẠI | 180 | 66 | 0 | 1111.0s | `exit=1`; 180 ca đạt, 66 ca hỏng ở 5 tệp spec mock cũ |
+| **Tổng cộng lượt chạy đó** | **THẤT BẠI** | **403** | **66** | **0** | **1326.3s** | Đã gỡ khỏi `test:full` cho tới khi dọn 5 tệp spec mock cũ |
 
 - **Phân rã `66` ca hỏng ở tầng Playwright E2E (UI)** *(nhánh `#12` `test/hm11-hoi-quy` không sửa tệp nào trong `src/fe`, đây là trạng thái sẵn có trên `origin/main` `bdf7113`)*:
   1. `e2e/sprint1-b-hm2.spec.ts` (**33 ca**) và `e2e/hm5.spec.ts` (**14 ca**): phụ thuộc thanh công cụ mô phỏng khi bật biến `HM2_PREVIEW=1` (`VITE_PERMISSION_MODE=mock`), trong khi `src/fe/playwright.config.ts` mặc định đặt `VITE_PERMISSION_MODE=http` (trong khi kiểm chứng phân quyền HM2 thật qua API Java + PostgreSQL ở tầng 3 `playwright.provider.config.ts` đạt `8/8`).
@@ -154,7 +152,7 @@ node tools/test-all.mjs --skip-provider "-Dtest=KhongTonTaiTest"
 
 | Tiêu chí | Yêu cầu | Kết quả kiểm chứng | Trạng thái |
 |---|---|---|---|
-| **AC01** | Checkout commit ứng viên, cấu hình theo `README.md`, chạy lệnh thật ra số đạt/hỏng/bỏ qua, thời gian và môi trường | `README.md` mục `### Kiểm thử` và `npm test` / `npm run test:full` (`tools/test-all.mjs`) hoạt động đầy đủ | **ĐẠT** |
+| **AC01** | Checkout commit ứng viên, cấu hình theo `README.md`, chạy lệnh thật ra số đạt/hỏng/bỏ qua, thời gian và môi trường | `README.md` mục `### Kiểm thử` và `npm test` (`tools/test-all.mjs`) hoạt động đầy đủ | **ĐẠT** |
 | **AC02** | Ánh xạ đủ `T01–T18`; ca chưa chạy/bỏ qua không tính đạt | Bảng ánh xạ `18/18` ca + `S1` ở Mục 3; `tools/test-all.mjs` ghi rõ `CHƯA THỰC HIỆN` cho cờ không bật | **ĐẠT** |
 | **AC03** | Nhiều transaction PostgreSQL có đồng bộ thời điểm, kiểm trạng thái sau commit và bất biến | `T01`, `T02`, `T03`, `T06`, `T08`, `T09`, `T10`, `T13`, `T14` và `Hm10ReportRaceIntegrationTest` dùng `CountDownLatch` / khóa JDBC `FOR UPDATE` trên `EmbeddedPostgres` | **ĐẠT** |
 | **AC04** | Có bước hỏng → exit code thất bại, báo rõ nguyên nhân, không nuốt lỗi | Đã kiểm chứng với `-Dtest=KhongTonTaiTest` → `KẾT LUẬN: THẤT BẠI`, `EXIT_CODE=1` | **ĐẠT** |

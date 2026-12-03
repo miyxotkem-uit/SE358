@@ -82,20 +82,20 @@ npx --prefix src/fe playwright install chromium
 
 **Lệnh kiểm thử một bước tại gốc kho:**
 
-- `npm test` — chạy tuần tự 3 tầng bắt buộc và in số `đạt / hỏng / bỏ qua`, thời gian, thông tin môi trường (`node tools/test-all.mjs`):
+- `npm test` — chạy tuần tự 3 tầng bắt buộc (`node tools/test-all.mjs`) và in số `đạt / hỏng / bỏ qua`, thời gian, thông tin môi trường:
   1. **Backend PostgreSQL (`EmbeddedPostgres` + Flyway `V1–V10` + `supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
   2. **Frontend Unit/Types/Lint:** `tsc` (`test:types`), `eslint` (`lint`) và `node --test`.
   3. **Browser Auth/Quyền (`AC05`):** khởi chạy `Hm1BrowserBridge` (cầu nối loopback Supabase PKCE/JWKS + API Java) và chạy Chromium thật với `playwright.provider.config.ts`.
-- `npm run test:full` — chạy toàn bộ `npm test` kèm tầng 4 **Playwright E2E (UI)** trên 3 khung nhìn (`desktop`, `tablet`, `mobile`). Nếu không truyền `--e2e`, tầng 4 được in rõ là `CHƯA THỰC HIỆN` và không tính vào số đạt.
+- Bộ Playwright E2E giao diện mock (`npm --prefix src/fe run test:e2e`) được tách khỏi `npm test` do 5 tệp spec mock cũ từ Sprint 0–1 trên `main` còn hỏng sẵn (lệch placeholder/chiều cao header/`HM2_PREVIEW=1`), xem phân tích chi tiết tại [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md).
 
 **Kết quả thực chứng trên nhánh ứng viên (`test/hm11-hoi-quy`):**
 
 | Bộ kiểm thử | Lệnh chạy | Kết quả | Thời gian | Ghi chú |
 |---|---|---|---|---|
-| Backend PostgreSQL | `npm test` (tầng 1) | 93 đạt, 0 hỏng, 0 bỏ qua | 146.3s | 13 suites (`Hm11RegressionIntegrationTest`, `RegistrationRaceIntegrationTest`, `Hm8ParticipationTest`, `Hm9AttendanceIntegrationTest`, `Hm10ReportIntegrationTest`, ...) |
-| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 123 đạt, 0 hỏng, 0 bỏ qua | 22.5s | `test:types` + `eslint` + `node --test` |
-| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 34.5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
-| Playwright E2E (UI) | `npm run test:full` (tầng 4) | 180 đạt, 66 hỏng, 0 bỏ qua | 1111.0s | 180 ca E2E màn hình thật đạt; 66 ca hỏng thuộc 5 spec mock cũ từ Sprint 0–1 (`routes`, `sprint1-b-hm2` khi thiếu `HM2_PREVIEW=1`, `hm5`, lệch 1px viền `header-figma`/`hm4`) — chi tiết tại [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md) |
+| Backend PostgreSQL | `npm test` (tầng 1) | 93 đạt, 0 hỏng, 0 bỏ qua | 176.7s | 13 suites (`Hm11RegressionIntegrationTest`, `RegistrationRaceIntegrationTest`, `Hm8ParticipationTest`, `Hm9AttendanceIntegrationTest`, `Hm10ReportIntegrationTest`, ...) |
+| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 123 đạt, 0 hỏng, 0 bỏ qua | 15.7s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 40.5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
+| Playwright E2E (UI mock) | `npm --prefix src/fe run test:e2e` (chạy rời) | 180 đạt, 66 hỏng, 0 bỏ qua | 1111.0s | 180 ca màn hình thật đạt; 66 ca hỏng thuộc 5 spec mock cũ từ Sprint 0–1 trên `main` — xem [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md) |
 
 ## Quy trình của kho (Kho mẫu SE358)
 
