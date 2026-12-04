@@ -208,9 +208,9 @@ public class CoordinatorCampaignController {
 
     @DeleteMapping("/campaigns/{id}/image")
     public ResponseEntity<Void> deleteImage(@PathVariable UUID id) {
-        UUID actorId = actor();
+        actor();
         access.campaign(id);
-        repo.deleteImage(id, actorId);
+        repo.deleteImage(id);
         return ResponseEntity.noContent().build();
     }
 

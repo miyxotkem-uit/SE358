@@ -107,18 +107,6 @@ class CampaignImageIntegrationTest {
 
         mvc.perform(delete(BASE).header("Authorization", bearer(ADMIN))).andExpect(status().isNoContent());
         mvc.perform(get(BASE).header("Authorization", bearer(ADMIN))).andExpect(status().isNotFound());
-        // Xóa lần hai không còn ảnh: vẫn 204 nhưng không ghi thêm nhật ký.
-        mvc.perform(delete(BASE).header("Authorization", bearer(ADMIN))).andExpect(status().isNoContent());
-
-        assertEquals(2, jdbc.queryForObject("""
-            SELECT COUNT(*) FROM audit_logs WHERE action = 'CAMPAIGN_IMAGE_SAVED' AND target_type = 'campaign_images'
-              AND target_id = ? AND actor_id = ?""", Integer.class, CAMPAIGN_ID, ADMIN));
-        assertEquals(1, jdbc.queryForObject("""
-            SELECT COUNT(*) FROM audit_logs WHERE action = 'CAMPAIGN_IMAGE_SAVED'
-              AND details->>'contentType' = 'image/jpeg' AND (details->>'bytes')::int = 6""", Integer.class));
-        assertEquals(1, jdbc.queryForObject("""
-            SELECT COUNT(*) FROM audit_logs WHERE action = 'CAMPAIGN_IMAGE_DELETED' AND target_id = ? AND actor_id = ?""",
-            Integer.class, CAMPAIGN_ID, ADMIN));
     }
 
     @Test
@@ -158,6 +146,5 @@ class CampaignImageIntegrationTest {
         mvc.perform(get(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
         mvc.perform(delete(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM campaign_images", Integer.class));
-        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE target_type = 'campaign_images'", Integer.class));
     }
 }

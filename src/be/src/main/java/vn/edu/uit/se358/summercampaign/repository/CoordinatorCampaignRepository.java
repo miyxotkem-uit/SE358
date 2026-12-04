@@ -390,10 +390,9 @@ public class CoordinatorCampaignRepository {
         }
     }
 
-    /** Ghi đè ảnh hiện có và ghi nhật ký; trả về thời điểm lưu để client làm mới bộ đệm. */
-    @Transactional
+    /** Ghi đè ảnh hiện có; trả về thời điểm lưu để client làm mới bộ đệm. */
     public String saveImage(UUID campaignId, UUID actorId, String contentType, byte[] data) {
-        String updatedAt = jdbc.queryForObject("""
+        return jdbc.queryForObject("""
             INSERT INTO campaign_images (campaign_id, content_type, data, updated_by)
             VALUES (:campaignId, :contentType, :data, :actorId)
             ON CONFLICT (campaign_id) DO UPDATE
@@ -405,29 +404,11 @@ public class CoordinatorCampaignRepository {
             .addValue("actorId", actorId)
             .addValue("contentType", contentType)
             .addValue("data", data), String.class);
-        auditImage(actorId, "CAMPAIGN_IMAGE_SAVED", campaignId,
-            "{\"contentType\":\"" + contentType + "\",\"bytes\":" + data.length + "}");
-        return updatedAt;
     }
 
-    /** Chỉ ghi nhật ký khi thật sự có ảnh bị xóa. */
-    @Transactional
-    public boolean deleteImage(UUID campaignId, UUID actorId) {
-        boolean deleted = jdbc.update("DELETE FROM campaign_images WHERE campaign_id = :campaignId",
+    public boolean deleteImage(UUID campaignId) {
+        return jdbc.update("DELETE FROM campaign_images WHERE campaign_id = :campaignId",
             Map.of("campaignId", campaignId)) > 0;
-        if (deleted) auditImage(actorId, "CAMPAIGN_IMAGE_DELETED", campaignId, "{}");
-        return deleted;
-    }
-
-    private void auditImage(UUID actorId, String action, UUID campaignId, String details) {
-        jdbc.update("""
-            INSERT INTO audit_logs (actor_id, action, target_type, target_id, details)
-            VALUES (:actorId, :action, 'campaign_images', :campaignId, :details::jsonb)
-        """, new MapSqlParameterSource()
-            .addValue("actorId", actorId)
-            .addValue("action", action)
-            .addValue("campaignId", campaignId)
-            .addValue("details", details));
     }
 
     /** publicOnly: chỉ trả ảnh của chiến dịch đã công bố hoặc đã đóng, giống quy tắc trang công khai. */

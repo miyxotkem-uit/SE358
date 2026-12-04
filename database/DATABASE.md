@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu ĐT E3
 
-PostgreSQL cho cổng thông tin chiến dịch tình nguyện mùa hè, hỗ trợ F01–F07. Schema gồm 11 bảng nghiệp vụ (bảng thứ 11 `campaign_images` thêm ở V8) và tham chiếu `auth.users` do Supabase quản lý. SQL tại `database/migrations/` là nguồn chính; `database/schema.sql` và `database/mock_data.sql` được sinh từ migration để dùng riêng với DB phát triển trống.
+PostgreSQL cho cổng thông tin chiến dịch tình nguyện mùa hè, hỗ trợ F01–F07. Schema gồm 10 bảng nghiệp vụ và tham chiếu `auth.users` do Supabase quản lý. SQL tại `database/migrations/` là nguồn chính; `database/schema.sql` và `database/mock_data.sql` được sinh từ migration để dùng riêng với DB phát triển trống.
 
 ## Tài liệu làm căn cứ
 

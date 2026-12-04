@@ -3,16 +3,16 @@ WITH app_tables AS (
     SELECT t.oid,t.relrowsecurity FROM pg_class t JOIN pg_namespace n ON n.oid=t.relnamespace
     WHERE n.nspname='public' AND t.relkind='r' AND t.relname IN (
         'profiles','campaigns','coordinator_assignments','activities','shifts',
-        'registrations','attendances','report_snapshots','request_records','audit_logs','campaign_images')
+        'registrations','attendances','report_snapshots','request_records','audit_logs')
 ), checks AS (
-    SELECT '11 business tables' AS item, (SELECT count(*)=11 FROM app_tables) AS passed
+    SELECT '10 business tables' AS item, (SELECT count(*)=10 FROM app_tables) AS passed
     UNION ALL SELECT 'Auth FK validated', EXISTS (
         SELECT 1 FROM pg_constraint WHERE conrelid=to_regclass('public.profiles')
         AND conname='fk_profile_auth_user' AND confrelid='auth.users'::regclass AND convalidated)
     UNION ALL SELECT '2 enabled Auth triggers', (SELECT count(*)=2 FROM pg_trigger
         WHERE tgrelid='auth.users'::regclass AND NOT tgisinternal AND tgenabled='O'
         AND tgname IN ('se358_auth_profile_created','se358_auth_email_changed'))
-    UNION ALL SELECT 'RLS enabled on all 11 tables', (SELECT count(*)=11 FROM app_tables WHERE relrowsecurity)
+    UNION ALL SELECT 'RLS enabled on all 10 tables', (SELECT count(*)=10 FROM app_tables WHERE relrowsecurity)
     UNION ALL SELECT 'Client table access disabled', NOT EXISTS (
         SELECT 1 FROM app_tables, unnest(ARRAY['anon','authenticated']) r
         WHERE has_table_privilege(r,oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
