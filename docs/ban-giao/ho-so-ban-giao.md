@@ -101,23 +101,31 @@ Phần AC03, ghép từ dự thảo của N02-C (PR #73, cập nhật 01/12/2026
 
 ---
 
-## 6. Diễn tập backup/restore (#13 AC04)
+## 6. Diễn tập backup/restore PostgreSQL (#13 AC04)
 
-N02-A thực hiện lúc 2026-12-03T22:15:25.949651+07:00 trên PostgreSQL 14.22 cục bộ, Windows, với mã nguồn `41c6984`. Tổng thời gian khởi tạo, nạp mẫu, sao lưu, khôi phục và đối chiếu là 12.11 giây. [Log lệnh, mã thoát và SHA-256 trước/sau](ac04-ket-qua.json).
+N02-A chạy ngày 04/12/2026 lúc 19:33 (UTC+7), khoảng 17 giây từ lúc bắt đầu bước Compose đến khi dọn database đích. Dịch vụ postgres của Docker Compose dùng dữ liệu thử trên runner Ubuntu tách biệt, PostgreSQL 16.16 Alpine, schema nguyên bản từ main `a7e2315`, có extension `uuid-ossp`. Thêm một snapshot DRAFT khi bảng còn trống. [Lệnh và log chạy thực tế](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/47335308214/job/145049039771).
 
-1. Tạo cụm thử riêng bằng `initdb`. Nạp `database/local/00_supabase_stub.sql`, `database/schema.sql` và seed theo `database/local/02_seed_mock_data.sql`. Thêm một snapshot DRAFT cho chiến dịch mẫu để có bản ghi kiểm tra ở cả năm bảng. Bản PostgreSQL nhúng thiếu extension `uuid-ossp`, nên phiên thử bỏ riêng câu tạo extension. Schema dùng hàm tích hợp `gen_random_uuid()`. Phạm vi diễn tập là dữ liệu PostgreSQL cục bộ.
-2. Ghi số hàng và hàm băm toàn bộ nội dung từng bảng. Dừng sạch cụm nguồn bằng `pg_ctl -D SOURCE -m fast -w stop`, rồi dùng Python `archive = shutil.make_archive(backup, 'zip', SOURCE)` để sao lưu toàn bộ thư mục dữ liệu đã dừng.
-3. Chọn thư mục RESTORED mới, dùng `shutil.unpack_archive(archive, RESTORED)`, khởi động bằng cùng bộ PostgreSQL trên cổng loopback riêng. Tính lại số hàng và hàm băm rồi dừng sạch cụm khôi phục. Các lệnh PostgreSQL trong log trả mã 0. Hai thao tác ZIP hoàn tất và cụm khôi phục đọc được dữ liệu.
+| Thao tác trong container summer-campaign-postgres | Mã thoát |
+|---|---:|
+| `pg_dump -U postgres -d summer_campaign_db -Fc -f /tmp/ac04.dump` | 0 |
+| `createdb -U postgres summer_campaign_restore` | 0 |
+| `pg_restore -U postgres -d summer_campaign_restore --exit-on-error /tmp/ac04.dump` | 0 |
+| `diff -u before.txt after.txt` (trên runner) | 0 |
+| `dropdb -U postgres summer_campaign_restore` | 0 |
 
-| Bảng | Trước | Sau | SHA-256 nội dung |
+Bản dump có 72.815 byte, SHA-256 `4453f52e3ed74ee9651ad2e78ecad8df8091cd50983e6582d365348b3e092242`. Kho chỉ lưu số liệu đối chiếu. [SQL đếm và băm](ac04-kiem-tra.sql) chạy trên nguồn trước backup và trên database mới sau restore.
+
+| Bảng | Hàng trước | Hàng sau | MD5 trước và sau (trùng nhau) |
 |---|---:|---:|---|
-| `campaigns` | 3 | 3 | Khớp |
-| `shifts` | 3 | 3 | Khớp |
-| `registrations` | 2 | 2 | Khớp |
-| `attendances` | 2 | 2 | Khớp |
-| `report_snapshots` | 1 | 1 | Khớp |
+| attendances | 2 | 2 | `573250e9cdfb288f1766738d3e8e83f0` |
+| campaigns | 3 | 3 | `a6baf5d3e6eb2e4fc3e42ba2b107ba4c` |
+| registrations | 2 | 2 | `f6ba1ec5a0a3f2f71d6fbb2c1e68e735` |
+| report_snapshots | 1 | 1 | `3a16f32a90be113353f8470e67f780bd` |
+| shifts | 3 | 3 | `fc0345961c870fb756f83b26d370bd37` |
 
-Người diễn tập: N02-A. Đầu mối vận hành sau bàn giao: chờ xác nhận.
+Phạm vi đã kiểm là PostgreSQL 16 trong Docker với dữ liệu thử. Việc khôi phục trên Supabase thật cần diễn tập riêng bằng backup của nền tảng hoặc pg_dump qua kết nối được cấp. Người tiếp nhận vận hành lâu dài: chưa có người nhận.
+
+[Lần 1 ngày 03/12](ac04-ket-qua.json) chưa đạt yêu cầu bàn giao vì dùng PostgreSQL 14 và sao lưu vật lý. Khi bắt đầu lần 2 trên Windows, Docker Desktop ghi `engine linux/wsl failed to start: checking preconditions: Virtual Machine Platform not enabled`. Lượt thành công nêu trên chạy bằng cùng Docker Compose trên GitHub Actions.
 
 ---
 
