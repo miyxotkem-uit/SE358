@@ -6,7 +6,6 @@ import {
 } from "../../../routes/paths.ts";
 import type { CampaignStatus, ManagedCampaign } from "./contracts.ts";
 import type { Hm4Snapshot } from "../hm4/contracts.ts";
-import type { CommandOutcome } from "../../../contracts/ports.ts";
 
 export const DRAFT_VISIBILITY_LABEL = "Nháp – tình nguyện viên chưa thấy";
 
@@ -152,16 +151,4 @@ export function listReturn(value: unknown): string {
     url.pathname === "/dieu-phoi/chien-dich"
     ? `${url.pathname}${url.search}`
     : "/dieu-phoi/chien-dich";
-}
-
-/**
- * HM12 AC02: ảnh chỉ lưu khi thông tin chiến dịch đã chắc chắn lưu, kể cả khi kết quả
- * đến qua "Kiểm tra kết quả" sau lỗi mạng; nếu không, ảnh bị bỏ qua mà không báo.
- */
-export async function saveImageAfterConfirm<T extends { id: string }>(
-  outcome: CommandOutcome<T>,
-  saveImage: (id: string) => Promise<void>,
-): Promise<CommandOutcome<T>> {
-  if (outcome.status === "confirmed") await saveImage(outcome.snapshot.id);
-  return outcome;
 }

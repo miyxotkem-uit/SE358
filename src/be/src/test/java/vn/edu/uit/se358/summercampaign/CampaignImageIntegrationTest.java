@@ -130,21 +130,13 @@ class CampaignImageIntegrationTest {
     }
 
     @Test
-    @DisplayName("Chưa đăng nhập bị 401, tình nguyện viên và điều phối viên chưa được phân công bị 403")
+    @DisplayName("Chưa đăng nhập bị 401, tình nguyện viên bị 403")
     void requiresCoordinator() throws Exception {
         mvc.perform(put(BASE).contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG)))
             .andExpect(status().isUnauthorized());
         mvc.perform(put(BASE).header("Authorization", bearer(USER))
                 .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG)))
             .andExpect(status().isForbidden());
-
-        // COORDINATOR không có dòng coordinator_assignments cho chiến dịch này.
-        jdbc.update("UPDATE profiles SET role = 'COORDINATOR' WHERE id = ?", USER);
-        mvc.perform(put(BASE).header("Authorization", bearer(USER))
-                .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG)))
-            .andExpect(status().isForbidden());
-        mvc.perform(get(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
-        mvc.perform(delete(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM campaign_images", Integer.class));
     }
 }

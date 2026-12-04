@@ -4,16 +4,12 @@ import { createFixedClock } from "../../../contracts/ports.ts";
 import { Hm3Error, type CampaignDraft } from "./contracts.ts";
 import { createHm3Demo, type DemoAccess } from "./demo-service.ts";
 import { HM3_DEMO_NOW } from "./fixtures.ts";
-import {
-  createHm4Demo,
-  type DemoAccess as Hm4DemoAccess,
-} from "../hm4/demo/service.ts";
+import { createHm4Demo, type DemoAccess as Hm4DemoAccess } from "../hm4/demo/service.ts";
 import { HM4_DEMO_NOW } from "../hm4/demo/fixtures.ts";
 import {
   DRAFT_VISIBILITY_LABEL,
   buildCampaignWorkflow,
   draftSaveNotice,
-  saveImageAfterConfirm,
 } from "./presentation.ts";
 import { campaignErrors } from "./validation.ts";
 
@@ -436,7 +432,10 @@ test("đồng bộ điều kiện công bố Bước 2–3 của HM3 với HM4 p
     },
   });
   assert.equal(savedShift.status, "confirmed");
-  const incompleteSnapshot = await hm4.service.load("thieu-noi-dung", signal());
+  const incompleteSnapshot = await hm4.service.load(
+    "thieu-noi-dung",
+    signal(),
+  );
   const incompleteWorkflow = buildCampaignWorkflow(
     {
       id: "thieu-noi-dung",
@@ -460,24 +459,15 @@ test("đồng bộ điều kiện công bố Bước 2–3 của HM3 với HM4 p
 test("HM12 AC02: lưu ảnh demo cập nhật imageUpdatedAt, đọc lại được và xóa được", async () => {
   const { service } = setup();
   assert.equal(await service.campaignImage("tra-vinh", signal()), null);
-  await service.saveCampaignImage(
-    "tra-vinh",
-    "data:image/png;base64,iVBORw0KGgo=",
-  );
+  await service.saveCampaignImage("tra-vinh", "data:image/png;base64,iVBORw0KGgo=");
   assert.equal(
     await service.campaignImage("tra-vinh", signal()),
     "data:image/png;base64,iVBORw0KGgo=",
   );
-  assert.equal(
-    (await service.campaign("tra-vinh", signal())).imageUpdatedAt,
-    HM3_DEMO_NOW,
-  );
+  assert.equal((await service.campaign("tra-vinh", signal())).imageUpdatedAt, HM3_DEMO_NOW);
   await service.removeCampaignImage("tra-vinh");
   assert.equal(await service.campaignImage("tra-vinh", signal()), null);
-  assert.equal(
-    (await service.campaign("tra-vinh", signal())).imageUpdatedAt,
-    null,
-  );
+  assert.equal((await service.campaign("tra-vinh", signal())).imageUpdatedAt, null);
 });
 
 test("HM12 AC02: không lưu ảnh cho chiến dịch ngoài phân công hoặc khi chỉ được xem", async () => {
@@ -492,22 +482,4 @@ test("HM12 AC02: không lưu ảnh cho chiến dịch ngoài phân công hoặc 
     service.saveCampaignImage("tra-vinh", "data:image/png;base64,iVBORw0KGgo="),
     checkCode("FORBIDDEN"),
   );
-});
-
-test("HM12 AC02: ảnh được lưu cả khi kết quả lưu đến qua Kiểm tra kết quả, không lưu khi chưa xác nhận", async () => {
-  const saved: string[] = [];
-  const save = async (id: string) => {
-    saved.push(id);
-  };
-  const confirmed = {
-    status: "confirmed" as const,
-    snapshot: { id: "tra-vinh" },
-  };
-  assert.equal(await saveImageAfterConfirm(confirmed, save), confirmed);
-  await saveImageAfterConfirm({ status: "unknown" }, save);
-  await saveImageAfterConfirm(
-    { status: "rejected", code: "STALE", message: "x" },
-    save,
-  );
-  assert.deepEqual(saved, ["tra-vinh"]);
 });

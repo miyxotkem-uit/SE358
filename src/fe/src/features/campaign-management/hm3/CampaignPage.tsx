@@ -20,7 +20,6 @@ import {
   buildCampaignWorkflow,
   dateLabel,
   draftSaveNotice,
-  saveImageAfterConfirm,
 } from "./presentation";
 import {
   CampaignContext,
@@ -335,26 +334,18 @@ function CampaignEditor({
     imageFailure.current = "";
     try {
       if (image)
-        await dependencies.service.saveCampaignImage(
-          id,
-          await readDataUrl(image),
-        );
+        await dependencies.service.saveCampaignImage(id, await readDataUrl(image));
       else if (removeImage) await dependencies.service.removeCampaignImage(id);
     } catch (cause) {
       imageFailure.current = ` Ảnh chưa được lưu (${cause instanceof Error ? cause.message : "lỗi kết nối"}); mở Chỉnh sửa thông tin để chọn lại ảnh.`;
     }
   };
   const command = useCommand(
-    {
-      ...dependencies.service,
-      check: async (key) =>
-        saveImageAfterConfirm(await dependencies.service.check(key), saveImage),
-    },
+    dependencies.service,
     (record) => {
       if (!("status" in record)) return;
       const notice =
-        draftSaveNotice(Boolean(campaign), record.status) +
-        imageFailure.current;
+        draftSaveNotice(Boolean(campaign), record.status) + imageFailure.current;
       navigate(campaignManagePath(record.id), {
         replace: true,
         state: { from, notice },
@@ -427,13 +418,13 @@ function CampaignEditor({
             draft: structuredClone(draft),
           };
           void command.run(async (idempotencyKey) => {
-            return saveImageAfterConfirm(
-              await dependencies.service.saveCampaign({
-                idempotencyKey,
-                payload,
-              }),
-              saveImage,
-            );
+            const outcome = await dependencies.service.saveCampaign({
+              idempotencyKey,
+              payload,
+            });
+            if (outcome.status === "confirmed")
+              await saveImage(outcome.snapshot.id);
+            return outcome;
           });
         }}
         className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]"
