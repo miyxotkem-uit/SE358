@@ -175,6 +175,81 @@ public class CoordinatorCampaignController {
         return ResponseEntity.ok(outcome);
     }
 
+    public record CampaignImageRequest(String dataUrl) {}
+    public record CampaignImageResponse(String dataUrl, String updatedAt) {}
+
+    static final int MAX_IMAGE_BYTES = 1024 * 1024;
+
+    /** HM12 AC02: ảnh lưu riêng, không đi qua lệnh lưu chiến dịch để bản ghi idempotency không chứa ảnh. */
+    @GetMapping("/campaigns/{id}/image")
+    public ResponseEntity<CampaignImageResponse> getImage(@PathVariable UUID id) {
+        actor();
+        access.campaign(id);
+        return repo.findImage(id, false)
+            .map(image -> ResponseEntity.ok(new CampaignImageResponse(
+                "data:" + image.contentType() + ";base64," + Base64.getEncoder().encodeToString(image.data()),
+                image.updatedAt())))
+            .orElseThrow(() -> new BusinessException("NOT_FOUND", "Chiến dịch chưa có ảnh.", HttpStatus.NOT_FOUND));
+    }
+
+    @PutMapping("/campaigns/{id}/image")
+    public ResponseEntity<CampaignImageResponse> saveImage(
+        @PathVariable UUID id,
+        @RequestBody CampaignImageRequest request
+    ) {
+        UUID actorId = actor();
+        access.campaign(id);
+        repo.findCampaignById(id, actorId)
+            .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch.", HttpStatus.NOT_FOUND));
+        DecodedImage image = decodeImage(request == null ? null : request.dataUrl());
+        String updatedAt = repo.saveImage(id, actorId, image.contentType(), image.data());
+        return ResponseEntity.ok(new CampaignImageResponse(null, updatedAt));
+    }
+
+    @DeleteMapping("/campaigns/{id}/image")
+    public ResponseEntity<Void> deleteImage(@PathVariable UUID id) {
+        actor();
+        access.campaign(id);
+        repo.deleteImage(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    record DecodedImage(String contentType, byte[] data) {}
+
+    /** Chỉ nhận JPEG/PNG/WebP ≤ 1 MB; loại khai báo phải khớp chữ ký đầu tệp. */
+    static DecodedImage decodeImage(String dataUrl) {
+        String invalid = "Ảnh phải là JPEG, PNG hoặc WebP, tối đa 1 MB.";
+        if (dataUrl == null || !dataUrl.startsWith("data:")) throw imageError(invalid);
+        int comma = dataUrl.indexOf(',');
+        String header = comma < 0 ? "" : dataUrl.substring(5, comma);
+        if (!header.endsWith(";base64")) throw imageError(invalid);
+        String type = header.substring(0, header.length() - ";base64".length()).toLowerCase(Locale.ROOT);
+        // Chặn chuỗi quá dài trước khi giải mã: base64 của 1 MB dài khoảng 1,4 triệu ký tự.
+        if (dataUrl.length() - comma - 1 > (MAX_IMAGE_BYTES / 3 + 1) * 4) throw imageError(invalid);
+        byte[] data;
+        try {
+            data = Base64.getDecoder().decode(dataUrl.substring(comma + 1));
+        } catch (IllegalArgumentException e) {
+            throw imageError(invalid);
+        }
+        if (data.length == 0 || data.length > MAX_IMAGE_BYTES || !matchesSignature(type, data)) throw imageError(invalid);
+        return new DecodedImage(type, data);
+    }
+
+    private static boolean matchesSignature(String type, byte[] d) {
+        return switch (type) {
+            case "image/jpeg" -> d.length > 3 && (d[0] & 0xFF) == 0xFF && (d[1] & 0xFF) == 0xD8 && (d[2] & 0xFF) == 0xFF;
+            case "image/png" -> d.length > 8 && (d[0] & 0xFF) == 0x89 && d[1] == 'P' && d[2] == 'N' && d[3] == 'G';
+            case "image/webp" -> d.length > 12 && d[0] == 'R' && d[1] == 'I' && d[2] == 'F' && d[3] == 'F'
+                && d[8] == 'W' && d[9] == 'E' && d[10] == 'B' && d[11] == 'P';
+            default -> false;
+        };
+    }
+
+    private static BusinessException imageError(String message) {
+        return new BusinessException("VALIDATION", message, HttpStatus.BAD_REQUEST, Map.of("image", message));
+    }
+
     @GetMapping("/campaigns/{id}/activities")
     public ResponseEntity<List<ManagedActivityDto>> listActivities(
         @PathVariable UUID id

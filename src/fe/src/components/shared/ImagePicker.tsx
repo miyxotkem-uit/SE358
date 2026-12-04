@@ -79,7 +79,7 @@ export function ImagePicker({
         }}
       />
       <p id={`${id}-help`} className="text-sm text-muted-foreground">
-        Ảnh chọn trên máy chỉ để xem trước, chưa được tải lên hoặc lưu.
+        JPEG, PNG hoặc WebP, tối đa 1 MB. Ảnh được lưu khi bấm lưu chiến dịch.
       </p>
       {selectedFile && (
         <p role="status" className="text-sm wrap-anywhere">

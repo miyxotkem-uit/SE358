@@ -1,15 +1,19 @@
 package vn.edu.uit.se358.summercampaign.controller;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.uit.se358.summercampaign.exception.BusinessException;
 import vn.edu.uit.se358.summercampaign.repository.CampaignRepository;
+import vn.edu.uit.se358.summercampaign.repository.CoordinatorCampaignRepository;
 import vn.edu.uit.se358.summercampaign.service.ReportService;
 import vn.edu.uit.se358.summercampaign.security.AccessService;
 import vn.edu.uit.se358.summercampaign.service.ParticipationService;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -20,13 +24,16 @@ public class PublicCampaignController {
     private final ReportService reportService;
     private final ParticipationService participationService;
     private final AccessService accessService;
+    private final CoordinatorCampaignRepository imageRepo;
 
     public PublicCampaignController(
         CampaignRepository campaignRepo,
         ReportService reportService,
         ParticipationService participationService,
-        AccessService accessService
+        AccessService accessService,
+        CoordinatorCampaignRepository imageRepo
     ) {
+        this.imageRepo = imageRepo;
         this.campaignRepo = campaignRepo;
         this.reportService = reportService;
         this.participationService = participationService;
@@ -93,6 +100,19 @@ public class PublicCampaignController {
                 "Chiến dịch không tồn tại hoặc chưa được công khai.",
                 HttpStatus.NOT_FOUND
             ));
+    }
+
+    /** HM12 AC02: ảnh chiến dịch công khai; chiến dịch nháp hoặc chưa có ảnh trả 404. */
+    @GetMapping("/{id}/image")
+    public ResponseEntity<byte[]> getCampaignImage(@PathVariable UUID id) {
+        CoordinatorCampaignRepository.StoredImage image = imageRepo.findImage(id, true)
+            .orElseThrow(() -> new BusinessException("NOT_FOUND", "Chiến dịch chưa có ảnh công khai.", HttpStatus.NOT_FOUND));
+        // URL do client gắn ?v=<updatedAt>, nên đổi ảnh là đổi URL; vẫn để thời hạn ngắn cho chắc.
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(image.contentType()))
+            .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+            .header("X-Content-Type-Options", "nosniff")
+            .body(image.data());
     }
 
     /**

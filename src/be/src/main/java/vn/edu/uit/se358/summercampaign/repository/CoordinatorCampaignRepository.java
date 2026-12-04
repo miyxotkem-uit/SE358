@@ -40,8 +40,11 @@ public class CoordinatorCampaignRepository {
         int activityCount,
         int shiftCount,
         boolean canEdit,
-        ScheduleEdit scheduleEdit
+        ScheduleEdit scheduleEdit,
+        String imageUpdatedAt
     ) {}
+
+    public record StoredImage(String contentType, byte[] data, String updatedAt) {}
 
     public record ManagedActivityDto(
         String id,
@@ -106,6 +109,7 @@ public class CoordinatorCampaignRepository {
         String sql = """
             SELECT c.id, c.code, c.title, c.description, c.location,
                    c.start_date, c.end_date, c.status, c.version,
+                   (SELECT ci.updated_at::text FROM campaign_images ci WHERE ci.campaign_id = c.id) AS image_updated_at,
                    COUNT(DISTINCT a.id) AS activity_count,
                    COUNT(DISTINCT s.id) AS shift_count,
                    (:isAdmin OR ca.coordinator_id IS NOT NULL) AS can_edit,
@@ -142,6 +146,7 @@ public class CoordinatorCampaignRepository {
         String sql = """
             SELECT c.id, c.code, c.title, c.description, c.location,
                    c.start_date, c.end_date, c.status, c.version,
+                   (SELECT ci.updated_at::text FROM campaign_images ci WHERE ci.campaign_id = c.id) AS image_updated_at,
                    COUNT(DISTINCT a.id) AS activity_count,
                    COUNT(DISTINCT s.id) AS shift_count,
                    (:isAdmin OR ca.coordinator_id IS NOT NULL) AS can_edit,
@@ -385,6 +390,39 @@ public class CoordinatorCampaignRepository {
         }
     }
 
+    /** Ghi đè ảnh hiện có; trả về thời điểm lưu để client làm mới bộ đệm. */
+    public String saveImage(UUID campaignId, UUID actorId, String contentType, byte[] data) {
+        return jdbc.queryForObject("""
+            INSERT INTO campaign_images (campaign_id, content_type, data, updated_by)
+            VALUES (:campaignId, :contentType, :data, :actorId)
+            ON CONFLICT (campaign_id) DO UPDATE
+               SET content_type = EXCLUDED.content_type, data = EXCLUDED.data,
+                   updated_by = EXCLUDED.updated_by, updated_at = timezone('Asia/Ho_Chi_Minh', now())
+            RETURNING updated_at::text
+        """, new MapSqlParameterSource()
+            .addValue("campaignId", campaignId)
+            .addValue("actorId", actorId)
+            .addValue("contentType", contentType)
+            .addValue("data", data), String.class);
+    }
+
+    public boolean deleteImage(UUID campaignId) {
+        return jdbc.update("DELETE FROM campaign_images WHERE campaign_id = :campaignId",
+            Map.of("campaignId", campaignId)) > 0;
+    }
+
+    /** publicOnly: chỉ trả ảnh của chiến dịch đã công bố hoặc đã đóng, giống quy tắc trang công khai. */
+    public Optional<StoredImage> findImage(UUID campaignId, boolean publicOnly) {
+        String sql = """
+            SELECT ci.content_type, ci.data, ci.updated_at::text AS updated_at
+            FROM campaign_images ci JOIN campaigns c ON c.id = ci.campaign_id
+            WHERE ci.campaign_id = :campaignId
+        """ + (publicOnly ? " AND c.status IN ('PUBLISHED', 'CLOSED')" : "");
+        List<StoredImage> list = jdbc.query(sql, Map.of("campaignId", campaignId), (rs, i) ->
+            new StoredImage(rs.getString("content_type"), rs.getBytes("data"), rs.getString("updated_at")));
+        return list.stream().findFirst();
+    }
+
     public Optional<String> findRequestRecord(UUID actorId, String requestKey) {
         String sql = "SELECT response_body::text FROM request_records WHERE actor_id = :actorId AND request_key = :requestKey";
         List<String> list = jdbc.query(sql, Map.of("actorId", actorId, "requestKey", requestKey), (rs, i) -> rs.getString("response_body"));
@@ -432,7 +470,8 @@ public class CoordinatorCampaignRepository {
                 rs.getBoolean("schedule_edit_allowed"),
                 null,
                 rs.getString("schedule_edit_reason")
-            )
+            ),
+            rs.getString("image_updated_at")
         );
     }
 }

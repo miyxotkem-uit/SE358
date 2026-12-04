@@ -36,7 +36,8 @@ public class CampaignRepository {
         int remainingSlots,
         String categoryLabel,
         Map<String, Object> images,
-        int version
+        int version,
+        String imageUpdatedAt
     ) {}
 
     public record ShiftAvailability(
@@ -171,6 +172,7 @@ public class CampaignRepository {
         // 3. Truy vấn danh sách có phân trang
         String querySql = """
             SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version,
+                   (SELECT ci.updated_at::text FROM campaign_images ci WHERE ci.campaign_id = c.id) AS image_updated_at,
                    COUNT(DISTINCT s.id) AS total_shifts,
                    COALESCE(SUM(s.capacity), 0) AS total_capacity,
                    COALESCE(SUM(s.confirmed), 0) AS confirmed_count,
@@ -221,7 +223,7 @@ public class CampaignRepository {
         if (!"OPEN".equals(c.status())) return c;
         return new CampaignSummary(c.id(), c.code(), c.title(), c.summary(), c.description(), c.location(),
             c.startDate(), c.endDate(), "CLOSED", c.totalShifts(), c.totalCapacity(),
-            c.confirmedRegistrations(), c.remainingSlots(), c.categoryLabel(), c.images(), c.version());
+            c.confirmedRegistrations(), c.remainingSlots(), c.categoryLabel(), c.images(), c.version(), c.imageUpdatedAt());
     }
 
     /**
@@ -271,7 +273,8 @@ public class CampaignRepository {
             Math.max(0, totalCap - confirmed),
             "Chiến dịch tình nguyện",
             Map.of("home", Collections.emptyMap(), "listing", Collections.emptyMap(), "cover", Collections.emptyMap()),
-            rs.getInt("version")
+            rs.getInt("version"),
+            rs.getString("image_updated_at")
         );
     }
 
@@ -282,6 +285,7 @@ public class CampaignRepository {
     public Optional<CampaignPublicDetail> findPublicCampaignDetail(UUID campaignId) {
         String campaignSql = """
             SELECT c.id, c.code, c.title, c.description, c.location, c.start_date, c.end_date, c.status, c.version,
+                   (SELECT ci.updated_at::text FROM campaign_images ci WHERE ci.campaign_id = c.id) AS image_updated_at,
                    COUNT(DISTINCT s.id) AS total_shifts,
                    COALESCE(SUM(s.capacity), 0) AS total_capacity,
                    COALESCE(SUM(s.confirmed), 0) AS confirmed_count,
