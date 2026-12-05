@@ -36,7 +36,17 @@ Cam kết [#12 · HM11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/1
 
 ## Phần bổ sung: EVM
 
-<!-- điền: nửa trang; PV, EV, AC, SPI, CPI và diễn giải; AC = giờ công × 150.000 đ + chi phí token/API thật + hạ tầng thật -->
+**Mốc đo 05/12/2026, phạm vi hai hạng mục cam kết của Sprint 3.** Dự toán gốc gồm 8 giờ cho #12 và 4 giờ cho #13, tổng 1.800.000 đ theo đơn giá 150.000 đ/giờ. Bảng dùng quy tắc 0/100 theo nghiệm thu toàn hạng mục cho cả kế hoạch và thực tế. Theo QĐ-04, D giao kết quả hồi quy ngày 04/12, E giao kết quả thử máy sạch ngày 05/12 và B nghiệm thu ngày 06/12. Hai mốc giao kết quả trung gian chưa được phân bổ ngân sách riêng. [Quyết định QĐ-04](../nhat-ky-quyet-dinh.md)
+
+| Chỉ số | Giá trị đến mốc đo | Căn cứ |
+|---|---:|---|
+| PV – giá trị kế hoạch | 0 đ | Theo quy tắc trên, giá trị kế hoạch được ghi nhận tại mốc nghiệm thu 06/12, khi đó PV đạt 1.800.000 đ. |
+| EV – giá trị đạt được | 0 đ | #12 và #13 còn mở, chưa có kết luận nghiệm thu toàn hạng mục. |
+| AC – chi phí thực tế | Chờ đối chiếu tổng | Hai PR ghi 3,25 giờ công và 0 đ token. N02-A ước tính thêm 1 giờ công. Phần công tạm tính là 4,25 × 150.000 = **637.500 đ**. Tổng AC còn phụ thuộc giờ công của các phần khác và phí API/hạ tầng thực tế. |
+| SPI – hiệu suất tiến độ | Chưa xác định | EV/PV = 0/0 ở mốc này. |
+| CPI – hiệu suất chi phí | 0 | EV/AC = 0 với AC dương. Riêng 3,25 giờ đã khai tương ứng 487.500 đ. |
+
+Đã có sản phẩm trung gian: AC04 khôi phục thành công cả năm bảng. Quy tắc nghiệm thu toàn hạng mục khiến EV vẫn bằng 0 trong khi nhóm đã bỏ công. Tại mốc nghiệm thu, cập nhật EV theo từng issue được B chấp nhận, đối chiếu giờ và phí cùng phạm vi rồi tính lại SPI, CPI. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Log AC04](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/47335308214)
 
 ## Trả lời Báo cáo review chéo
 
