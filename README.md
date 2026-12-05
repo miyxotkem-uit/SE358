@@ -72,7 +72,7 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 
 **Yêu cầu môi trường thử (chạy tự động không cần bật Docker hay PostgreSQL ngoài):**
 
-- Java 21 (JDK 21+) và Node.js 20.19+ / 22.12+.
+- Java 21 (JDK 21+; nếu máy Windows chưa cài Maven và chạy dự phòng qua `src/be/mvnw.cmd` thì cần đặt biến môi trường `JAVA_HOME` trỏ tới JDK 21) và Node.js 20.19+ / 22.12+.
 - Cài phụ thuộc giao diện và trình duyệt kiểm thử (chạy một lần):
 
 ```bash

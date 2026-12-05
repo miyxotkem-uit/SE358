@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url'
 
 const windows = process.platform === 'win32'
 const binary = windows ? 'mvn.cmd' : 'mvn'
-const wrapper = fileURLToPath(new URL(`../src/be/${windows ? 'mvnw.cmd' : 'mvnw'}`, import.meta.url))
-const candidates = [wrapper, ...[process.env.MAVEN_HOME, process.env.M2_HOME].filter(Boolean).map(home => join(home, 'bin', binary))]
+const candidates = [process.env.MAVEN_HOME, process.env.M2_HOME].filter(Boolean).map(home => join(home, 'bin', binary))
 try { candidates.push(...execFileSync(windows ? 'where.exe' : 'which', [binary], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split(/\r?\n/)) } catch { /* Try IntelliJ's bundled Maven next. */ }
 if (windows) {
   const jetbrains = join(process.env.ProgramFiles || 'C:/Program Files', 'JetBrains')
   if (existsSync(jetbrains)) for (const name of readdirSync(jetbrains)) candidates.push(join(jetbrains, name, 'plugins/maven/lib/maven3/bin/mvn.cmd'))
 }
+candidates.push(fileURLToPath(new URL(`../src/be/${windows ? 'mvnw.cmd' : 'mvnw'}`, import.meta.url)))
 const maven = candidates.find(path => existsSync(path))
 if (!maven) { console.error('Không tìm thấy Maven hoặc src/be/mvnw. Cài Maven 3.9+ và JDK 21+, hoặc đặt MAVEN_HOME.'); process.exit(1) }
 const mode = process.argv[2] || 'test'
