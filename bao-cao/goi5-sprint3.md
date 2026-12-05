@@ -12,16 +12,18 @@ Cam kết [#12 · HM11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/1
 
 ## 2. Sáu con số
 
-<!-- điền: chép sáu con số từ kết quả kiểm gói (tab Actions → kiem-goi → Summary), đặt cạnh sprint trước, kèm một câu nhận xét xu hướng -->
+| Chỉ số | Sprint 3, tạm tính ngày 05/12 | Sprint 2, chốt Gói 4 |
+|---|---:|---:|
+| Velocity | 0/2 hạng mục đã đóng (0 giờ ước lượng của việc đã đóng) | 8 hạng mục (32,5 giờ) |
+| Cycle time trung bình | Chưa có mẫu (n = 0) | 23,0 ngày (n = 8) |
+| Sai số ước lượng | Chưa có mẫu (n = 0) | −65% (11,2/32,5 giờ, n = 8) |
+| Tỷ lệ PR tác tử được chấp nhận lần đầu | Chưa có mẫu (n = 0) | 9/12 (75%) |
+| Tỷ trọng thẩm định | Chưa có mẫu (n = 0) | 60% (6,7/11,2 giờ, n = 13) |
+| Chi phí token | 0 đ được ghi nhận (n = 0 PR) | 0 đ (n = 13 PR) |
 
-| Con số | Sprint này | Sprint trước |
-|---|---|---|
-| Velocity | | |
-| Cycle time trung bình | | |
-| Sai số ước lượng | | |
-| Tỷ lệ chấp nhận PR tác tử lần đầu | | |
-| Tỷ trọng thẩm định | | |
-| Chi phí token | | |
+Nguồn Sprint 3: tính ngày 05/12/2026 từ Issues và PR GitHub bằng `tong_hop()` và `tinh()` của bộ kiểm gói, lọc milestone Sprint 3. [Cách tính](../scripts/sau_con_so.py) · [Sáu con số Sprint 2 tại thẻ goi-4](https://github.com/uit-se358-2026-hk1/se358-N02/blob/goi-4/bao-cao/goi4-sprint2.md#2-sáu-con-số).
+
+Sprint 2 đã đóng 8 hạng mục. Tại mốc giữa kỳ Sprint 3, #12 và #13 còn mở, nên chưa có thời gian hoàn thành để so sánh. Các chỉ số dựa trên PR cũng chưa có mẫu đủ điều kiện. Sau mốc nghiệm thu dự kiến 06/12, N02-A đối chiếu kết quả của B và cập nhật bảng từ `ket-qua.md` của lần kiểm Gói 5 trước hạn nội bộ 11/12.
 
 ## 3. Quyết định và sự cố
 
@@ -36,7 +38,7 @@ Cam kết [#12 · HM11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/1
 
 ## Phần bổ sung: EVM
 
-**Mốc đo 05/12/2026, phạm vi hai hạng mục cam kết của Sprint 3.** Dự toán gốc gồm 8 giờ cho #12 và 4 giờ cho #13, tổng 1.800.000 đ theo đơn giá 150.000 đ/giờ. Bảng dùng quy tắc 0/100 theo nghiệm thu toàn hạng mục cho cả kế hoạch và thực tế. Theo QĐ-04, D giao kết quả hồi quy ngày 04/12, E giao kết quả thử máy sạch ngày 05/12 và B nghiệm thu ngày 06/12. Hai mốc giao kết quả trung gian chưa được phân bổ ngân sách riêng. [Quyết định QĐ-04](../nhat-ky-quyet-dinh.md)
+**Mốc đo 05/12/2026, phạm vi hai hạng mục cam kết của Sprint 3.** Dự toán gốc gồm 8 giờ cho #12 và 4 giờ cho #13, tổng 1.800.000 đ theo đơn giá 150.000 đ/giờ. Bảng dùng quy tắc 0/100 theo nghiệm thu toàn hạng mục cho cả kế hoạch và thực tế. Theo QĐ-04, D giao kết quả hồi quy ngày 04/12, E giao kết quả thử máy sạch ngày 05/12 và B nghiệm thu ngày 06/12. Hai mốc giao kết quả trung gian chưa được phân bổ ngân sách riêng. [QĐ-04, bảng mốc nghiệm thu 06/12](https://github.com/uit-se358-2026-hk1/se358-N02/blob/04fec77/nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2)
 
 | Chỉ số | Giá trị đến mốc đo | Căn cứ |
 |---|---:|---|
