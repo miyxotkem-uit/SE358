@@ -352,6 +352,7 @@ function CampaignEditor({
       });
     },
     dirty,
+    (record) => saveImage(record.id),
   );
   const guard = command.guard;
   const errors = { ...command.fields, ...validation };
@@ -417,15 +418,9 @@ function CampaignEditor({
             version: campaign?.version,
             draft: structuredClone(draft),
           };
-          void command.run(async (idempotencyKey) => {
-            const outcome = await dependencies.service.saveCampaign({
-              idempotencyKey,
-              payload,
-            });
-            if (outcome.status === "confirmed")
-              await saveImage(outcome.snapshot.id);
-            return outcome;
-          });
+          void command.run((idempotencyKey) =>
+            dependencies.service.saveCampaign({ idempotencyKey, payload }),
+          );
         }}
         className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]"
       >

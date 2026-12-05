@@ -139,4 +139,18 @@ class CampaignImageIntegrationTest {
             .andExpect(status().isForbidden());
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM campaign_images", Integer.class));
     }
+
+    @Test
+    @DisplayName("Điều phối viên chưa được phân công vào chiến dịch bị 403 ở GET/PUT/DELETE")
+    void unassignedCoordinatorForbidden() throws Exception {
+        mvc.perform(put(BASE).header("Authorization", bearer(ADMIN))
+            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG))).andExpect(status().isOk());
+        jdbc.update("UPDATE profiles SET role = 'COORDINATOR' WHERE id = ?", USER);
+
+        mvc.perform(get(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
+        mvc.perform(put(BASE).header("Authorization", bearer(USER))
+            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG))).andExpect(status().isForbidden());
+        mvc.perform(delete(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM campaign_images", Integer.class));
+    }
 }
