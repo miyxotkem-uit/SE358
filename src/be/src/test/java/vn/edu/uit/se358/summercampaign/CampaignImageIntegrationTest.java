@@ -130,6 +130,15 @@ class CampaignImageIntegrationTest {
     }
 
     @Test
+    @DisplayName("Lưu ảnh cho chiến dịch không tồn tại trả 404, không lưu gì")
+    void saveToMissingCampaignNotFound() throws Exception {
+        mvc.perform(put("/api/v1/coordinator/campaigns/" + UUID.randomUUID() + "/image").header("Authorization", bearer(ADMIN))
+                .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG)))
+            .andExpect(status().isNotFound());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM campaign_images", Integer.class));
+    }
+
+    @Test
     @DisplayName("Chưa đăng nhập bị 401, tình nguyện viên bị 403")
     void requiresCoordinator() throws Exception {
         mvc.perform(put(BASE).contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG)))

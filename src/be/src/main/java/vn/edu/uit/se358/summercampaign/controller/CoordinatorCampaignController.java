@@ -177,6 +177,7 @@ public class CoordinatorCampaignController {
 
     public record CampaignImageRequest(String dataUrl) {}
     public record CampaignImageResponse(String dataUrl, String updatedAt) {}
+    public record SavedImageResponse(String updatedAt) {}
 
     static final int MAX_IMAGE_BYTES = 1024 * 1024;
 
@@ -193,17 +194,17 @@ public class CoordinatorCampaignController {
     }
 
     @PutMapping("/campaigns/{id}/image")
-    public ResponseEntity<CampaignImageResponse> saveImage(
+    public ResponseEntity<SavedImageResponse> saveImage(
         @PathVariable UUID id,
         @RequestBody CampaignImageRequest request
     ) {
         UUID actorId = actor();
         access.campaign(id);
-        repo.findCampaignById(id, actorId)
-            .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch.", HttpStatus.NOT_FOUND));
+        if (!repo.campaignExists(id))
+            throw new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch.", HttpStatus.NOT_FOUND);
         DecodedImage image = decodeImage(request == null ? null : request.dataUrl());
         String updatedAt = repo.saveImage(id, actorId, image.contentType(), image.data());
-        return ResponseEntity.ok(new CampaignImageResponse(null, updatedAt));
+        return ResponseEntity.ok(new SavedImageResponse(updatedAt));
     }
 
     @DeleteMapping("/campaigns/{id}/image")

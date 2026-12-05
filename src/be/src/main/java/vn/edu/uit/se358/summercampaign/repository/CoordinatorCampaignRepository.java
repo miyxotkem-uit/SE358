@@ -406,9 +406,14 @@ public class CoordinatorCampaignRepository {
             .addValue("data", data), String.class);
     }
 
-    public boolean deleteImage(UUID campaignId) {
-        return jdbc.update("DELETE FROM campaign_images WHERE campaign_id = :campaignId",
-            Map.of("campaignId", campaignId)) > 0;
+    public void deleteImage(UUID campaignId) {
+        jdbc.update("DELETE FROM campaign_images WHERE campaign_id = :campaignId", Map.of("campaignId", campaignId));
+    }
+
+    public boolean campaignExists(UUID campaignId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM campaigns WHERE id = :campaignId)",
+            Map.of("campaignId", campaignId), Boolean.class));
     }
 
     /** publicOnly: chỉ trả ảnh của chiến dịch đã công bố hoặc đã đóng, giống quy tắc trang công khai. */
