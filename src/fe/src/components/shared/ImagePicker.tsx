@@ -10,6 +10,7 @@ export interface ImagePickerProps {
   disabled?: boolean;
   error?: string;
   label?: string;
+  accept?: string;
 }
 
 function FilePreview({ file }: { file: File }) {
@@ -40,6 +41,7 @@ export function ImagePicker({
   disabled = false,
   error,
   label = "Ảnh chiến dịch",
+  accept = "image/*",
 }: ImagePickerProps) {
   const id = useId();
   return (
@@ -66,7 +68,7 @@ export function ImagePicker({
       <input
         id={id}
         type="file"
-        accept="image/*"
+        accept={accept}
         disabled={disabled}
         aria-invalid={!!error}
         aria-describedby={`${id}-help${error ? ` ${id}-error` : ""}`}

@@ -323,6 +323,7 @@ function CampaignEditor({
       (!CAMPAIGN_IMAGE_TYPES.includes(file.type) ||
         file.size > CAMPAIGN_IMAGE_MAX_BYTES)
     ) {
+      setImage(null);
       setImageError("Chọn ảnh JPEG, PNG hoặc WebP, tối đa 1 MB.");
       return;
     }
@@ -516,6 +517,7 @@ function CampaignEditor({
         <aside className="space-y-5 rounded-xl border bg-background p-5 sm:p-6">
           <h2 className="text-lg font-bold">Ảnh chiến dịch</h2>
           <ImagePicker
+            accept={CAMPAIGN_IMAGE_TYPES.join(",")}
             currentImage={removeImage ? null : currentImage}
             selectedFile={image}
             onFileChange={pickImage}

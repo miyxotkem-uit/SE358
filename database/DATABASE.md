@@ -94,7 +94,7 @@ Không coi trigger vai trò là cơ chế xác thực người gọi SQL. Fronte
 
 Nhánh DB đóng gói V1–V8 tại `database/migrations/`, độc lập với backend. Project mới dùng `schema.sql`. Project đã có đúng V1 với 42 constraint, 23 index và chưa có trigger ứng dụng/Auth dùng `upgrade_from_v1.sql`. Script kiểm tra bản nền trước khi thay đổi.
 
-Với Supabase đã cài đến V6 bằng SQL Editor, chạy [migration V7](migrations/V7__registration_window_after_lock.sql) một lần. Với Supabase đã có V7, chạy [migration V8](migrations/V8__campaign_images.sql) một lần **trước** khi triển khai backend có tính năng lưu ảnh; thiếu bảng này thì danh sách chiến dịch trả lỗi 500. Backend mặc định tắt Flyway. Với môi trường do Flyway quản lý, V7 nằm trong `src/be/src/main/resources/db/migration/`.
+Với Supabase đã cài đến V6 bằng SQL Editor, chạy [migration V7](migrations/V7__registration_window_after_lock.sql) một lần. Với Supabase đã có V7, chạy [migration V8](migrations/V8__campaign_images.sql) một lần **trước** khi triển khai backend có tính năng lưu ảnh; thiếu bảng này thì danh sách chiến dịch trả lỗi 500. Backend mặc định tắt Flyway. Với môi trường do Flyway quản lý, V7–V8 nằm trong [thư mục migration của backend](../src/be/src/main/resources/db/migration/).
 
 Các bản nền khác cần kế hoạch chuyển đổi riêng. Không chạy đè schema, repair, clean hoặc xóa volume. Xem [hướng dẫn](README.md).
 

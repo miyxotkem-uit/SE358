@@ -97,6 +97,7 @@ Mỗi lượt được quay màn hình. Mốc thời gian đọc từ khung hìn
 | Tệp xuất lượt 2 | `dang-ky_AC02_2026-12-04T10-07-01Z.xlsx`, 17 160 byte. Thời điểm dữ liệu 17:07 ngày 04/12 (khớp lượt 2) |
 | Nội dung hai tệp xuất | Đọc được bằng thư viện `xlsx` của FE: sheet `Dang ky`, tiêu đề "Danh sách đăng ký · AC02", phạm vi "Tất cả ca của chiến dịch", số hàng 1; bảng 10 cột (STT, Mã đăng ký, Ca, Bắt đầu, Kết thúc, Họ tên, Email, Số điện thoại, Trạng thái, Thời điểm đăng ký) và 1 dòng ở trạng thái "Đã xác nhận". Tệp có email thật nên lưu ngoài kho |
 | Kiểm thử tự động (`ad7b6c8`) | Backend: `CampaignImageIntegrationTest` 5/5 (lưu/đọc lại, thay/xóa, từ chối ảnh sai loại hoặc quá 1 MB, chặn người không có quyền, chặn điều phối viên chưa được phân công). Frontend: `npm test` 129/129; `tsc`, `eslint` không lỗi |
+| Kiểm thử ảnh sau review (`99bef73`) | Backend: `CampaignImageIntegrationTest` 6/6, gồm ca mới trả 404 khi điều phối viên chính lưu ảnh cho chiến dịch không tồn tại. Kết quả ghi trong [log PR #77](../log-tac-tu/PR-77.md). |
 
 **Chưa kiểm:** tệp xuất của lượt 1 chưa có; chưa mở các tệp `.xlsx` bằng Excel, chỉ đọc bằng thư viện `xlsx`.
 
