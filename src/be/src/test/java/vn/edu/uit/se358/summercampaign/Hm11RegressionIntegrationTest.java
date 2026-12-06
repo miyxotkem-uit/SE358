@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -284,12 +285,36 @@ class Hm11RegressionIntegrationTest {
 
             MvcResult shrinkRes = shrink.get(20, TimeUnit.SECONDS);
             MvcResult joinRes = joinSecond.get(20, TimeUnit.SECONDS);
-            assertNotEquals(500, shrinkRes.getResponse().getStatus());
-            assertNotEquals(500, joinRes.getResponse().getStatus());
+            int shrinkStatus = shrinkRes.getResponse().getStatus();
+            JsonNode shrinkBody = json.readTree(shrinkRes.getResponse().getContentAsString(StandardCharsets.UTF_8));
+            assertTrue(
+                (shrinkStatus == 200 && "CONFIRMED".equals(shrinkBody.path("status").asText()))
+                    || (shrinkStatus == 400
+                        && "VALIDATION".equals(shrinkBody.path("error").asText())
+                        && shrinkBody.path("message").asText().contains("Sức chứa")),
+                "Kết quả giảm sức chứa bất thường: HTTP " + shrinkStatus + " - " + shrinkBody
+            );
+
+            assertEquals(200, joinRes.getResponse().getStatus());
+            JsonNode joinBody = json.readTree(joinRes.getResponse().getContentAsString(StandardCharsets.UTF_8));
+            String joinOutcome = joinBody.path("status").asText();
+            assertTrue(
+                "confirmed".equals(joinOutcome)
+                    || ("rejected".equals(joinOutcome) && "FULL".equals(joinBody.path("code").asText())),
+                "Kết quả đăng ký bất thường: " + joinBody
+            );
 
             int currentCapacity = jdbc.queryForObject("SELECT capacity FROM shifts WHERE id = ?", Integer.class, capShift);
             long confirmedCount = count("SELECT count(*) FROM registrations WHERE shift_id = ? AND status = 'CONFIRMED'", capShift);
             assertTrue(confirmedCount <= currentCapacity, "Số đăng ký CONFIRMED (" + confirmedCount + ") vượt quá sức chứa (" + currentCapacity + ")");
+            if (shrinkStatus == 200) {
+                assertEquals(1, currentCapacity);
+                assertEquals("rejected", joinOutcome);
+                assertEquals("FULL", joinBody.path("code").asText());
+            } else {
+                assertEquals(2, currentCapacity);
+                assertEquals("confirmed", joinOutcome);
+            }
         }
 
         UUID cancelShift = insertShift(CAMPAIGN_A, day, "13:00", "15:00", 5);
@@ -313,7 +338,9 @@ class Hm11RegressionIntegrationTest {
             MvcResult cancelRes = cancelFuture.get(20, TimeUnit.SECONDS);
             MvcResult regRes = registerFuture.get(20, TimeUnit.SECONDS);
             assertEquals(200, cancelRes.getResponse().getStatus());
-            assertNotEquals(500, regRes.getResponse().getStatus());
+            assertEquals(200, regRes.getResponse().getStatus());
+            String regOutcome = json.readTree(regRes.getResponse().getContentAsString(StandardCharsets.UTF_8)).path("status").asText();
+            assertTrue("confirmed".equals(regOutcome) || "rejected".equals(regOutcome), "Kết quả đăng ký bất thường: " + regOutcome);
             assertEquals("CANCELLED", jdbc.queryForObject("SELECT status FROM shifts WHERE id = ?", String.class, cancelShift));
             assertEquals(0L, count("SELECT count(*) FROM registrations WHERE shift_id = ? AND status = 'CONFIRMED'", cancelShift));
         }

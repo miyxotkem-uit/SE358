@@ -87,7 +87,8 @@ public class CoordinatorShiftRepository {
                    s.registration_open_at, s.registration_close_at, s.transfer_cancel_deadline,
                    s.capacity, s.status, s.cancellation_reason, s.attendance_closed_at,
                    s.version,
-                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count
+                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
+                   clock_timestamp() AS db_now
             FROM shifts s
             LEFT JOIN activities a ON s.activity_id = a.id
             LEFT JOIN registrations r ON r.shift_id = s.id
@@ -114,7 +115,8 @@ public class CoordinatorShiftRepository {
                    s.registration_open_at, s.registration_close_at, s.transfer_cancel_deadline,
                    s.capacity, s.status, s.cancellation_reason, s.attendance_closed_at,
                    s.version,
-                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count
+                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
+                   clock_timestamp() AS db_now
             FROM shifts s
             LEFT JOIN activities a ON s.activity_id = a.id
             LEFT JOIN registrations r ON r.shift_id = s.id
@@ -546,10 +548,11 @@ public class CoordinatorShiftRepository {
     private ShiftSummaryDto mapShiftRow(ResultSet rs, int i) throws SQLException {
         OffsetDateTime startTime = rs.getObject("start_time", OffsetDateTime.class);
         OffsetDateTime attendanceClosed = rs.getObject("attendance_closed_at", OffsetDateTime.class);
+        OffsetDateTime dbNow = rs.getObject("db_now", OffsetDateTime.class);
         String status = rs.getString("status");
 
         boolean canEdit = attendanceClosed == null && !"CANCELLED".equals(status);
-        boolean canCancel = "SCHEDULED".equals(status) && startTime != null && startTime.isAfter(OffsetDateTime.now());
+        boolean canCancel = "SCHEDULED".equals(status) && startTime != null && startTime.isAfter(dbNow);
 
         return new ShiftSummaryDto(
             rs.getString("id"),

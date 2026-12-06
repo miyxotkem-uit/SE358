@@ -15,13 +15,17 @@ const npmCli = [
 ].find(existsSync)
 const pwCli = join(FE_DIR, 'node_modules', '@playwright', 'test', 'cli.js')
 
+const SAFE_ARG = /^[A-Za-z0-9_.,:=\\/+@~ ()-]+$/
 const rawArgs = process.argv.slice(2)
 const skipProvider = rawArgs.includes('--skip-provider')
 const beExtraArgs = []
 for (const arg of rawArgs) {
   if (arg === '--skip-provider') continue
-  if (arg.startsWith('-D') && /^[A-Za-z0-9_.,:=/-]+$/.test(arg)) beExtraArgs.push(arg)
-  else console.warn(`[test-all.mjs] Bỏ qua tham số không hợp lệ hoặc không hỗ trợ: ${arg}`)
+  if (arg.startsWith('-D') && SAFE_ARG.test(arg) && !arg.endsWith('\\')) beExtraArgs.push(arg)
+  else {
+    console.error(`[test-all.mjs] Tham số không hợp lệ hoặc không hỗ trợ: ${arg}`)
+    process.exit(1)
+  }
 }
 
 function readCmd(cmd, args, cwd = ROOT) {
@@ -29,12 +33,16 @@ function readCmd(cmd, args, cwd = ROOT) {
   return [res.stdout, res.stderr].filter(Boolean).join('\n').trim() || '(không xác định)'
 }
 
+function quoteWin(arg) {
+  return /[\s()]/.test(arg) ? `"${arg}"` : arg
+}
+
 function run(cmd, args, { cwd = ROOT, env = process.env, echo = false } = {}) {
   return new Promise(resolvePromise => {
     const started = Date.now()
     const useShell = windows && /\.(cmd|bat)$/i.test(cmd)
     const child = useShell
-      ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `""${cmd}" ${args.join(' ')}"`], {
+      ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `""${cmd}" ${args.map(quoteWin).join(' ')}"`], {
           cwd,
           env,
           stdio: ['ignore', 'pipe', 'pipe'],
@@ -135,6 +143,18 @@ async function runProviderBridge() {
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   })
+  let bridgeStopped = false
+  const stopBridge = () => {
+    if (bridgeStopped) return
+    bridgeStopped = true
+    killTree(bridge.pid)
+  }
+  const onSigInt = () => { stopBridge(); process.exit(130) }
+  const onSigTerm = () => { stopBridge(); process.exit(143) }
+  process.once('SIGINT', onSigInt)
+  process.once('SIGTERM', onSigTerm)
+  process.once('exit', stopBridge)
+
   let bridgeLogs = '', providerUrl = '', ready = false
   try {
     await new Promise((resolveReady, rejectReady) => {
@@ -164,7 +184,10 @@ async function runProviderBridge() {
     const tail = bridgeLogs.trim().split(/\r?\n/).slice(-8).join(' | ')
     return { name: 'Browser Auth/Quyền (AC05)', status: 'THẤT BẠI', passed: 0, failed: 1, skipped: 0, ms: Date.now() - started, note: `${err.message}${tail ? ' :: ' + tail : ''}` }
   } finally {
-    killTree(bridge.pid)
+    process.off('SIGINT', onSigInt)
+    process.off('SIGTERM', onSigTerm)
+    process.off('exit', stopBridge)
+    stopBridge()
   }
 }
 
