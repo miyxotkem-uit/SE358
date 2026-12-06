@@ -4,11 +4,11 @@ Nhóm `N02` · `ĐT-E3` Cổng thông tin cho chiến dịch tình nguyện mùa
 
 Theo phân công ngày 30/11, `N02-C` quản trị dự án, `N02-B` là chủ sản phẩm, `N02-A` phụ trách vận hành và chi phí, `N02-D` và `N02-E` phụ trách chất lượng.
 
-**Tiến độ ngày 02/12/2026**
+**Tiến độ cập nhật ngày 06/12/2026**
 
 ## 1. Cam kết và thực tế
 
-Cam kết [#12 · HM11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12) hồi quy F01–F07 (D) và [#13 · HM12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13) hoàn thiện README, thử trên máy sạch và chuẩn bị hồ sơ bàn giao (E), với tổng ước lượng thấp, khả năng nhất và cao lần lượt là 8, 12 và 18 giờ công. Đến 02/12, **cả hai hạng mục còn mở**. D đã gửi kết quả hồi quy trong [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68). Theo QĐ-04, mốc của D là 04/12, E gửi kết quả thử máy sạch ngày 05/12 và B dự kiến nghiệm thu ngày 06/12.
+Cam kết [#12 · HM11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12) hồi quy F01–F07 (D) và [#13 · HM12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13) hoàn thiện README, thử trên máy sạch và chuẩn bị hồ sơ bàn giao (E), với tổng ước lượng thấp, khả năng nhất và cao lần lượt là 8, 12 và 18 giờ công. Tại lần đối chiếu ngày 06/12, **#12 và #13 đều còn mở**. Báo cáo sẽ cập nhật số hạng mục hoàn thành theo kết luận nghiệm thu của B. D đã gửi kết quả hồi quy trong [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68). Theo QĐ-04, mốc của D là 04/12, E gửi kết quả thử máy sạch ngày 05/12 và B dự kiến nghiệm thu ngày 06/12.
 
 ## 2. Sáu con số
 
@@ -28,7 +28,7 @@ Sprint 2 đã đóng 8 hạng mục. Tại mốc giữa kỳ Sprint 3, #12 và #
 ## 3. Quyết định và sự cố
 
 - [QĐ-04 · SC-05](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2): chuẩn bị #12 song song #13, mục tiêu `06/12`, giữ F01–F07 và trần `110.000.000 đ`; chờ kết quả thực tế, lịch giờ khả dụng D/E và xác nhận cách hiểu mốc ra mắt.
-- **SC-04 · Nhà cung cấp tăng giá.** C đã chạy mô phỏng ngày 02/12 với mã đợt `G5FVZ3`. Theo dự toán, nếu ở lại, tổng phí Supabase và Render từ tháng 01/2027 là 1.482.000 đ/tháng, vượt mốc S4 482.000 đ. QĐ-05 có ba phương án để nhóm họp chọn trước hạn 04/12. [Phiếu](../phieu-su-co/dot3_N02_SC-04.md) · [Log phiên](../log-tac-tu/phieu-dot3.md) · [Dự thảo QĐ-05](../nhat-ky-quyet-dinh.md#qđ-05--xử-lý-sc-04-đợt-3).
+- **SC-04 · Nhà cung cấp tăng giá.** C đã chạy mô phỏng ngày 02/12 với mã đợt `G5FVZ3`. Theo dự toán, nếu ở lại, tổng phí Supabase và Render từ tháng 01/2027 là 1.482.000 đ/tháng, vượt mốc S4 482.000 đ. Ngày 05/12, theo ủy quyền của nhóm, N02-B chọn B1 (Amazon RDS for PostgreSQL, Cognito và Lightsail). Nhóm giữ Supabase cho bản ứng viên nghiệm thu 06/12. Việc chuyển dự kiến bắt đầu từ 07/12. B chỉ quyết định chuyển người dùng trước hạn 13/12 khi kiểm tra dữ liệu, tài khoản, quyền, hồi quy F01–F07 và diễn tập quay lui đều đạt. Nếu chưa đạt, nhóm tiếp tục dùng Supabase. [Phiếu](../phieu-su-co/dot3_N02_SC-04.md) · [Log phiên](../log-tac-tu/phieu-dot3.md) · [QĐ-05 đã merge ngày 06/12 tại PR #78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78).
 
 ## 4. Retro ba dòng
 
@@ -54,4 +54,4 @@ Sprint 2 đã đóng 8 hạng mục. Tại mốc giữa kỳ Sprint 3, #12 và #
 
 Đến 01/12, nhóm chưa nhận được báo cáo N03 review N02. Khi nhận, C giao từng phát hiện cho người phụ trách và tổng hợp phản hồi trước hạn nội bộ 11/12. Mỗi phản hồi dẫn PR hoặc tệp đã sửa, hoặc ghi lý do kỹ thuật nếu nhóm bác phát hiện.
 
-Mốc đối chiếu là `main` tại `bdf7113`, bản phân công Gói 5 ngày 30/11 và trạng thái hai issue cùng PR #68 ngày 02/12.
+Bản tiến độ ban đầu dựa trên phân công Gói 5 ngày 30/11 và `main` tại `bdf7113`. Sáu con số và EVM dùng mốc đo 05/12. Trạng thái #12, #13 và quyết định QĐ-05 được đối chiếu ngày 06/12.
