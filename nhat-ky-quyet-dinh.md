@@ -177,10 +177,9 @@ Sau khi loại 7,83 giờ của #9, nhu cầu lập kế hoạch còn **18,67 gi
 ### Kết quả thực tế (điền ở Gói 5)
 
 Chờ kết quả hồi quy, chạy thử và nghiệm thu để đối chiếu ngày bàn giao, phạm vi, giờ công và chi phí với kế hoạch đã duyệt.
-
 ## QĐ-05 · Xử lý SC-04 (đợt 3)
 
-**Dự thảo cho cuộc họp trước hạn 04/12/2026.** N02-C chủ trì, N02-E được phân công review. [Phiếu SC-04](phieu-su-co/dot3_N02_SC-04.md) · [Log sinh phiếu](log-tac-tu/phieu-dot3.md)
+**Chốt ngày 05/12/2026: nhóm trao quyền, N02-B chọn B.** N02-C chủ trì dự thảo, N02-E được phân công review. [Phiếu SC-04](phieu-su-co/dot3_N02_SC-04.md) · [Log sinh phiếu](log-tac-tu/phieu-dot3.md)
 
 ### Phân tích tác động có số liệu
 
@@ -220,12 +219,133 @@ Giờ kỳ vọng PERT = (thấp + 4 × khả năng nhất + cao) / 6. Theo cử
 | B | 2.100.000 + 12 × P | P < 1.307.000 đồng/tháng |
 | C | 5.200.000 + 12 × P | P < 12.584.000 / 12 đồng/tháng (tối đa 1.048.666 đồng nếu tính theo đồng nguyên) |
 
-S4 yêu cầu **tổng hóa đơn dưới 1.000.000 đồng/tháng** cho cả hai phương án. N02-A đối chiếu báo giá theo tải dự kiến với S4 và ngưỡng hòa vốn tương ứng. Nếu có phí di chuyển một lần D hoặc công vận hành tăng thêm O đồng/tháng, giảm ngưỡng hòa vốn thêm D/12 + O. Chưa có báo giá thực để kết luận B hoặc C rẻ hơn A.
+S4 yêu cầu **tổng hóa đơn dưới 1.000.000 đồng/tháng** cho cả hai phương án. N02-A đối chiếu báo giá theo tải dự kiến với S4 và ngưỡng hòa vốn tương ứng. Nếu có phí di chuyển một lần D hoặc công vận hành tăng thêm O đồng/tháng, giảm ngưỡng hòa vốn thêm D/12 + O. Tại thời điểm dự thảo chưa có báo giá thực; kết quả khảo sát B ở mục dưới. Bảng trên dùng 14 giờ công dự thảo; sau khi ước lượng lại 50,17 giờ (7.525.000 đ), ngưỡng hòa vốn của B còn (17.784.000 − 7.525.000) / 12 ≈ 854.917 đ/tháng.
+
+### Kết quả khảo sát B (05/12/2026)
+
+Giá tra từ AWS Price List API (bảng giá chính thức AWS Pricing Calculator dùng), vùng Asia Pacific (Singapore) `ap-southeast-1`, bản công bố 02/12/2026. Tính 730 giờ/tháng, tỷ giá kế hoạch 26.000 đ/USD. Đây là giá niêm yết, chưa phải hóa đơn.
+
+| Đơn giá | Mã giá AWS | Giá |
+|---|---|---:|
+| RDS for PostgreSQL db.t4g.micro (2 vCPU, 1 GiB), Single-AZ | `APS1-InstanceUsage:db.t4g.micro` | 0,025 USD/giờ |
+| Lưu trữ RDS gp3 | `APS1-RDS:GP3-Storage` | 0,138 USD/GB-tháng |
+| Sao lưu RDS vượt phần miễn phí (bằng dung lượng lưu trữ đã cấp) | `APS1-RDS:ChargedBackupUsage` | 0,095 USD/GB-tháng |
+| Lightsail Linux 2 GB, có IPv4 | Lightsail bundle | 0,01612 USD/giờ |
+| Cognito Essentials, sau 10.000 người dùng hoạt động/tháng miễn phí | `APS1-CognitoEssentialsMAU` | 0,015 USD/người dùng |
+
+Cấu hình **B1**: CSDL trên RDS (không mở công khai), backend Java chạy trên Lightsail 2 GB nối vào RDS, frontend phục vụ từ máy Lightsail, đăng nhập bằng Cognito.
+
+| Khoản | Cách tính | USD/tháng |
+|---|---|---:|
+| RDS db.t4g.micro | 0,025 × 730 | 18,25 |
+| Lưu trữ 20 GB gp3 | 20 × 0,138 | 2,76 |
+| Sao lưu tự động ≤ 20 GB | Trong phần miễn phí | 0 |
+| Backend Lightsail 2 GB | 0,01612 × 730 | 11,77 |
+| Cognito ≤ 10.000 người dùng hoạt động | Miễn phí | 0 |
+| **Tổng** | | **32,78 USD ≈ 852.280 đ** |
+
+| Đối chiếu | Ngưỡng | B1 |
+|---|---:|---|
+| S4 | < 1.000.000 đ/tháng | Đạt: 852.280 đ chưa thuế; 937.508 đ nếu cộng 10% thuế |
+| Hòa vốn B (công 50,17 giờ) | < 854.917 đ/tháng | Đạt sát ngưỡng: thấp hơn khoảng 2.637 đ/tháng (so chưa thuế) |
+| A (ở lại Supabase) | 1.482.000 đ/tháng | B1 thấp hơn 629.720 đ/tháng chưa thuế |
+| 12 tháng | A: 17.784.000 đ | B1: 7.525.000 + 12 × 852.280 = 17.752.360 đ, thấp hơn A 31.640 đ, chưa tính phí chạy song song |
+
+Chưa gồm: thuế, tên miền, email gửi qua Cognito vượt hạn mức mặc định, phí truyền dữ liệu giữa vùng sẵn sàng, phí CPU vượt mức nền của db.t4g (0,075 USD/vCPU-giờ khi dùng vượt) và công vận hành. Không trừ Free Tier vì chính sách cho tài khoản mới cần kiểm lại khi mở tài khoản. Cần nhập lại cấu hình vào AWS Pricing Calculator để có liên kết ước tính đính kèm.
+
+**Phần mã phải đổi khi chuyển** (rà trên `main`, chưa thử với Cognito thật):
+
+| Chỗ | Phụ thuộc Supabase | Việc khi chuyển |
+|---|---|---|
+| `database/migrations/V3__supabase_profiles.sql` | `profiles` có khóa ngoại tới `auth.users`; trigger trên `auth.users` tạo hồ sơ và đồng bộ email | Bỏ khóa ngoại; tạo hồ sơ bằng Lambda sau xác nhận Cognito hoặc ở lần đăng nhập đầu |
+| `database/migrations/V6__supabase_access.sql` | RLS và quyền cho vai trò `anon`, `authenticated`, `service_role` | Tạo vai trò tương ứng trên RDS hoặc viết lại phần cấp quyền |
+| `src/be/.../security/TokenPolicy.java` | Chỉ nhận token có `role = "authenticated"` | Kiểm theo trường của Cognito (`token_use`, `client_id`); đổi issuer và JWKS |
+| `src/fe/src/features/auth/supabase-auth.ts`, `composition.ts` | Đăng ký, đăng nhập, xác minh email, quên mật khẩu, callback dùng `supabase-js` | Viết lại bằng thư viện Cognito (toàn bộ F01) |
+| Tài khoản đang có | Mã người dùng trùng `auth.users`; mật khẩu băm trong Supabase | Ánh xạ mã sang Cognito; người dùng đặt lại mật khẩu hoặc dùng Lambda chuyển dần khi đăng nhập |
+
+Dữ liệu nghiệp vụ (chiến dịch, ca, đăng ký, ảnh) chuyển bằng `pg_dump` không kèm schema `auth`.
+
+**Khởi tạo CSDL trên RDS trống (đề xuất, chưa thử).** V3 cần bảng `auth.users` và V6 cần các vai trò `anon`, `authenticated`, `service_role` mà RDS không có, nên chạy V1 → V8 nguyên văn sẽ dừng ở V3. Thứ tự đề xuất:
+
+1. Tạo vai trò và schema `auth` tối thiểu như phần đầu `database/local/00_supabase_stub.sql` (đang dùng cho Docker cục bộ), **bỏ** phần chèn 5 mã giả lập.
+2. Chạy V1 → V8 nguyên văn, ghi lại thời gian và lỗi nếu có.
+3. Xuất dữ liệu ở nguồn bằng `pg_dump --data-only` (schema `public`) và danh sách `id`, `email` của `auth.users` (không lấy mật khẩu băm). Ở RDS, mở **một** kết nối khôi phục, đặt `session_replication_role = replica` **trước khi chèn `auth.users`** và giữ trong suốt lúc nạp `public`, rồi mới đặt lại `origin`. Nếu đặt sau khi chèn `auth.users`, trigger của V3 sẽ tạo hồ sơ và lần nạp `profiles` bị trùng khóa. Cách này giống `database/local/02_seed_mock_data.sql`; cần kiểm vai trò quản trị RDS được đặt tham số này trên bản thử trước.
+4. Chạy V9: thêm cột `profiles.cognito_sub` (duy nhất), bỏ trigger trên `auth.users`; giữ nguyên `profiles.id` để mọi khóa ngoại (đăng ký, phân công, nhật ký) không đổi. Backend tra hồ sơ theo `cognito_sub` của token.
+5. Tạo tài khoản Cognito cho từng hồ sơ, ghi `sub` vào `cognito_sub`.
+
+Kiểm chứng từ CSDL trống đến khi nhập xong (mỗi bước ghi lệnh và kết quả):
+
+| # | Kiểm | Đạt khi |
+|---|---|---|
+| K1 | Dựng schema | Bước 1–2 và V9 chạy không lỗi trên RDS trống; số bảng, trigger, ràng buộc khớp `schema.sql` |
+| K2 | Dữ liệu | Số dòng từng bảng `public` khớp Supabase; số hồ sơ bằng số `auth.users` nguồn; kiểm lại toàn bộ khóa ngoại sau khi bật trigger, không có dòng mồ côi |
+| K3 | Tài khoản | Mọi hồ sơ ACTIVE có `cognito_sub`; `role`, `status` và `coordinator_assignments` khớp nguồn |
+| K4 | Quyền | Đăng nhập Cognito được ở 3 vai trò (TNV, ĐPV, ĐPV chính); ĐPV chưa phân công nhận 403; khách không đọc được chiến dịch nháp |
+
+Việc 3 trong bảng ước lượng dưới đây giữ 5,50 giờ: bỏ phần đổi mã ở các bảng tham chiếu nhưng thêm thứ tự nạp ở chế độ replica và kiểm K2–K3 (đánh giá của tác tử, N02-B duyệt).
+
+**Ước lượng lại công chuyển đổi (05/12/2026).** Ước lượng do tác tử lập từ việc đọc mã (lớp đăng nhập FE 22 tệp, khoảng 2.960 dòng, gọi Supabase qua `supabase-auth.ts` 302 dòng sau hợp đồng `contracts.ts`; V3 36 dòng, V6 29 dòng); N02-C tính lại PERT và xác nhận 50,17 giờ khi review PR #78.
+
+| # | Việc | Thấp | Khả năng nhất | Cao | PERT |
+|---|---|---:|---:|---:|---:|
+| 1 | Dựng RDS, Lightsail, kết nối mạng, Cognito (user pool, app client, email), IAM | 3 | 5 | 10 | 5,50 |
+| 2 | Migration V9 bỏ phụ thuộc `auth.users` và vai trò Supabase; sửa `schema.sql`, script đồng bộ, schema giả lập trong test | 2 | 4 | 8 | 4,33 |
+| 3 | Chuyển dữ liệu sang RDS theo bước 1–3 ở mục khởi tạo; tạo tài khoản Cognito và ghi `sub` vào `profiles.cognito_sub` (giữ nguyên `profiles.id`, không đổi bảng tham chiếu); kiểm K2–K3 | 3 | 5 | 10 | 5,50 |
+| 4 | BE: `TokenPolicy`, issuer/JWKS, tạo hồ sơ ở lần đăng nhập đầu; sửa test token | 2 | 4 | 8 | 4,33 |
+| 5 | FE: lớp đăng nhập Cognito thay `supabase-auth.ts` (đăng ký, xác minh, đăng nhập, quên/đặt lại mật khẩu, callback) kèm test | 6 | 10 | 18 | 10,67 |
+| 6 | Triển khai BE lên Lightsail, FE tĩnh, CORS, HTTPS | 2 | 4 | 8 | 4,33 |
+| 7 | Hồi quy tối thiểu 101 ca, kiểm tay F01, đo lại AC02 | 4 | 6 | 12 | 6,67 |
+| 8 | Diễn tập sao lưu, khôi phục, quay lui trên cấu hình mới | 1 | 2 | 4 | 2,17 |
+| 9 | README, `.env.example`, `DATABASE.md`, hồ sơ bàn giao, cẩm nang | 2 | 3 | 6 | 3,33 |
+| 10 | Review và sửa theo review | 2 | 3 | 6 | 3,33 |
+| | **Tổng** | **27** | **46** | **90** | **≈ 50,17** |
+
+Tiền công kỳ vọng 50,17 × 150.000 ≈ 7.525.000 đ, thay cho 14 giờ (2.100.000 đ) của dự thảo. Tổng 12 tháng của B1 = 7.525.000 + 12 × 852.280 = 17.752.360 đ, gần bằng A (17.784.000 đ): năm đầu chỉ thấp hơn 31.640 đ, chưa tính phí chạy song song Supabase và B1 trong tháng 12/2026; ở mức cao 90 giờ (13.500.000 đ) B1 cao hơn A trong năm đầu. B1 tiết kiệm rõ từ năm thứ hai, khoảng 629.720 đ/tháng chưa thuế.
 
 ### Phương án chọn và người quyết
 
-Đến 02/12/2026, nhóm xác nhận chưa họp. Chưa có phương án được chọn hoặc người quyết được ghi nhận. Khi họp, nhóm ghi phương án được duyệt, mã người quyết, ngày quyết và lý do.
+- Người quyết: N02-B. Nhóm đã họp và trao quyền cho N02-B chọn phương án; N02-B chọn B sau khảo sát giá ngày 05/12/2026.
+- Ngày ghi nhận quyết định: 05/12/2026. Ngày họp và thành viên dự họp: [CHỜ ĐIỀN].
+
+Chọn **B (cấu hình B1: Amazon RDS for PostgreSQL, Amazon Cognito, backend trên Amazon Lightsail)**, chuyển **trong Gói 5, hoàn tất trước hạn nộp 13/12/2026**:
+
+1. **Giữ Supabase Pro (A) cho bản ứng viên nghiệm thu ngày 06/12/2026.** Không đổi Auth, CSDL hay cấu hình trước nghiệm thu.
+2. **Chuyển sang B1 từ 07/12/2026, hoàn tất trước 13/12/2026 (Gói 5)**, trước khi giá Supabase tăng từ 01/01/2027 trong mô phỏng và trước bàn giao kho mã Gói 6 ngày 20/12/2026, để bản bàn giao chạy trên hạ tầng mới. Supabase giữ chạy song song: phục vụ người dùng đến cửa sổ chuyển, sau đó chỉ đọc làm dự phòng. Kế hoạch chuyển đổi chi tiết (phân công, thứ tự, điểm dừng) được gửi sau và ghi bổ sung vào mục này.
+3. **Điều kiện chuyển người dùng sang B1, phải đạt trước 13/12/2026.** N02-B quyết định tiếp tục hay quay lui. Chỉ quay lui khi B1 chưa nhận ghi, nên không có giao dịch nào phải đồng bộ ngược:
+   - **Diễn tập.** Dựng B1 từ bản sao dữ liệu theo bước 1–5, đạt K1–K4 và hồi quy F01–F07. Trên project Supabase thử, xác nhận quyền cài và gỡ trigger chặn ghi. Mở tab đăng ký và tạo một phiên đăng nhập thử trước khi bật bảo trì. Sau khi khóa, thử đăng ký từ tab cũ bằng email giả lập mới và dùng phiên đăng nhập thử gọi `auth.updateUser()` để đổi mật khẩu. Cả hai yêu cầu phải bị từ chối. Email thử phải vắng mặt ở cả `auth.users` và `public.profiles`, số dòng hai bảng phải giữ nguyên. Diễn tập quay lui và kiểm tra truy cập sau khi gỡ chặn.
+   - **Khóa ghi tại nguồn.** Bật trang bảo trì, dừng tiếp nhận yêu cầu ghi từ backend Java và tác vụ nền, chờ yêu cầu đang xử lý hoàn tất. Lưu cấu hình Auth hiện tại rồi tắt **Allow new users to sign up** tại Supabase vì tab đã mở vẫn gọi `auth.signUp()` trực tiếp. Trong một giao dịch, cài trigger tạm `BEFORE INSERT OR UPDATE OR DELETE` trên `auth.users` và `public.profiles` để từ chối thay đổi tài khoản và hồ sơ. Khóa khi cài trigger chờ giao dịch ghi đang giữ khóa trên từng bảng kết thúc. Đặt `lock_timeout`. Nếu hết thời gian chờ hoặc cài thất bại, hủy giao dịch và báo N02-B để dời chuyển đổi, khôi phục cấu hình đăng ký và mở lại dịch vụ cũ. [Cấu hình Supabase Auth](https://supabase.com/docs/guides/auth/general-configuration) · [Khóa khi tạo trigger](https://www.postgresql.org/docs/18/explicit-locking.html)
+   - **Lấy bản sao cuối và chuyển.** Sau khi xác nhận chặn ghi có hiệu lực, ghi số dòng `auth.users` và từng bảng `public`. Xuất danh sách `id`, `email` và dữ liệu `public` từ cùng một snapshot PostgreSQL. Nếu dùng hai kết nối, giữ giao dịch gọi `pg_export_snapshot()` mở ít nhất đến khi `pg_dump --snapshot` đã nhận snapshot đó. Dựng lại B1 từ trống theo bước 1–5, kiểm K1–K4 chỉ bằng thao tác đọc. Đạt thì trỏ backend và FE sang B1 rồi mới mở ghi. [Chia sẻ snapshot PostgreSQL](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-SNAPSHOT-SYNCHRONIZATION) · [Tùy chọn snapshot của pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html)
+   - **Quay lui trong cửa sổ.** Đối chiếu số dòng `auth.users` và từng bảng `public` với mốc khóa. Gỡ hai trigger tạm, khôi phục cấu hình đăng ký ban đầu, trỏ FE về Supabase và mở lại backend cũ. Xác nhận đăng nhập và đọc dữ liệu được.
+   - **Sau khi mở ghi trên B1:** không quay lui về Supabase; lỗi được sửa tiến trên B1. Supabase giữ ở trạng thái chỉ đọc làm bản dự phòng đến 01/01/2027.
+   - Nếu đến 13/12 chưa đạt đủ, giữ người dùng trên Supabase, ghi lý do vào QĐ-05 và quyết định lại trước 01/01/2027.
+4. **Để sang Gói 6 (trước 20/12/2026), sau khi người dùng đã ở B1:** đo lại AC02, diễn tập khôi phục AC04 trên B1, chạy README trên máy sạch (AC01), sửa README và hồ sơ bàn giao (#13) theo hạ tầng mới.
+
+Lý do:
+
+- Khảo sát ngày 05/12 cho tổng hóa đơn B1 khoảng 852.280 đ/tháng (937.508 đ nếu cộng 10% thuế): đạt S4; so với ngưỡng hòa vốn 854.917 đ/tháng chỉ thấp hơn khoảng 2.637 đ, nên không chọn B1 vì tiết kiệm trong năm đầu. Tính cả công chuyển ước lượng lại (≈ 50,17 giờ), năm đầu B1 xấp xỉ A; từ năm thứ hai B1 thấp hơn A khoảng 629.720 đ/tháng chưa thuế.
+- B1 dùng dịch vụ quản lý thay được toàn bộ phần Supabase đang dùng (PostgreSQL và xác thực), giữ PostgreSQL nên dữ liệu và phần lớn SQL dùng lại được. Đây là căn cứ N02-B dùng khi chọn: hóa đơn hơn 900.000 đ/tháng (có thuế) nhưng vẫn dưới S4 và thay thế được Supabase.
+- So với C: công dự thảo của C (34,67 giờ) thấp hơn B1 ước lượng lại (50,17 giờ), nhưng con số của C chưa được ước lượng lại theo mã và chưa có báo giá. C phải tự vận hành xác thực, email và sao lưu, cần đầu mối kỹ thuật sau bàn giao, trong khi đề tài E3 không có người vận hành chuyên trách.
+- Bàn giao kho mã ngày 20/12 trên hạ tầng sẽ dùng lâu dài, bên tiếp nhận không phải tự chuyển nền tảng sau bàn giao trong khi đề tài E3 không có người vận hành chuyên trách. Nghiệm thu 06/12 vẫn làm trên Supabase để không đổi nền tảng ngay trước mốc.
+
+| Việc | Người phụ trách | Mốc | Tình trạng |
+|---|---|---|---|
+| Nghiệm thu bản ứng viên trên Supabase (A) | N02-B | 06/12/2026 | Theo QĐ-04 |
+| Khảo sát giá B1 từ AWS Price List | N02-B | 05/12/2026 | Xong (mục trên) |
+| Kế hoạch chuyển đổi chi tiết (phân công, thứ tự, điểm dừng và quay lui) | N02-B | [CHỜ ĐIỀN] | Gửi sau |
+| Nhập cấu hình B1 vào AWS Pricing Calculator, lưu liên kết ước tính | [CHỜ ĐIỀN] | [CHỜ ĐIỀN] | Chưa bắt đầu |
+| Xác nhận ước lượng 50,17 giờ công chuyển đổi | N02-C | 05/12/2026 | Xong (review PR #78) |
+| Xác nhận thời gian khả dụng cho chuyển đổi | N02-D, N02-E | 05/12/2026 | Đủ thời gian hoàn thành trước 13/12 (N02-B ghi nhận) |
+| Chuyển dữ liệu, đổi F01 sang Cognito, hồi quy F01–F07, diễn tập quay lui | N02-A, N02-B, N02-C, N02-D, N02-E (việc của từng người ghi trong kế hoạch chuyển đổi) | Trước 13/12/2026 | Chưa bắt đầu |
+| Tắt Supabase Pro sau khi B1 chạy ổn | [CHỜ ĐIỀN] | Trước 01/01/2027 | Chưa bắt đầu |
 
 ### Cái phải đánh đổi
 
-Với A, ghi mức chi và thay đổi S4 được duyệt. Với B hoặc C, ghi công và lịch chuyển, kết quả kiểm Auth/DB và người nhận vận hành. Đối chiếu mốc 06/12 và F01–F07 khi ghi thay đổi đường cơ sở. Kết quả thực tế sẽ cập nhật sau quyết định.
+- **Công chuyển đổi lớn hơn dự thảo.** Khoảng 50,17 giờ PERT (27–90 giờ) thay cho 14 giờ. Năm đầu B1 chỉ rẻ hơn A 31.640 đ trước phí chạy song song, tức gần như không tiết kiệm; lợi ích về tiền đến từ năm thứ hai.
+- **Có thời gian ngừng ghi và không quay lui sau khi mở ghi.** Trong cửa sổ chuyển, người dùng không đăng ký hay sửa được (thời gian thực tế đo ở bản diễn tập). Sau khi mở ghi trên B1, lỗi phát sinh phải sửa tiến trên B1; đổi lại không cần đồng bộ ngược và giữ nguyên ước lượng 50,17 giờ.
+- **Người dùng phải đặt lại mật khẩu** nếu không làm Lambda chuyển dần, vì mật khẩu băm trong Supabase không chuyển sang Cognito được.
+- **Biên dưới S4 mỏng.** Sau thuế, B1 còn cách S4 khoảng 62.000 đ/tháng. Nếu tải tăng phải lên db.t4g.small (0,051 USD/giờ), tổng vượt S4.
+- **Vượt S4 nếu chuyển không kịp.** Nếu chưa xong trước 01/01/2027, hóa đơn Supabase theo dự toán là 1.482.000 đ/tháng, vượt S4 482.000 đ/tháng. [CHỜ ĐIỀN: người trả và người duyệt tạm vượt S4].
+- **Tiến độ Gói 5 dồn dày.** Từ 07/12 đến 13/12 còn 7 ngày: chia cho 5 thành viên, mỗi người khoảng 10 giờ (≈ 1,4 giờ/ngày) nếu chia đều. Chuỗi phụ thuộc hạ tầng → chuyển dữ liệu → đăng nhập FE → hồi quy khoảng 28 giờ không rút ngắn được bằng cách thêm người, nên hạ tầng và chuyển dữ liệu phải xong sớm trong tuần. N02-D và N02-E xác nhận đủ thời gian hoàn thành chuyển đổi trước 13/12 (N02-B ghi nhận ngày 05/12/2026). Cùng tuần còn báo cáo Gói 5, trả lời review chéo và thử lại AC01.
+- **Kiểm thử và nghiệm thu đã chạy trên Supabase phải làm lại** trên B1: hồi quy #12 trước 13/12 (điều kiện chuyển); đo AC02 (04–05/12), diễn tập khôi phục AC04, thử README trên máy sạch (AC01) trong Gói 6 (trước 20/12); README và hồ sơ bàn giao (#13) phải sửa theo hạ tầng mới.
+- **Thay đổi đường cơ sở:** thêm khoảng 50,17 giờ công (≈ 7.525.000 đ) vào Sprint 3; phạm vi 7/7 chức năng F01–F07 và trần ngân sách 110 triệu đồng giữ nguyên.
+- **Dữ liệu ảnh làm việc chuyển nặng hơn.** Khi PR #77 được merge, ảnh chiến dịch lưu trong CSDL (bảng `campaign_images`, tối đa 1 MB mỗi chiến dịch).
