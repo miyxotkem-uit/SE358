@@ -44,11 +44,11 @@ Sprint 2 đóng 8 hạng mục; Sprint 3 có một PR đủ điều kiện tính
 |---|---:|---|
 | PV | 1.800.000 đ | Cả hai hạng mục đã đến hạn kế hoạch. |
 | EV | 0 đ ghi nhận đến nay | Chưa tìm thấy kết luận của B nghiệm thu toàn bộ #12 hoặc #13. Cập nhật theo ngày nghiệm thu thực tế khi có bằng chứng. |
-| AC | 555.000 đ nhân công đã khai; tổng đang đối chiếu | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. Phí Render và chi phí API khác chờ xác nhận. |
+| AC | 705.000 đ nhân công đã ghi nhận; tổng AC đang đối chiếu | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. Phí Render và chi phí API khác chờ xác nhận. |
 | SPI | 0 | EV/PV = 0/1.800.000. |
 | CPI | 0 theo EV hiện ghi nhận | EV bằng 0, AC đã phát sinh dương. |
 
-Ngày 05/12 hai PR ghi 3,25 giờ. Đến 08/12, giờ làm lại của #68 tăng từ 0,25 lên 0,70 giờ. Một giờ N02-A ước tính thêm đang chờ xác nhận hạng mục và kiểm trùng. Nếu là giờ riêng, nhân công tạm tính sẽ là 4,70 giờ × 150.000 = 705.000 đ. Đã có sản phẩm trung gian gồm diễn tập AC04 đạt trên năm bảng. SPI và CPI hiện phản ánh việc chưa ghi nhận nghiệm thu theo quy tắc 0/100. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Xác nhận phí của E](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593).
+Ngày 05/12 hai PR ghi 3,25 giờ. Đến 08/12, giờ làm lại của #68 tăng từ 0,25 lên 0,70 giờ. Ngày 08/12, N02-A xác nhận dành thêm 1,00 giờ cho #13 – AC04 (chuẩn bị, diễn tập và ghi biên bản backup/restore). Đã đối chiếu phạm vi #68 và #77 để tránh tính trùng. Nhân công ghi nhận là (2,20 + 1,50 + 1,00) × 150.000 = 705.000 đ. [Bằng chứng AC04 trên #74](https://github.com/uit-se358-2026-hk1/se358-N02/commit/8c86bf5d18790959fce629880d7cfdaba013215f) Đã có sản phẩm trung gian gồm diễn tập AC04 đạt trên năm bảng. SPI và CPI hiện phản ánh việc chưa ghi nhận nghiệm thu theo quy tắc 0/100. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Xác nhận phí của E](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593).
 
 ## Trả lời Báo cáo review chéo
 
