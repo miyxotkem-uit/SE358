@@ -44,7 +44,7 @@ Sprint 2 đóng 8 hạng mục; Sprint 3 có một PR đủ điều kiện tính
 |---|---:|---|
 | PV | 1.800.000 đ | Cả hai hạng mục đã đến hạn kế hoạch. |
 | EV | 0 đ ghi nhận đến nay | Chưa tìm thấy kết luận của B nghiệm thu toàn bộ #12 hoặc #13. Cập nhật theo ngày nghiệm thu thực tế khi có bằng chứng. |
-| AC | 705.000 đ nhân công đã ghi nhận; tổng AC đang đối chiếu | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. Phí Render và chi phí API khác chờ xác nhận. |
+| AC | 705.000 đ nhân công đã ghi nhận; tổng AC đang đối chiếu | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. N02-A xác nhận phí API và Azure trong kỳ đến 08/12 đều là 0 đ. Phí Render còn chờ đối chiếu. |
 | SPI | 0 | EV/PV = 0/1.800.000. |
 | CPI | 0 theo EV hiện ghi nhận | EV bằng 0, AC đã phát sinh dương. |
 
