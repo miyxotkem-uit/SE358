@@ -118,6 +118,8 @@ Cập nhật ngày **23/11/2026**, chưa phải nghiệm thu cuối: Issue #42 c
 
 Khi PR #54 merge và #42 được nghiệm thu, bổ sung ngày/SHA merge, công cuối và kết luận thử ngoài vào mục kết quả này. Giữ nguyên quyết định, phương án A và ước lượng chốt ngày 13/11; phần cập nhật giữa kỳ không xác nhận QĐ-03 đã có kết quả thành công cuối cùng.
 
+**Kết quả cuối của #42, bổ sung ngày 07/12 theo review N03.** Lần thử 20/11 chưa chứng minh đạt AC05. Sổ giữa kỳ ghi 5 phút, bình luận thử sau chỉnh sửa ghi 3 phút và chưa đo đến bước công bố. Cả hai số đều chưa đạt yêu cầu dưới 3 phút cho toàn luồng. Ngày 25/11, một người ngoài nhóm khác, chưa dùng hệ thống, tự hoàn thành đến bước công bố trong **01:50**. Người thử nhận phiếu có sẵn nội dung nhập và không được hướng dẫn thao tác. N02-B chấp nhận kết quả lần hai; PR #54 đã merge ngày 25/11, issue #42 đã đóng. [Lần đầu](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7077905629) · [Biên bản lần hai](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7155719640) · [Nghiệm thu](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7157046357).
+
 ## QĐ-04 · Xử lý SC-05 (đợt 2)
 
 - Người chuẩn bị: N02-A. Người quyết: N02-B. Cả nhóm N02-A–E duyệt phương án A (N02-B xác nhận trong review PR #64).
