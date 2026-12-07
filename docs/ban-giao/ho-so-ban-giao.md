@@ -9,8 +9,8 @@ Hồ sơ tổng hợp thông tin vận hành, phân quyền, xử lý sự cố,
 ### Môi trường triển khai (Supabase / Render)
 
 - **Địa chỉ giao diện triển khai (Production/Staging FE):** chưa có (không có URL triển khai thật trong kho mã nguồn).
-- **Địa chỉ Backend API triển khai (Render):** chưa có (các tệp `src/fe/.env.example`, `src/fe/src/services/config.ts` chỉ có chuỗi giữ chỗ).
-- **Dự án Supabase (Auth + PostgreSQL):** chưa có (các tệp `.env.example`, `src/be/.env.example`, `src/fe/.env.example`, `src/be/src/main/resources/application.yml` chỉ có URL mẫu giữ chỗ `your-project.supabase.co` / `example.supabase.co`).
+- **Địa chỉ Backend API triển khai (Render):** kho chỉ có URL mẫu. E chưa xác nhận được nhóm đã tạo service hay chưa.
+- **Dự án Supabase (Auth + PostgreSQL):** project phát triển từng dùng cho HM1–HM4 vẫn còn và dùng gói Free (xem mục 5).
 - **Người giữ tài khoản hạ tầng sau bàn giao:** Chưa có người nhận (chờ `N02-C` cập nhật).
 
 ### Môi trường chạy cục bộ (`docker-compose.yml` & Vite)
@@ -87,15 +87,15 @@ Chạy trên nhánh `docs/hm12-ban-giao` tại commit `47e1d7c` (chỉ thêm tà
 
 ## 5. Chi phí, giới hạn, người thanh toán Supabase/Render, đầu mối hỗ trợ
 
-Phần AC03, ghép từ dự thảo của N02-C (PR #73, cập nhật 01/12/2026). N02-C chịu trách nhiệm chốt gói, hạn mức, hóa đơn tháng đầu, người giữ tài khoản, người thanh toán và đầu mối hỗ trợ; N02-A hỗ trợ đối chiếu chi phí. Vai trò còn trống ghi "Chưa có người nhận".
+N02-C cập nhật ngày 07/12/2026 theo [xác nhận của N02-E](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593). Cả hai dịch vụ đều chưa có người nhận giữ tài khoản, thanh toán hoặc hỗ trợ sau bàn giao.
 
 | Dịch vụ | Gói và phí theo dự toán Gói 2 | Gói thực dùng, phí và giới hạn cần đối chiếu | Người giữ tài khoản | Người thanh toán | Trạng thái |
 |---|---|---|---|---|---|
-| Supabase (Auth + PostgreSQL) | Pro, 25 USD/tháng (650.000 đ) | Theo [biên bản diễn tập ngày 04/12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7386781642), tại thời điểm diễn tập nhóm chưa có project Supabase thực và dùng PostgreSQL 16 trên Docker. Khi có project, N02-C ghi ngày đối chiếu, gói và thực chi. Cần đối chiếu dung lượng cơ sở dữ liệu, lưu trữ, băng thông, Auth/email và sao lưu. | Chưa có người nhận | Chưa có người nhận | Chờ N02-C |
-| Render (backend) | Starter, 7 USD/tháng (182.000 đ) | Chưa xác nhận gói, thực chi và hạn mức của service. Cần đối chiếu tài nguyên máy chủ, băng thông, thời gian build và thời hạn giữ log. | Chưa có người nhận | Chưa có người nhận | Chờ N02-C |
+| Supabase (Auth + PostgreSQL) | Pro, 25 USD/tháng (650.000 đ) | Project phát triển dùng gói Free, chưa phát sinh phí, chưa có hóa đơn. Cần đối chiếu hạn mức CSDL, lưu trữ, băng thông, Auth/email và sao lưu trên tài khoản. | Chưa có người nhận | Chưa có người nhận | Đã xác nhận gói và phí |
+| Render (backend) | Starter, 7 USD/tháng (182.000 đ) | E chưa rõ nhóm đã tạo service hay chưa. C đối chiếu với người phụ trách triển khai về gói, phí, tài nguyên, băng thông, build và thời hạn giữ log. | Chưa có người nhận | Chưa có người nhận | Chờ xác minh |
 
-- **Chi phí so với mục tiêu S4:** S4 yêu cầu tổng hóa đơn tháng **dưới 1.000.000 đ/tháng**. Kế hoạch ngày 19/10/2026 dự toán hai dịch vụ **32 USD/tháng ≈ 832.000 đ/tháng** (tỷ giá giả định 26.000 đ/USD), chưa gồm tên miền và phí phát sinh. Đối chiếu hồ sơ bàn giao và issue #13 ngày 05/12/2026: nhóm chưa ghi nhận hóa đơn hoặc xác nhận kỳ phí để tính thực chi. N02-A hỗ trợ kiểm số tiền và kỳ thanh toán khi có chứng từ. Nguồn: [`bao-cao/goi2-ke-hoach.md`](../../bao-cao/goi2-ke-hoach.md) mục 1.4 và S4.
-- **Kịch bản tăng giá (mô phỏng SC-04, đợt 3):** nếu giá Supabase tăng gấp đôi, tổng dự toán lên 1.482.000 đ/tháng, cao hơn mốc S4 (1.000.000 đ) 482.000 đ. Cách xử lý chờ QĐ-05 ([PR #70](https://github.com/uit-se358-2026-hk1/se358-N02/pull/70), issue #69).
+- **Chi phí so với mục tiêu S4:** [Kế hoạch Gói 2](../../bao-cao/goi2-ke-hoach.md) dự toán 832.000 đ/tháng (32 USD theo tỷ giá kế hoạch 26.000 đ/USD), chưa gồm tên miền và phí phát sinh. Supabase phát triển chưa phát sinh phí. Tổng thực chi để so với trần S4 dưới 1.000.000 đ/tháng còn chờ xác minh Render.
+- **Kịch bản tăng giá SC-04:** tổng dự toán mô phỏng là 1.482.000 đ/tháng. [QĐ-05](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78) chọn B1 và quy định điều kiện chuyển. Buổi diễn tập AC04 ngày 04/12 dùng PostgreSQL 16 trên Docker. [Kết quả chạy của N02-A](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/47335308214).
 - **Hóa đơn tháng đầu và phí phát sinh:** Chưa có người nhận. Trong buổi bàn giao, N02-C đối chiếu gói và hạn mức trên từng tài khoản với người giữ nền tảng; N02-A kiểm hóa đơn tháng đầu, kỳ phí và khoản phát sinh; ghi ngày kiểm, mã người giữ tài khoản và mã người thanh toán cho từng dịch vụ vào bảng trên.
 - **Đầu mối hỗ trợ kỹ thuật sau bàn giao:** Chưa có người nhận. Chỉ ghi loại kênh (ví dụ GitHub Issues của kho hoặc nhóm chat lớp) hoặc vai trò trực sự cố; không ghi email, số điện thoại, số thẻ hay khóa vào kho công khai.
 - **Theo dõi rủi ro:** N02-C cập nhật R-10 ([Sổ rủi ro Gói 4](../../bao-cao/goi4-sprint2.md)) khi người nhận xác nhận trách nhiệm.
