@@ -50,6 +50,8 @@ Sprint 2 đóng 8 hạng mục; Sprint 3 có một PR đủ điều kiện tính
 
 Ngày 05/12 hai PR ghi 3,25 giờ. Đến 08/12, giờ làm lại của #68 tăng từ 0,25 lên 0,70 giờ. Ngày 08/12, N02-A xác nhận dành thêm 1,00 giờ cho #13 – AC04 (chuẩn bị, diễn tập và ghi biên bản backup/restore). Đã đối chiếu phạm vi #68 và #77 để tránh tính trùng. Nhân công ghi nhận là (2,20 + 1,50 + 1,00) × 150.000 = 705.000 đ. [Bằng chứng AC04 trên #74](https://github.com/uit-se358-2026-hk1/se358-N02/commit/8c86bf5d18790959fce629880d7cfdaba013215f) Đã có sản phẩm trung gian gồm diễn tập AC04 đạt trên năm bảng. SPI và CPI hiện phản ánh việc chưa ghi nhận nghiệm thu theo quy tắc 0/100. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Xác nhận phí của E](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593).
 
+**Kịch bản AC04 chờ review (08/12).** N02-A đề xuất để N02-C xem xét: nếu sáu tiêu chí của #13 có trọng số bằng nhau và ghi nhận riêng AC04 đã hoàn thành, phần giá trị tương ứng là 600.000 ÷ 6 = **100.000 đ**. Chỉ tính phần đã chứng minh này, với PV 1.800.000 đ và AC đã ghi nhận 705.000 đ, SPI ≈ **0,06**, CPI ≈ **0,14**. Bảng chính phía trên dùng quy tắc 0/100 theo toàn hạng mục. Nếu nhóm đổi cách đo, cần thống nhất trọng số và áp dụng cùng cơ sở cho cả PV và EV.
+
 ## Trả lời Báo cáo review chéo
 
 N02 tiếp nhận cả ba phát hiện tại [báo cáo N03 trên kho N02](https://github.com/uit-se358-2026-hk1/se358-N02/blob/main/phan-hoi-review/review-cheo-tu-N03.md). Phạm vi đối chiếu là bản đã nộp ở Gói 3 và Gói 4.
