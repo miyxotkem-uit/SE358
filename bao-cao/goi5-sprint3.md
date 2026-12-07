@@ -12,18 +12,18 @@ Cam kết [#12 · HM11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/1
 
 ## 2. Sáu con số
 
-| Chỉ số | Sprint 3, tạm tính ngày 05/12 | Sprint 2, chốt Gói 4 |
+| Chỉ số | Sprint 3, tạm tính ngày 08/12 | Sprint 2, chốt Gói 4 |
 |---|---:|---:|
 | Velocity | 0/2 hạng mục đã đóng (0 giờ ước lượng của việc đã đóng) | 8 hạng mục (32,5 giờ) |
 | Cycle time trung bình | Chưa có mẫu (n = 0) | 23,0 ngày (n = 8) |
 | Sai số ước lượng | Chưa có mẫu (n = 0) | −65% (11,2/32,5 giờ, n = 8) |
-| Tỷ lệ PR tác tử được chấp nhận lần đầu | Chưa có mẫu (n = 0) | 9/12 (75%) |
-| Tỷ trọng thẩm định | Chưa có mẫu (n = 0) | 60% (6,7/11,2 giờ, n = 13) |
-| Chi phí token | 0 đ được ghi nhận (n = 0 PR) | 0 đ (n = 13 PR) |
+| Tỷ lệ PR tác tử được chấp nhận lần đầu | 1/1 (100%, theo bộ kiểm) | 9/12 (75%) |
+| Tỷ trọng thẩm định | 33% (0,5/1,5 giờ; n = 1 PR) | 60% (6,7/11,2 giờ, n = 13) |
+| Chi phí token | 0 đ được ghi nhận (n = 1 PR) | 0 đ (n = 13 PR) |
 
-Nguồn Sprint 3: tính ngày 05/12/2026 từ Issues và PR GitHub bằng `tong_hop()` và `tinh()` của bộ kiểm gói, lọc milestone Sprint 3. [Cách tính](../scripts/sau_con_so.py) · [Sáu con số Sprint 2 tại thẻ goi-4](https://github.com/uit-se358-2026-hk1/se358-N02/blob/goi-4/bao-cao/goi4-sprint2.md#2-sáu-con-số).
+Nguồn Sprint 3: tính ngày 08/12/2026 từ Issues và PR GitHub bằng `tong_hop()` và `tinh()` của bộ kiểm gói, lọc milestone Sprint 3. [Cách tính](../scripts/sau_con_so.py) · [Sáu con số Sprint 2 tại thẻ goi-4](https://github.com/uit-se358-2026-hk1/se358-N02/blob/goi-4/bao-cao/goi4-sprint2.md#2-sáu-con-số).
 
-Sprint 2 đã đóng 8 hạng mục. Tại mốc giữa kỳ Sprint 3, #12 và #13 còn mở, nên chưa có thời gian hoàn thành để so sánh. Các chỉ số dựa trên PR cũng chưa có mẫu đủ điều kiện. Sau mốc nghiệm thu dự kiến 06/12, N02-A đối chiếu kết quả của B và cập nhật bảng từ `ket-qua.md` của lần kiểm Gói 5 trước hạn nội bộ 11/12.
+Sprint 2 đóng 8 hạng mục; Sprint 3 có một PR đủ điều kiện tính nhưng #12 và #13 vẫn mở. Đóng issue muộn có thể kéo dài cycle time và dời thời điểm ghi nhận velocity. Khi chốt, đối chiếu ngày đóng trên GitHub với biên bản nghiệm thu và kết quả kiểm Gói 5.
 
 ## 3. Quyết định và sự cố
 
@@ -38,17 +38,17 @@ Sprint 2 đã đóng 8 hạng mục. Tại mốc giữa kỳ Sprint 3, #12 và #
 
 ## Phần bổ sung: EVM
 
-**Mốc đo 05/12/2026, phạm vi hai hạng mục cam kết của Sprint 3.** Dự toán gốc gồm 8 giờ cho #12 và 4 giờ cho #13, tổng 1.800.000 đ theo đơn giá 150.000 đ/giờ. Bảng dùng quy tắc 0/100 theo nghiệm thu toàn hạng mục cho cả kế hoạch và thực tế. Theo QĐ-04, D giao kết quả hồi quy ngày 04/12, E giao kết quả thử máy sạch ngày 05/12 và B nghiệm thu ngày 06/12. Hai mốc giao kết quả trung gian chưa được phân bổ ngân sách riêng. [QĐ-04, bảng mốc nghiệm thu 06/12](https://github.com/uit-se358-2026-hk1/se358-N02/blob/04fec77/nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2)
+**Mốc đo 08/12/2026.** Phạm vi gồm #12 (8 giờ) và #13 (4 giờ), đơn giá 150.000 đ/giờ. Áp dụng quy tắc 0/100 theo nghiệm thu toàn hạng mục. [Lịch nghiệm thu 06/12 trong QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2).
 
-| Chỉ số | Giá trị đến mốc đo | Căn cứ |
+| Chỉ số | Giá trị | Căn cứ |
 |---|---:|---|
-| PV – giá trị kế hoạch | 0 đ | Theo quy tắc trên, giá trị kế hoạch được ghi nhận tại mốc nghiệm thu 06/12, khi đó PV đạt 1.800.000 đ. |
-| EV – giá trị đạt được | 0 đ | #12 và #13 còn mở, chưa có kết luận nghiệm thu toàn hạng mục. |
-| AC – chi phí thực tế | Chờ đối chiếu tổng | Hai PR ghi 3,25 giờ công và 0 đ token. N02-A ước tính thêm 1 giờ công. Phần công tạm tính là 4,25 × 150.000 = **637.500 đ**. Tổng AC còn phụ thuộc giờ công của các phần khác và phí API/hạ tầng thực tế. |
-| SPI – hiệu suất tiến độ | Chưa xác định | EV/PV = 0/0 ở mốc này. |
-| CPI – hiệu suất chi phí | 0 | EV/AC = 0 với AC dương. Riêng 3,25 giờ đã khai tương ứng 487.500 đ. |
+| PV | 1.800.000 đ | Cả hai hạng mục đã đến hạn kế hoạch. |
+| EV | 0 đ ghi nhận đến nay | Chưa tìm thấy kết luận của B nghiệm thu toàn bộ #12 hoặc #13. Cập nhật theo ngày nghiệm thu thực tế khi có bằng chứng. |
+| AC | 555.000 đ nhân công đã khai; tổng đang đối chiếu | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. Phí Render và chi phí API khác chờ xác nhận. |
+| SPI | 0 | EV/PV = 0/1.800.000. |
+| CPI | 0 theo EV hiện ghi nhận | EV bằng 0, AC đã phát sinh dương. |
 
-Đã có sản phẩm trung gian: AC04 khôi phục thành công cả năm bảng. Quy tắc nghiệm thu toàn hạng mục khiến EV vẫn bằng 0 trong khi nhóm đã bỏ công. Tại mốc nghiệm thu, cập nhật EV theo từng issue được B chấp nhận, đối chiếu giờ và phí cùng phạm vi rồi tính lại SPI, CPI. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Log AC04](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/47335308214)
+Ngày 05/12 hai PR ghi 3,25 giờ. Đến 08/12, giờ làm lại của #68 tăng từ 0,25 lên 0,70 giờ. Một giờ N02-A ước tính thêm đang chờ xác nhận hạng mục và kiểm trùng. Nếu là giờ riêng, nhân công tạm tính sẽ là 4,70 giờ × 150.000 = 705.000 đ. Đã có sản phẩm trung gian gồm diễn tập AC04 đạt trên năm bảng. SPI và CPI hiện phản ánh việc chưa ghi nhận nghiệm thu theo quy tắc 0/100. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Xác nhận phí của E](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593).
 
 ## Trả lời Báo cáo review chéo
 
