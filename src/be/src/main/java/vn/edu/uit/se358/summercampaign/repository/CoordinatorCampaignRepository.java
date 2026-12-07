@@ -390,20 +390,19 @@ public class CoordinatorCampaignRepository {
         }
     }
 
-    /** Ghi đè ảnh hiện có; trả về thời điểm lưu để client làm mới bộ đệm. */
-    public String saveImage(UUID campaignId, UUID actorId, String contentType, byte[] data) {
-        return jdbc.queryForObject("""
+    /** Ghi đè ảnh hiện có; client đọc thời điểm lưu qua imageUpdatedAt của chiến dịch. */
+    public void saveImage(UUID campaignId, UUID actorId, String contentType, byte[] data) {
+        jdbc.update("""
             INSERT INTO campaign_images (campaign_id, content_type, data, updated_by)
             VALUES (:campaignId, :contentType, :data, :actorId)
             ON CONFLICT (campaign_id) DO UPDATE
                SET content_type = EXCLUDED.content_type, data = EXCLUDED.data,
                    updated_by = EXCLUDED.updated_by, updated_at = timezone('Asia/Ho_Chi_Minh', now())
-            RETURNING updated_at::text
         """, new MapSqlParameterSource()
             .addValue("campaignId", campaignId)
             .addValue("actorId", actorId)
             .addValue("contentType", contentType)
-            .addValue("data", data), String.class);
+            .addValue("data", data));
     }
 
     public void deleteImage(UUID campaignId) {

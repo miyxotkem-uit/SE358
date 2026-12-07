@@ -10,12 +10,12 @@ import { formatDate, formatTime } from "@/lib/datetime";
 import { campaignClosePath, campaignManagePath } from "@/routes/paths";
 import type { Hm4Snapshot } from "../hm4/contracts";
 import {
-  CAMPAIGN_IMAGE_MAX_BYTES,
   CAMPAIGN_IMAGE_TYPES,
   type CampaignDraft,
   type Hm3Dependencies,
   type ManagedCampaign,
 } from "./contracts";
+import { imageProblem, persistCampaignImage } from "./campaign-image";
 import {
   buildCampaignWorkflow,
   dateLabel,
@@ -318,13 +318,10 @@ function CampaignEditor({
     return () => controller.abort();
   }, [dependencies.service, imageKey]);
   const pickImage = (file: File | null) => {
-    if (
-      file &&
-      (!CAMPAIGN_IMAGE_TYPES.includes(file.type) ||
-        file.size > CAMPAIGN_IMAGE_MAX_BYTES)
-    ) {
+    const problem = file ? imageProblem(file) : "";
+    if (problem) {
       setImage(null);
-      setImageError("Chọn ảnh JPEG, PNG hoặc WebP, tối đa 1 MB.");
+      setImageError(problem);
       return;
     }
     setImageError("");
@@ -332,14 +329,12 @@ function CampaignEditor({
   };
   /** Ảnh lưu sau khi thông tin đã lưu; lỗi ảnh không làm mất phần thông tin đã lưu. */
   const saveImage = async (id: string) => {
-    imageFailure.current = "";
-    try {
-      if (image)
-        await dependencies.service.saveCampaignImage(id, await readDataUrl(image));
-      else if (removeImage) await dependencies.service.removeCampaignImage(id);
-    } catch (cause) {
-      imageFailure.current = ` Ảnh chưa được lưu (${cause instanceof Error ? cause.message : "lỗi kết nối"}); mở Chỉnh sửa thông tin để chọn lại ảnh.`;
-    }
+    imageFailure.current = await persistCampaignImage(
+      dependencies.service,
+      id,
+      { image, remove: removeImage },
+      readDataUrl,
+    );
   };
   const command = useCommand(
     dependencies.service,

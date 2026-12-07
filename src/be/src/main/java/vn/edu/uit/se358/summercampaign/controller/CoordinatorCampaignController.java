@@ -176,8 +176,7 @@ public class CoordinatorCampaignController {
     }
 
     public record CampaignImageRequest(String dataUrl) {}
-    public record CampaignImageResponse(String dataUrl, String updatedAt) {}
-    public record SavedImageResponse(String updatedAt) {}
+    public record CampaignImageResponse(String dataUrl) {}
 
     static final int MAX_IMAGE_BYTES = 1024 * 1024;
 
@@ -188,13 +187,12 @@ public class CoordinatorCampaignController {
         access.campaign(id);
         return repo.findImage(id, false)
             .map(image -> ResponseEntity.ok(new CampaignImageResponse(
-                "data:" + image.contentType() + ";base64," + Base64.getEncoder().encodeToString(image.data()),
-                image.updatedAt())))
+                "data:" + image.contentType() + ";base64," + Base64.getEncoder().encodeToString(image.data()))))
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Chiến dịch chưa có ảnh.", HttpStatus.NOT_FOUND));
     }
 
     @PutMapping("/campaigns/{id}/image")
-    public ResponseEntity<SavedImageResponse> saveImage(
+    public ResponseEntity<Void> saveImage(
         @PathVariable UUID id,
         @RequestBody CampaignImageRequest request
     ) {
@@ -203,8 +201,8 @@ public class CoordinatorCampaignController {
         if (!repo.campaignExists(id))
             throw new BusinessException("NOT_FOUND", "Không tìm thấy chiến dịch.", HttpStatus.NOT_FOUND);
         DecodedImage image = decodeImage(request == null ? null : request.dataUrl());
-        String updatedAt = repo.saveImage(id, actorId, image.contentType(), image.data());
-        return ResponseEntity.ok(new SavedImageResponse(updatedAt));
+        repo.saveImage(id, actorId, image.contentType(), image.data());
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/campaigns/{id}/image")

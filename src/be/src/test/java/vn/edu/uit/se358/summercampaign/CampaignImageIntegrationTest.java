@@ -72,8 +72,7 @@ class CampaignImageIntegrationTest {
     void saveReadAndPublicVisibility() throws Exception {
         mvc.perform(put(BASE).header("Authorization", bearer(ADMIN))
                 .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.updatedAt").isNotEmpty());
+            .andExpect(status().isNoContent());
 
         mvc.perform(get(BASE).header("Authorization", bearer(ADMIN)))
             .andExpect(status().isOk())
@@ -99,9 +98,9 @@ class CampaignImageIntegrationTest {
     void replaceThenDelete() throws Exception {
         byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10};
         mvc.perform(put(BASE).header("Authorization", bearer(ADMIN))
-            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG))).andExpect(status().isOk());
+            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG))).andExpect(status().isNoContent());
         mvc.perform(put(BASE).header("Authorization", bearer(ADMIN))
-            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/jpeg", jpeg))).andExpect(status().isOk());
+            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/jpeg", jpeg))).andExpect(status().isNoContent());
         assertEquals("image/jpeg", jdbc.queryForObject("SELECT content_type FROM campaign_images WHERE campaign_id = ?", String.class, CAMPAIGN_ID));
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM campaign_images", Integer.class));
 
@@ -153,7 +152,7 @@ class CampaignImageIntegrationTest {
     @DisplayName("Điều phối viên chưa được phân công vào chiến dịch bị 403 ở GET/PUT/DELETE")
     void unassignedCoordinatorForbidden() throws Exception {
         mvc.perform(put(BASE).header("Authorization", bearer(ADMIN))
-            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG))).andExpect(status().isOk());
+            .contentType(MediaType.APPLICATION_JSON).content(dataUrl("image/png", PNG))).andExpect(status().isNoContent());
         jdbc.update("UPDATE profiles SET role = 'COORDINATOR' WHERE id = ?", USER);
 
         mvc.perform(get(BASE).header("Authorization", bearer(USER))).andExpect(status().isForbidden());
