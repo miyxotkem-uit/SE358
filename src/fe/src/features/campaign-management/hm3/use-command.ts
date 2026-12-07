@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { CommandOutcome } from "@/contracts/ports";
 import { Hm3Error, type Hm3Service, type SavedRecord } from "./contracts";
 import { useDirtyGuard } from "./use-dirty-guard";
+import { afterConfirmed } from "./after-confirmed";
 
 export function useCommand(
   service: Hm3Service,
   onSuccess: (record: SavedRecord) => void,
   dirty = false,
+  onConfirmed?: (record: SavedRecord) => Promise<void>,
 ) {
   const [state, setState] = useState<"idle" | "pending" | "unknown">("idle");
   const [error, setError] = useState("");
@@ -22,7 +24,8 @@ export function useCommand(
       alive.current = false;
     };
   }, []);
-  function receive(outcome: CommandOutcome<SavedRecord>) {
+  async function receive(received: CommandOutcome<SavedRecord>) {
+    const outcome = await afterConfirmed(received, onConfirmed);
     if (!alive.current) return;
     if (outcome.status === "confirmed") {
       guard.allow();
@@ -52,7 +55,7 @@ export function useCommand(
     setCode("");
     setFields({});
     try {
-      receive(await action(key.current));
+      await receive(await action(key.current));
     } catch (cause) {
       if (!alive.current) return;
       if (cause instanceof Hm3Error) {
@@ -72,7 +75,7 @@ export function useCommand(
     setState("pending");
     setError("");
     try {
-      receive(await service.check(key.current));
+      await receive(await service.check(key.current));
     } catch (cause) {
       if (alive.current) {
         setState("unknown");

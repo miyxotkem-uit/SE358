@@ -149,6 +149,40 @@ export function createHttpHm3Service(
       );
     },
 
+    campaignImage: async (id: string, signal: AbortSignal) => {
+      try {
+        const image = await handleHttp(() =>
+          client.request<{ dataUrl: string }>(
+            `coordinator/campaigns/${encodeURIComponent(id)}/image`,
+            (data) => data as { dataUrl: string },
+            { method: "GET", signal },
+          ),
+        );
+        return image.dataUrl;
+      } catch (err) {
+        if (err instanceof Hm3Error && err.code === "NOT_FOUND") return null;
+        throw err;
+      }
+    },
+
+    saveCampaignImage: (id: string, dataUrl: string) =>
+      handleHttp(async () => {
+        await client.request(
+          `coordinator/campaigns/${encodeURIComponent(id)}/image`,
+          () => undefined,
+          { method: "PUT", body: { dataUrl } },
+        );
+      }),
+
+    removeCampaignImage: (id: string) =>
+      handleHttp(async () => {
+        await client.request(
+          `coordinator/campaigns/${encodeURIComponent(id)}/image`,
+          () => undefined,
+          { method: "DELETE" },
+        );
+      }),
+
     check: (key: string) => {
       return handleHttp(() =>
         client.request<CommandOutcome<SavedRecord>>(

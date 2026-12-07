@@ -73,7 +73,8 @@ class CoordinatorCampaignControllerTest {
             2,
             5,
             true,
-            new ScheduleEdit(true, null, null)
+            new ScheduleEdit(true, null, null),
+            null
         );
 
         when(repo.listCampaigns(eq(actorId), anyString(), eq("ALL"), eq(1), eq(10)))
@@ -116,7 +117,8 @@ class CoordinatorCampaignControllerTest {
             0,
             0,
             true,
-            new ScheduleEdit(true, null, null)
+            new ScheduleEdit(true, null, null),
+            null
         );
 
         when(repo.findRequestRecord(any(), any())).thenReturn(Optional.empty());
