@@ -70,7 +70,32 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 
 ### Kiểm thử
 
-Khung Sprint 0 kiểm tra bằng `npm --prefix src/fe run lint`, `npm run fe:build` và kiểm tra khởi chạy Flyway + gọi thử endpoint công khai qua Docker Compose. Từ Sprint 1, lệnh chạy kiểm thử tự động (`mvn -f src/be/pom.xml test`) và số ca đạt/hỏng được ghi tại đây.
+**Yêu cầu môi trường thử (chạy tự động không cần bật Docker hay PostgreSQL ngoài):**
+
+- Java 21 (JDK 21+; nếu máy Windows chưa cài Maven và chạy dự phòng qua `src/be/mvnw.cmd` thì cần đặt biến môi trường `JAVA_HOME` trỏ tới JDK 21) và Node.js 20.19+ / 22.12+.
+- Cài phụ thuộc giao diện và trình duyệt kiểm thử (chạy một lần):
+
+```bash
+npm --prefix src/fe ci
+npx --prefix src/fe playwright install chromium
+```
+
+**Lệnh kiểm thử một bước tại gốc kho:**
+
+- `npm test` — chạy tuần tự 3 tầng bắt buộc (`node tools/test-all.mjs`) và in số `đạt / hỏng / bỏ qua`, thời gian, thông tin môi trường:
+  1. **Backend PostgreSQL (`EmbeddedPostgres` + Flyway `V1–V10` + `supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
+  2. **Frontend Unit/Types/Lint:** `tsc` (`test:types`), `eslint` (`lint`) và `node --test`.
+  3. **Browser Auth/Quyền (`AC05`):** khởi chạy `Hm1BrowserBridge` (cầu nối loopback Supabase PKCE/JWKS + API Java) và chạy Chromium thật với `playwright.provider.config.ts`.
+- Bộ Playwright E2E giao diện mock (`npm --prefix src/fe run test:e2e`) được tách khỏi `npm test` do 5 tệp spec mock cũ từ Sprint 0–1 trên `main` còn hỏng sẵn (lệch placeholder/chiều cao header/`HM2_PREVIEW=1`), xem phân tích chi tiết tại [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md).
+
+**Kết quả thực chứng trên nhánh ứng viên (`test/hm11-hoi-quy`):**
+
+| Bộ kiểm thử | Lệnh chạy | Kết quả | Thời gian | Ghi chú |
+|---|---|---|---|---|
+| Backend PostgreSQL | `npm test` (tầng 1) | 93 đạt, 0 hỏng, 0 bỏ qua | 176.7s | 13 suites (`Hm11RegressionIntegrationTest`, `RegistrationRaceIntegrationTest`, `Hm8ParticipationTest`, `Hm9AttendanceIntegrationTest`, `Hm10ReportIntegrationTest`, ...) |
+| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 123 đạt, 0 hỏng, 0 bỏ qua | 15.7s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 40.5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
+| Playwright E2E (UI mock) | `npm --prefix src/fe run test:e2e` (chạy rời) | 180 đạt, 66 hỏng, 0 bỏ qua | 1111.0s | 180 ca màn hình thật đạt; 66 ca hỏng thuộc 5 spec mock cũ từ Sprint 0–1 trên `main` — xem [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md) |
 
 ## Quy trình của kho (Kho mẫu SE358)
 

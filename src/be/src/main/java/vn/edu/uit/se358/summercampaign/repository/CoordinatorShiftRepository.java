@@ -87,7 +87,8 @@ public class CoordinatorShiftRepository {
                    s.registration_open_at, s.registration_close_at, s.transfer_cancel_deadline,
                    s.capacity, s.status, s.cancellation_reason, s.attendance_closed_at,
                    s.version,
-                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count
+                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
+                   clock_timestamp() AS db_now
             FROM shifts s
             LEFT JOIN activities a ON s.activity_id = a.id
             LEFT JOIN registrations r ON r.shift_id = s.id
@@ -114,7 +115,8 @@ public class CoordinatorShiftRepository {
                    s.registration_open_at, s.registration_close_at, s.transfer_cancel_deadline,
                    s.capacity, s.status, s.cancellation_reason, s.attendance_closed_at,
                    s.version,
-                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count
+                   COUNT(r.id) FILTER (WHERE r.status = 'CONFIRMED') AS confirmed_count,
+                   clock_timestamp() AS db_now
             FROM shifts s
             LEFT JOIN activities a ON s.activity_id = a.id
             LEFT JOIN registrations r ON r.shift_id = s.id
@@ -197,6 +199,9 @@ public class CoordinatorShiftRepository {
     @Transactional
     public ShiftSummaryDto updateShift(UUID campaignId, UUID activityId, UUID shiftId, Integer expectedVersion, ShiftDraftInput draft) {
         validateDraft(draft);
+
+        jdbc.query("SELECT id FROM campaigns WHERE id = :id FOR NO KEY UPDATE", Map.of("id", campaignId), (rs, i) -> rs.getObject("id", UUID.class));
+        jdbc.query("SELECT id FROM shifts WHERE id = :id FOR UPDATE", Map.of("id", shiftId), (rs, i) -> rs.getObject("id", UUID.class));
 
         ShiftSummaryDto current = findShiftById(shiftId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy ca tình nguyện.", HttpStatus.NOT_FOUND));
@@ -299,6 +304,16 @@ public class CoordinatorShiftRepository {
             throw new BusinessException("VALIDATION", "Lý do hủy ca không được để trống.", HttpStatus.BAD_REQUEST);
         }
 
+        UUID campaignId = jdbc.query(
+            "SELECT campaign_id FROM shifts WHERE id = :shiftId",
+            Map.of("shiftId", shiftId),
+            (rs, i) -> rs.getObject("campaign_id", UUID.class)
+        ).stream().findFirst().orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy ca tình nguyện.", HttpStatus.NOT_FOUND));
+
+        // Khóa theo thứ tự campaigns (FOR NO KEY UPDATE) -> shifts (FOR UPDATE) trước khi hủy, vừa tuần tự hóa theo chiến dịch vừa chặn registerShift chen giữa (T08).
+        jdbc.query("SELECT id FROM campaigns WHERE id = :id FOR NO KEY UPDATE", Map.of("id", campaignId), (rs, i) -> rs.getObject("id", UUID.class));
+        jdbc.query("SELECT id FROM shifts WHERE id = :id FOR UPDATE", Map.of("id", shiftId), (rs, i) -> rs.getObject("id", UUID.class));
+
         ShiftSummaryDto current = findShiftById(shiftId)
             .orElseThrow(() -> new BusinessException("NOT_FOUND", "Không tìm thấy ca tình nguyện.", HttpStatus.NOT_FOUND));
 
@@ -306,8 +321,9 @@ public class CoordinatorShiftRepository {
             throw new BusinessException("VALIDATION", "Chỉ có thể hủy ca đang ở trạng thái SCHEDULED.", HttpStatus.BAD_REQUEST);
         }
 
+        OffsetDateTime dbNow = jdbc.queryForObject("SELECT clock_timestamp()", Map.of(), OffsetDateTime.class);
         OffsetDateTime start = OffsetDateTime.parse(current.startTime());
-        if (!start.isAfter(OffsetDateTime.now())) {
+        if (!start.isAfter(dbNow)) {
             throw new BusinessException("VALIDATION", "Chỉ có thể hủy ca trước giờ bắt đầu.", HttpStatus.BAD_REQUEST);
         }
 
@@ -532,10 +548,11 @@ public class CoordinatorShiftRepository {
     private ShiftSummaryDto mapShiftRow(ResultSet rs, int i) throws SQLException {
         OffsetDateTime startTime = rs.getObject("start_time", OffsetDateTime.class);
         OffsetDateTime attendanceClosed = rs.getObject("attendance_closed_at", OffsetDateTime.class);
+        OffsetDateTime dbNow = rs.getObject("db_now", OffsetDateTime.class);
         String status = rs.getString("status");
 
         boolean canEdit = attendanceClosed == null && !"CANCELLED".equals(status);
-        boolean canCancel = "SCHEDULED".equals(status) && startTime != null && startTime.isAfter(OffsetDateTime.now());
+        boolean canCancel = "SCHEDULED".equals(status) && startTime != null && startTime.isAfter(dbNow);
 
         return new ShiftSummaryDto(
             rs.getString("id"),

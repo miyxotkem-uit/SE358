@@ -32,8 +32,8 @@ public final class Hm1BrowserBridge {
         var properties=new LinkedHashMap<String,Object>();
         Hm1IntegrationTest.properties((name,supplier)->properties.put(name,supplier.get()));
         try(var connection=DriverManager.getConnection(Hm1IntegrationTest.pg.getJdbcUrl("postgres","postgres"),"postgres","postgres"); var sql=connection.createStatement()) {
-            sql.execute("INSERT INTO profiles(id,email,full_name,role) VALUES ('"+Hm2IntegrationTest.COORD+"','coordinator@example.com','Test coordinator','COORDINATOR')");
-            sql.execute("INSERT INTO campaigns(id,code,title,location,start_date,end_date,created_by) VALUES ('"+Hm2IntegrationTest.A+"','A','Campaign A','Test','2026-01-01','2026-12-31','"+Hm1IntegrationTest.ADMIN+"'),('"+Hm2IntegrationTest.B+"','B','Campaign B','Test','2026-01-01','2026-12-31','"+Hm1IntegrationTest.ADMIN+"')");
+            sql.execute("INSERT INTO profiles(id,email,full_name,role,status) VALUES ('"+Hm2IntegrationTest.COORD+"','coordinator@example.com','Test coordinator','COORDINATOR','ACTIVE') ON CONFLICT(id) DO UPDATE SET role=excluded.role,status='ACTIVE'");
+            sql.execute("INSERT INTO campaigns(id,code,title,location,start_date,end_date,created_by) VALUES ('"+Hm2IntegrationTest.A+"','A','Campaign A','Test','2026-01-01','2026-12-31','"+Hm1IntegrationTest.ADMIN+"'),('"+Hm2IntegrationTest.B+"','B','Campaign B','Test','2026-01-01','2026-12-31','"+Hm1IntegrationTest.ADMIN+"') ON CONFLICT(id) DO NOTHING");
         }
         var identities=Map.of("user@example.com",Hm1IntegrationTest.USER,"admin@example.com",Hm1IntegrationTest.ADMIN,"coordinator@example.com",Hm2IntegrationTest.COORD);
         Hm1IntegrationTest.jwks.createContext("/auth/v1/token",exchange->{
