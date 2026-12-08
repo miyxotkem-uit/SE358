@@ -1,33 +1,101 @@
 package vn.edu.uit.se358.summercampaign;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.uit.se358.summercampaign.repository.ParticipationRepository;
+import vn.edu.uit.se358.summercampaign.service.ParticipationService;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import vn.edu.uit.se358.summercampaign.service.ParticipationService;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Integration Test kết nối trực tiếp với Database thật (Supabase / PostgreSQL).
- * Dùng để kiểm tra kết nối, Flyway migrations và các query SQL thực tế.
+ * Integration Test tự chủ trên PostgreSQL nhúng (EmbeddedPostgres) dùng schema & migration thật.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 public class PublicCampaignIntegrationTest {
+    private static final UUID PUBLISHED_CAMPAIGN = UUID.fromString("07a7753e-2e67-4aa4-8289-e5bf88959097");
+    private static final UUID DRAFT_CAMPAIGN = UUID.fromString("c0000000-0000-0000-0000-000000000003");
+    private static final UUID OPEN_SHIFT = UUID.fromString("3bf75d6a-44f8-4815-8766-eced4b668e68");
+    private static final UUID ACTIVITY_ID = UUID.fromString("d3000000-0000-0000-0000-000000000001");
+    private static final UUID PUBLIC_VOLUNTEER = UUID.fromString("a3000000-0000-0000-0000-000000000001");
 
-    @Autowired
-    private MockMvc mockMvc;
+    @Autowired private MockMvc mockMvc;
+    @Autowired private ParticipationRepository participationRepo;
+    @Autowired private ParticipationService participationService;
+    @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private TransactionTemplate tx;
+    @Autowired private ObjectMapper json;
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) throws Exception {
+        Hm1IntegrationTest.properties(registry);
+    }
+
+    @AfterAll
+    static void close() throws Exception {
+        Hm1IntegrationTest.stop();
+    }
+
+    @BeforeEach
+    void resetAndSeed() {
+        tx.executeWithoutResult(status -> {
+            jdbcTemplate.execute("SET LOCAL session_replication_role = replica");
+            try {
+                jdbcTemplate.execute("TRUNCATE audit_logs, request_records, report_snapshots, attendances, registrations, shifts, activities, coordinator_assignments, campaigns CASCADE");
+                jdbcTemplate.update("UPDATE profiles SET role='PRIMARY_COORDINATOR', status='ACTIVE' WHERE id=?", Hm1IntegrationTest.ADMIN);
+                jdbcTemplate.update("UPDATE profiles SET role='VOLUNTEER', status='ACTIVE' WHERE id=?", Hm1IntegrationTest.USER);
+                jdbcTemplate.update("""
+                    INSERT INTO profiles (id, email, full_name, role, status)
+                    VALUES (?, 'vol.public@example.com', 'Tình nguyện viên thử nghiệm', 'VOLUNTEER', 'ACTIVE')
+                    ON CONFLICT (id) DO UPDATE SET role='VOLUNTEER', status='ACTIVE'
+                    """, PUBLIC_VOLUNTEER);
+                jdbcTemplate.update("""
+                    INSERT INTO campaigns (id, code, title, description, location, start_date, end_date, status, created_by)
+                    VALUES (?, 'BT-PUB-01', 'Mùa Hè Xanh Bến Tre', 'Chiến dịch công khai kiểm thử', 'Bến Tre', CURRENT_DATE - 5, CURRENT_DATE + 30, 'PUBLISHED', ?),
+                           (?, 'DRAFT-01', 'Chiến dịch nháp', 'Chưa công bố', 'Cần Giờ', CURRENT_DATE + 1, CURRENT_DATE + 15, 'DRAFT', ?)
+                    """, PUBLISHED_CAMPAIGN, Hm1IntegrationTest.ADMIN, DRAFT_CAMPAIGN, Hm1IntegrationTest.ADMIN);
+                jdbcTemplate.update("INSERT INTO activities (id, campaign_id, name, description) VALUES (?, ?, 'Trồng cây xanh', 'Hoạt động môi trường')",
+                    ACTIVITY_ID, PUBLISHED_CAMPAIGN);
+                jdbcTemplate.update("""
+                    INSERT INTO shifts (id, campaign_id, activity_id, name, location, start_time, end_time,
+                                        registration_open_at, registration_close_at, transfer_cancel_deadline, capacity, status)
+                    VALUES (?, ?, ?, 'Ca sáng Bến Tre', 'Bến Tre',
+                            clock_timestamp() + interval '5 days',
+                            clock_timestamp() + interval '5 days' + interval '4 hours',
+                            clock_timestamp() - interval '2 days',
+                            clock_timestamp() + interval '4 days',
+                            clock_timestamp() + interval '4 days',
+                            10, 'SCHEDULED')
+                    """, OPEN_SHIFT, PUBLISHED_CAMPAIGN, ACTIVITY_ID);
+            } finally {
+                jdbcTemplate.execute("SET LOCAL session_replication_role = origin");
+            }
+        });
+    }
 
     @Test
     @DisplayName("AC01, AC04: Khách vãng lai xem danh sách công khai có phân trang và serverTime")
@@ -40,7 +108,8 @@ public class PublicCampaignIntegrationTest {
             .andExpect(jsonPath("$.page").value(1))
             .andExpect(jsonPath("$.pageSize").value(10))
             .andExpect(jsonPath("$.serverTime").isNotEmpty())
-            .andExpect(jsonPath("$.items").isArray());
+            .andExpect(jsonPath("$.items").isArray())
+            .andExpect(jsonPath("$.items[0].id").value(PUBLISHED_CAMPAIGN.toString()));
     }
 
     @Test
@@ -52,7 +121,8 @@ public class PublicCampaignIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.serverTime").isNotEmpty())
-            .andExpect(jsonPath("$.items").isArray());
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(PUBLISHED_CAMPAIGN.toString()));
     }
 
     @Test
@@ -86,12 +156,10 @@ public class PublicCampaignIntegrationTest {
     @Test
     @DisplayName("AC03: Chặn chiến dịch DRAFT hoặc ID không tồn tại (HTTP 404)")
     void testDraftOrNonExistentCampaign_Returns404() throws Exception {
-        // ID chiến dịch DRAFT mẫu: c0000000-0000-0000-0000-000000000003
-        mockMvc.perform(get("/api/v1/public/campaigns/c0000000-0000-0000-0000-000000000003"))
+        mockMvc.perform(get("/api/v1/public/campaigns/" + DRAFT_CAMPAIGN))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.error").value("NOT_FOUND"));
 
-        // ID không tồn tại
         mockMvc.perform(get("/api/v1/public/campaigns/00000000-0000-0000-0000-000000000000"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.error").value("NOT_FOUND"));
@@ -100,26 +168,21 @@ public class PublicCampaignIntegrationTest {
     @Test
     @DisplayName("AC02: Xem chi tiết chiến dịch PUBLISHED hợp lệ kèm danh sách ca và availability")
     void testPublicCampaignDetail_Success() throws Exception {
-        // Lấy danh sách chiến dịch public hiện có
         String response = mockMvc.perform(get("/api/v1/public/campaigns?page=1&size=1"))
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
 
-        com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response);
-        com.fasterxml.jackson.databind.JsonNode items = root.get("items");
+        JsonNode items = json.readTree(response).get("items");
+        assertTrue(items != null && items.isArray() && items.size() > 0);
 
-        if (items != null && items.isArray() && items.size() > 0) {
-            String campaignId = items.get(0).get("id").asText();
-            mockMvc.perform(get("/api/v1/public/campaigns/" + campaignId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.campaign.id").value(campaignId))
-                .andExpect(jsonPath("$.campaign.status").isNotEmpty())
-                .andExpect(jsonPath("$.shifts").isArray())
-                .andExpect(jsonPath("$.activities").isArray())
-                .andExpect(jsonPath("$.serverTime").isNotEmpty());
-        } else {
-            System.out.println(">>> [INFO] Database Supabase chưa có record PUBLISHED nào để test chi tiết.");
-        }
+        String campaignId = items.get(0).get("id").asText();
+        mockMvc.perform(get("/api/v1/public/campaigns/" + campaignId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.campaign.id").value(campaignId))
+            .andExpect(jsonPath("$.campaign.status").value("OPEN"))
+            .andExpect(jsonPath("$.shifts.length()").value(1))
+            .andExpect(jsonPath("$.activities.length()").value(1))
+            .andExpect(jsonPath("$.serverTime").isNotEmpty());
     }
 
     @Test
@@ -131,37 +194,22 @@ public class PublicCampaignIntegrationTest {
         OffsetDateTime openAt = OffsetDateTime.parse("2026-07-01T00:00:00+07:00");
         OffsetDateTime closeAt = OffsetDateTime.parse("2026-07-19T23:59:59+07:00");
 
-        // 1. Ca bị hủy
         assertEquals("CANCELLED", ParticipationService.computeAvailability(
             "CANCELLED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, now));
-
-        // 2. Ca đã hoàn thành
         assertEquals("COMPLETED", ParticipationService.computeAvailability(
             "COMPLETED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, now));
-
-        // 3. Thời điểm hiện tại đã sau giờ kết thúc ca -> COMPLETED
         assertEquals("COMPLETED", ParticipationService.computeAvailability(
             "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, end.plusHours(1)));
-
-        // 4. Chiến dịch chưa mở hoặc đã đóng
         assertEquals("CAMPAIGN_CLOSED", ParticipationService.computeAvailability(
             "SCHEDULED", "CLOSED", start, end, openAt, closeAt, 10, 0, now));
         assertEquals("CAMPAIGN_CLOSED", ParticipationService.computeAvailability(
             "SCHEDULED", "DRAFT", start, end, openAt, closeAt, 10, 0, now));
-
-        // 5. Ca chưa đến giờ mở đăng ký
         assertEquals("NOT_OPEN", ParticipationService.computeAvailability(
             "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, openAt.minusDays(1)));
-
-        // 6. Ca đã hết hạn đăng ký
         assertEquals("CLOSED", ParticipationService.computeAvailability(
             "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 0, closeAt.plusHours(1)));
-
-        // 7. Ca đã đầy chỗ
         assertEquals("FULL", ParticipationService.computeAvailability(
             "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 10, now));
-
-        // 8. Ca còn chỗ và trong thời gian đăng ký hợp lệ
         assertEquals("AVAILABLE", ParticipationService.computeAvailability(
             "SCHEDULED", "PUBLISHED", start, end, openAt, closeAt, 10, 5, now));
     }
@@ -169,29 +217,13 @@ public class PublicCampaignIntegrationTest {
     @Test
     @DisplayName("F04 / AC01: Snapshot ca hợp lệ trả về 200 OK kèm đầy đủ thông tin và timestamp có offset")
     void testShiftRegistrationSnapshot_RealShift_Returns200() throws Exception {
-        String response = mockMvc.perform(get("/api/v1/public/campaigns?page=1&size=5"))
+        mockMvc.perform(get("/api/v1/public/campaigns/" + PUBLISHED_CAMPAIGN + "/shifts/" + OPEN_SHIFT + "/registration"))
             .andExpect(status().isOk())
-            .andReturn().getResponse().getContentAsString();
-
-        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
-        com.fasterxml.jackson.databind.JsonNode items = mapper.readTree(response).get("items");
-        if (items != null && items.isArray() && items.size() > 0) {
-            String campaignId = items.get(0).get("id").asText();
-            String detailRes = mockMvc.perform(get("/api/v1/public/campaigns/" + campaignId))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-            com.fasterxml.jackson.databind.JsonNode shifts = mapper.readTree(detailRes).get("shifts");
-            if (shifts != null && shifts.isArray() && shifts.size() > 0) {
-                String shiftId = shifts.get(0).get("id").asText();
-                mockMvc.perform(get("/api/v1/public/campaigns/" + campaignId + "/shifts/" + shiftId + "/registration"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.id").value(shiftId))
-                    .andExpect(jsonPath("$.campaignId").value(campaignId))
-                    .andExpect(jsonPath("$.availability").isNotEmpty())
-                    .andExpect(jsonPath("$.startTime").isNotEmpty())
-                    .andExpect(jsonPath("$.asOf").isNotEmpty());
-            }
-        }
+            .andExpect(jsonPath("$.id").value(OPEN_SHIFT.toString()))
+            .andExpect(jsonPath("$.campaignId").value(PUBLISHED_CAMPAIGN.toString()))
+            .andExpect(jsonPath("$.availability").value("AVAILABLE"))
+            .andExpect(jsonPath("$.startTime").isNotEmpty())
+            .andExpect(jsonPath("$.asOf").isNotEmpty());
     }
 
     @Test
@@ -216,15 +248,6 @@ public class PublicCampaignIntegrationTest {
             .andExpect(jsonPath("$.error").value("UNAUTHENTICATED"));
     }
 
-    @Autowired
-    private vn.edu.uit.se358.summercampaign.repository.ParticipationRepository participationRepo;
-
-    @Autowired
-    private ParticipationService participationService;
-
-    @Autowired
-    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
-
     @Test
     @DisplayName("F04 / AC03: Kiểm tra trùng lịch với excludeShiftId = null không gây lỗi SQL")
     void testHasScheduleConflict_NullExcludeShiftId_Success() {
@@ -238,25 +261,13 @@ public class PublicCampaignIntegrationTest {
     }
 
     @Test
-    @org.springframework.transaction.annotation.Transactional
-    @org.springframework.test.annotation.Rollback
+    @Transactional
+    @Rollback
     @DisplayName("F04 / AC01: Kiểm tra luồng registerShift thực tế (tự động rollback sau test)")
     void testRegisterShift_RealDbWithRollback_Success() {
-        var profiles = jdbcTemplate.queryForList("SELECT id, email, role, status FROM profiles");
-        System.out.println(">>> [DEBUG] Profiles in DB: " + profiles);
-        var requests = jdbcTemplate.queryForList("SELECT actor_id, request_key, action_type, response_status, response_body::text FROM request_records ORDER BY created_at DESC LIMIT 5");
-        System.out.println(">>> [DEBUG] Recent request_records in DB: " + requests);
-
-        var volunteer = profiles.stream()
-            .filter(p -> "VOLUNTEER".equals(p.get("role")) && "ACTIVE".equals(p.get("status")))
-            .findFirst();
-        if (volunteer.isPresent()) {
-            UUID userId = (UUID) volunteer.get().get("id");
-            UUID campaignId = UUID.fromString("07a7753e-2e67-4aa4-8289-e5bf88959097");
-            UUID shiftId = UUID.fromString("3bf75d6a-44f8-4815-8766-eced4b668e68");
-            var outcome = participationService.registerShift(userId, campaignId, shiftId, "test-idem-" + UUID.randomUUID());
-            System.out.println(">>> [DEBUG] registerShift outcome: " + outcome);
-        }
+        var outcome = participationService.registerShift(
+            PUBLIC_VOLUNTEER, PUBLISHED_CAMPAIGN, OPEN_SHIFT, "test-idem-" + UUID.randomUUID());
+        assertEquals("confirmed", outcome.get("status"));
     }
 
     @Test
