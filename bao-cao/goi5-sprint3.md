@@ -48,7 +48,7 @@ Nguồn: [kiểm Gói 5 #47984893843](https://github.com/uit-se358-2026-hk1/se35
 
 AC gồm [#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) 2,20 giờ, [#77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) 1,50 giờ và A xác nhận thêm 1,00 giờ AC04 chưa trùng. Token hai PR, Supabase, Azure/API trong kỳ ghi nhận 0 đ; Render là dự toán, không cộng AC. [A xác nhận](https://github.com/uit-se358-2026-hk1/se358-N02/pull/72#issuecomment-7490652077) · [E xác nhận phí](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593).
 
-#12 do E đóng sau merge, chưa có B nghiệm thu nên EV vẫn 0. **Minh họa AC04 theo giả định của A:** nếu sáu AC của #13 có trọng số bằng nhau, riêng AC04 tương ứng EV = 600.000/6 = 100.000 đ, SPI ≈ 0,06, CPI ≈ 0,14. Nhóm chưa chốt trọng số; đây không phải EV ghi nhận. EVM chính vẫn theo 0/100, không cộng #75 ngoài phạm vi.
+E đóng #12 sau merge. EV vẫn chờ B nghiệm thu. **Minh họa của A:** nếu sáu AC của #13 có trọng số bằng nhau, AC04 cho EV 100.000 đ, SPI 0,06 và CPI 0,14. Nhóm chưa duyệt trọng số này.
 
 ## Trả lời Báo cáo review chéo
 
