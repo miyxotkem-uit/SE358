@@ -99,28 +99,35 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 
 ### Kiểm thử
 
-- **Backend (`src/be`):** chạy `npm run test:be` (gọi `mvn -B test` tại `src/be` qua `tools/maven.mjs`; yêu cầu JDK 21+ và Maven 3.9+ trên máy chủ hoặc `MAVEN_HOME`). Các bài kiểm thử tích hợp dùng PostgreSQL nhúng (`io.zonky.test:embedded-postgres`), không kết nối Supabase cloud. Schema mặc định là `../../database/schema.sql` (tính từ `src/be`); có thể ghi đè bằng `-Dtest.schema=<đường dẫn>` (đường dẫn tính tương đối từ `src/be`). Cờ `-Dtest.supabaseSchema=true` tạo thêm các role kiểu Supabase và `auth.users` trên cùng PostgreSQL nhúng; các lớp `PublicCampaignAggregateIntegrationTest` và `RegistrationRaceIntegrationTest` sẽ bị bỏ qua (`Assumptions`) nếu không bật cờ này. Lệnh chạy từ gốc kho (theo `log-tac-tu/PR-50.md`):
-  ```bash
-  mvn -f src/be/pom.xml -B test -Dtest.supabaseSchema=true -Dcommons-lang3.version=3.18.0
-  ```
-  *(Lưu ý theo `log-tac-tu/PR-50.md`: trên `main`, mọi test BE đều lỗi `NoSuchMethodError` do `embedded-postgres` kéo `commons-compress` 1.28 nếu không truyền `-Dcommons-lang3.version=3.18.0`; ngoài ra `PR-50` ghi nhận `PublicCampaignIntegrationTest` có `13` lỗi nạp context cũng lỗi trên `main`.)*
-- **Frontend đơn vị:**
-  ```bash
-  npm --prefix src/fe test
-  npm --prefix src/fe run lint
-  npm --prefix src/fe run test:types
-  npm run fe:build
-  ```
-- **Frontend E2E (Playwright):** `src/fe/playwright.config.ts` dùng trình duyệt `chromium`, khởi động Vite tại `127.0.0.1:5188` với chế độ auth mock (có thể trỏ tới máy chủ ngoài qua biến `PLAYWRIGHT_BASE_URL`):
-  ```bash
-  cd src/fe && npx playwright install chromium
-  npm run test:e2e
-  ```
+**Yêu cầu môi trường thử (chạy tự động không cần bật Docker hay PostgreSQL ngoài):**
 
-### Một lệnh chạy toàn bộ kiểm thử
+- Java 21 (JDK 21+; nếu máy Windows chưa cài Maven và chạy dự phòng qua `src/be/mvnw.cmd` thì cần đặt biến môi trường `JAVA_HOME` trỏ tới JDK 21) và Node.js 20.19+ / 22.12+.
+- Cài phụ thuộc giao diện và trình duyệt kiểm thử (chạy một lần):
 
-Chờ #12 (N02-D).
+```bash
+npm --prefix src/fe ci
+npx --prefix src/fe playwright install chromium
+```
 
+**Lệnh kiểm thử một bước tại gốc kho:**
+
+- `npm test` — chạy tuần tự 3 tầng bắt buộc (`node tools/test-all.mjs`) và in số `đạt / hỏng / bỏ qua`, thời gian, thông tin môi trường:
+  1. **Backend PostgreSQL (`EmbeddedPostgres` + Flyway `V1–V10` + `supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
+  2. **Frontend Unit/Types/Lint:** `tsc` (`test:types`), `eslint` (`lint`) và `node --test`.
+  3. **Browser Auth/Quyền (`AC05`):** khởi chạy `Hm1BrowserBridge` (cầu nối loopback Supabase PKCE/JWKS + API Java) và chạy Chromium thật với `playwright.provider.config.ts`.
+- Bộ Playwright E2E giao diện mock (`npm --prefix src/fe run test:e2e`) được tách khỏi `npm test` do 5 tệp spec mock cũ từ Sprint 0–1 trên `main` còn hỏng sẵn (lệch placeholder/chiều cao header/`HM2_PREVIEW=1`), xem phân tích chi tiết tại [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md).
+
+**Kết quả thực chứng trên nhánh ứng viên (`test/hm11-hoi-quy`):**
+
+| Bộ kiểm thử | Lệnh chạy | Kết quả | Thời gian | Ghi chú |
+|---|---|---|---|---|
+| Backend PostgreSQL | `npm test` (tầng 1) | 93 đạt, 0 hỏng, 0 bỏ qua | 176.7s | 13 suites (`Hm11RegressionIntegrationTest`, `RegistrationRaceIntegrationTest`, `Hm8ParticipationTest`, `Hm9AttendanceIntegrationTest`, `Hm10ReportIntegrationTest`, ...) |
+| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 123 đạt, 0 hỏng, 0 bỏ qua | 15.7s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 40.5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
+| Playwright E2E (UI mock) | `npm --prefix src/fe run test:e2e` (chạy rời) | 180 đạt, 66 hỏng, 0 bỏ qua | 1111.0s | 180 ca màn hình thật đạt; 66 ca hỏng thuộc 5 spec mock cũ từ Sprint 0–1 trên `main` — xem [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md) |
+### Ghi nhận kiểm thử lịch sử
+
+Trước khi tích hợp hồi quy HM11 từ main, hướng dẫn của nhánh bàn giao ghi `test:be` dùng PostgreSQL nhúng với schema `database/schema.sql`, tùy chọn `test.supabaseSchema=true`, cùng các lệnh FE riêng lẻ. Log PR #50 từng ghi lỗi `NoSuchMethodError` nếu thiếu `-Dcommons-lang3.version=3.18.0` và 13 lỗi nạp context của `PublicCampaignIntegrationTest`. Đây là ghi nhận lịch sử, không thay thế hướng dẫn `npm test` và kết quả hồi quy mới ở trên. Mục “Một lệnh chạy toàn bộ kiểm thử” trước đây chờ #12; phần hiện hành ở trên đã cung cấp lệnh. Nguồn chi tiết: [log PR #50](log-tac-tu/PR-50.md).
 ### Thử trên máy sạch
 
 | Ngày | Commit | Mã người thử | Thời gian | Phản hồi |
@@ -133,6 +140,7 @@ Chờ #12 (N02-D).
 - [Hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) — địa chỉ hệ thống, phân quyền theo vai trò, xử lý sự cố, giới hạn, rủi ro thư viện, khung chi phí/backup-restore và đối chiếu mức tối thiểu môn học với MVP 7 tính năng.
 - [Phiếu thử AC01–AC02](docs/ban-giao/phieu-thu-ac01-ac02.md) — cách tổ chức buổi thử máy sạch và đo tác vụ điều phối dưới 3 phút, cách ghi kết quả.
 - [Backlog còn lại (Gói 6)](docs/ban-giao/backlog-con-lai.md) — các hạng mục mở và tồn đọng thực tế sau bàn giao.
+
 
 ## Quy trình của kho (Kho mẫu SE358)
 

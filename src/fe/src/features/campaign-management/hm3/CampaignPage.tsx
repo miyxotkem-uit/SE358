@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Pencil, Save } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,11 +9,13 @@ import { ResourceState } from "@/components/shared/ResourceState";
 import { formatDate, formatTime } from "@/lib/datetime";
 import { campaignClosePath, campaignManagePath } from "@/routes/paths";
 import type { Hm4Snapshot } from "../hm4/contracts";
-import type {
-  CampaignDraft,
-  Hm3Dependencies,
-  ManagedCampaign,
+import {
+  CAMPAIGN_IMAGE_TYPES,
+  type CampaignDraft,
+  type Hm3Dependencies,
+  type ManagedCampaign,
 } from "./contracts";
+import { imageProblem, persistCampaignImage } from "./campaign-image";
 import {
   buildCampaignWorkflow,
   dateLabel,
@@ -255,6 +257,14 @@ function ExistingCampaign({
     </div>
   );
 }
+function readDataUrl(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Không đọc được tệp ảnh."));
+    reader.readAsDataURL(file);
+  });
+}
 function CampaignEditor({
   campaign,
   dependencies,
@@ -286,20 +296,59 @@ function CampaignEditor({
       };
   const [draft, setDraft] = useState(initial);
   const [image, setImage] = useState<File | null>(null);
+  const [currentImage, setCurrentImage] = useState<string | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
+  const [imageError, setImageError] = useState("");
+  const imageFailure = useRef("");
   const [validation, setValidation] = useState<Record<string, string>>({});
   const [reloadOpen, setReloadOpen] = useState(false);
-  const dirty = JSON.stringify(initial) !== JSON.stringify(draft) || !!image;
+  const dirty =
+    JSON.stringify(initial) !== JSON.stringify(draft) || !!image || removeImage;
+  const imageKey = campaign?.imageUpdatedAt ? campaign.id : null;
+  useEffect(() => {
+    if (!imageKey) return;
+    const controller = new AbortController();
+    dependencies.service
+      .campaignImage(imageKey, controller.signal)
+      .then(setCurrentImage)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setImageError("Chưa tải được ảnh hiện tại.");
+      });
+    return () => controller.abort();
+  }, [dependencies.service, imageKey]);
+  const pickImage = (file: File | null) => {
+    const problem = file ? imageProblem(file) : "";
+    if (problem) {
+      setImage(null);
+      setImageError(problem);
+      return;
+    }
+    setImageError("");
+    setImage(file);
+  };
+  /** Ảnh lưu sau khi thông tin đã lưu; lỗi ảnh không làm mất phần thông tin đã lưu. */
+  const saveImage = async (id: string) => {
+    imageFailure.current = await persistCampaignImage(
+      dependencies.service,
+      id,
+      { image, remove: removeImage },
+      readDataUrl,
+    );
+  };
   const command = useCommand(
     dependencies.service,
     (record) => {
       if (!("status" in record)) return;
-      const notice = draftSaveNotice(Boolean(campaign), record.status);
+      const notice =
+        draftSaveNotice(Boolean(campaign), record.status) + imageFailure.current;
       navigate(campaignManagePath(record.id), {
         replace: true,
         state: { from, notice },
       });
     },
     dirty,
+    (record) => saveImage(record.id),
   );
   const guard = command.guard;
   const errors = { ...command.fields, ...validation };
@@ -463,9 +512,13 @@ function CampaignEditor({
         <aside className="space-y-5 rounded-xl border bg-background p-5 sm:p-6">
           <h2 className="text-lg font-bold">Ảnh chiến dịch</h2>
           <ImagePicker
+            accept={CAMPAIGN_IMAGE_TYPES.join(",")}
+            currentImage={removeImage ? null : currentImage}
             selectedFile={image}
-            onFileChange={setImage}
+            onFileChange={pickImage}
+            onRemoveCurrentImage={() => setRemoveImage(true)}
             disabled={command.locked}
+            error={imageError}
           />
           <p className="text-sm text-muted-foreground">
             Ảnh không bắt buộc khi lưu nháp.

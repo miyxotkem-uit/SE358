@@ -39,6 +39,7 @@ interface RawPublicCampaign {
     cover?: PublicCampaign["images"]["cover"];
   };
   version?: number;
+  imageUpdatedAt?: string | null;
 }
 
 interface RawPublicActivity {
@@ -76,8 +77,16 @@ function isAbortError(err: unknown): boolean {
   return err instanceof Error && err.name === "AbortError";
 }
 
-function mapCampaign(raw: RawPublicCampaign): PublicCampaign {
-  const images = resolveImages(raw.code, String(raw.id));
+/** Ảnh điều phối viên đã lưu (HM12 AC02); ?v= đổi theo lần lưu để trình duyệt không giữ ảnh cũ. */
+function storedImages(raw: RawPublicCampaign, baseUrl: string): PublicCampaign["images"] | null {
+  if (!raw.imageUpdatedAt) return null;
+  const url = `${baseUrl}/public/campaigns/${encodeURIComponent(String(raw.id))}/image?v=${encodeURIComponent(raw.imageUpdatedAt)}`;
+  const image = { desktop: url, mobile: url, alt: raw.title };
+  return { home: image, listing: image, cover: image };
+}
+
+function mapCampaign(raw: RawPublicCampaign, baseUrl: string): PublicCampaign {
+  const images = storedImages(raw, baseUrl) ?? resolveImages(raw.code, String(raw.id));
   return {
     id: String(raw.id),
     title: raw.title,
@@ -109,7 +118,7 @@ export function createHttpCatalogService(baseUrl = API_BASE): CatalogService {
         }
         const data = await res.json();
         return {
-          featured: (data.items || []).map(mapCampaign),
+          featured: (data.items || []).map((raw: RawPublicCampaign) => mapCampaign(raw, baseUrl)),
           totalOpen: Number(data.totalItems) || 0,
           serverTime: data.serverTime || new Date().toISOString(),
         };
@@ -144,7 +153,7 @@ export function createHttpCatalogService(baseUrl = API_BASE): CatalogService {
 
         const data = await res.json();
         return {
-          items: (data.items || []).map(mapCampaign),
+          items: (data.items || []).map((raw: RawPublicCampaign) => mapCampaign(raw, baseUrl)),
           page: data.page || 1,
           pageSize: data.pageSize || 6,
           totalItems: data.totalItems || 0,
@@ -172,7 +181,7 @@ export function createHttpCatalogService(baseUrl = API_BASE): CatalogService {
 
         const data = await res.json();
         return {
-          campaign: mapCampaign(data.campaign),
+          campaign: mapCampaign(data.campaign, baseUrl),
           tagline: data.tagline || null,
           story: data.story || null,
           audience: data.audience || null,

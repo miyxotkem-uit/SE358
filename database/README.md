@@ -21,7 +21,13 @@ Từ thư mục gốc của kho, bật **Docker Desktop** và chạy:
 docker compose up -d --build
 ```
 
-Container `summer-campaign-postgres` (cổng máy `5436`) sẽ tự động chạy `schema.sql` và `mock_data.sql` trong lần khởi tạo volume đầu tiên, đồng thời container `summer-campaign-backend` (cổng `8080`) kiểm chứng schema qua Flyway.
+Trong lần khởi tạo volume đầu tiên, container `summer-campaign-postgres` (cổng máy `5436`) tự động chạy theo thứ tự:
+
+1. [`local/00_supabase_stub.sql`](local/00_supabase_stub.sql): giả lập các role và bảng `auth.users` mà Supabase có sẵn.
+2. [`schema.sql`](schema.sql).
+3. [`local/02_seed_mock_data.sql`](local/02_seed_mock_data.sql): nạp [`mock_data.sql`](mock_data.sql) khi tạm tắt trigger, vì các ca mẫu đã qua hạn đăng ký.
+
+Hai tệp trong `local/` chỉ dùng cho Docker cục bộ, không chạy trên Supabase. Backend (cổng `8080`) không tự chạy migration (`flyway.enabled: false`).
 
 Nếu cần xoá dữ liệu volume cũ để nạp lại từ đầu:
 

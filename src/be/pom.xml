@@ -16,6 +16,9 @@
 
     <properties>
         <java.version>21</java.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
+        <test.supabaseSchema>true</test.supabaseSchema>
+        <net.bytebuddy.experimental>true</net.bytebuddy.experimental>
     </properties>
 
     <dependencies>
@@ -23,6 +26,12 @@
             <groupId>io.zonky.test</groupId>
             <artifactId>embedded-postgres</artifactId>
             <version>2.2.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>${commons-lang3.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -74,9 +83,27 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <test.supabaseSchema>${test.supabaseSchema}</test.supabaseSchema>
+                        <net.bytebuddy.experimental>${net.bytebuddy.experimental}</net.bytebuddy.experimental>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
+                <configuration>
+                    <systemProperties>
+                        <systemProperty>
+                            <key>test.supabaseSchema</key>
+                            <value>${test.supabaseSchema}</value>
+                        </systemProperty>
+                    </systemProperties>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

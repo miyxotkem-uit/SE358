@@ -28,6 +28,8 @@ export interface ManagedCampaign extends CampaignDraft {
     deadlineAt: string | null;
     reason: string | null;
   };
+  /** Thời điểm lưu ảnh gần nhất; null khi chiến dịch chưa có ảnh. */
+  imageUpdatedAt?: string | null;
 }
 export interface ActivityDraft {
   name: string;
@@ -74,7 +76,15 @@ export interface Hm3Service {
     command: CommandIdentity<SaveActivity>,
   ) => Promise<CommandOutcome<SavedRecord>>;
   check: (key: string) => Promise<CommandOutcome<SavedRecord>>;
+  /** HM12 AC02: ảnh lưu riêng sau khi lưu thông tin; trả data URL hoặc null nếu chưa có ảnh. */
+  campaignImage: (id: string, signal: AbortSignal) => Promise<string | null>;
+  saveCampaignImage: (id: string, dataUrl: string) => Promise<void>;
+  removeCampaignImage: (id: string) => Promise<void>;
 }
+
+/** Giới hạn khớp backend (CoordinatorCampaignController.decodeImage). */
+export const CAMPAIGN_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const CAMPAIGN_IMAGE_MAX_BYTES = 1024 * 1024;
 export interface Hm3Dependencies {
   service: Hm3Service;
   listTitle?: "Chiến dịch được giao" | "Chiến dịch quản lý";

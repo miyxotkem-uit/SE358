@@ -38,6 +38,8 @@ export function createHm3Demo(options: {
     { owner: string; payload: string; outcome: CommandOutcome<SavedRecord> }
   >();
   const grants = new Map<string, Set<string>>();
+  // Ảnh demo chỉ nằm trong bộ nhớ phiên, giống phần dữ liệu mock còn lại.
+  const images = new Map<string, string>();
   let readFailure = false;
   let nextFault: DemoFault | null = null;
   const pause = () =>
@@ -61,6 +63,12 @@ export function createHm3Demo(options: {
     const campaign = data.campaigns.find((row) => row.id === id);
     if (!campaign)
       throw new Hm3Error("NOT_FOUND", "Không tìm thấy chiến dịch.");
+    return campaign;
+  };
+  const writableImage = (id: string) => {
+    const campaign = readCampaign(id);
+    if (access().readOnly || !campaign.canEdit)
+      throw new Hm3Error("FORBIDDEN", "Bạn không có quyền lưu chiến dịch này.");
     return campaign;
   };
   const view = (row: ManagedCampaign): ManagedCampaign => {
@@ -322,6 +330,23 @@ export function createHm3Demo(options: {
           return activity;
         },
       ),
+    campaignImage: (id, signal) =>
+      read(signal, () => {
+        readCampaign(id);
+        return images.get(id) ?? null;
+      }),
+    saveCampaignImage: async (id, dataUrl) => {
+      await pause();
+      writableImage(id).imageUpdatedAt = options.clock.now();
+      images.set(id, dataUrl);
+      options.onMutate?.(id, data);
+    },
+    removeCampaignImage: async (id) => {
+      await pause();
+      writableImage(id).imageUpdatedAt = null;
+      images.delete(id);
+      options.onMutate?.(id, data);
+    },
     check: async (key) => {
       const owner = access().principalKey;
       await pause();

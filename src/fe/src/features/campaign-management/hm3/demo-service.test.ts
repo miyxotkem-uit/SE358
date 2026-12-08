@@ -455,3 +455,31 @@ test("đồng bộ điều kiện công bố Bước 2–3 của HM3 với HM4 p
     "Còn thiếu · Mô tả và địa điểm đầy đủ",
   );
 });
+
+test("HM12 AC02: lưu ảnh demo cập nhật imageUpdatedAt, đọc lại được và xóa được", async () => {
+  const { service } = setup();
+  assert.equal(await service.campaignImage("tra-vinh", signal()), null);
+  await service.saveCampaignImage("tra-vinh", "data:image/png;base64,iVBORw0KGgo=");
+  assert.equal(
+    await service.campaignImage("tra-vinh", signal()),
+    "data:image/png;base64,iVBORw0KGgo=",
+  );
+  assert.equal((await service.campaign("tra-vinh", signal())).imageUpdatedAt, HM3_DEMO_NOW);
+  await service.removeCampaignImage("tra-vinh");
+  assert.equal(await service.campaignImage("tra-vinh", signal()), null);
+  assert.equal((await service.campaign("tra-vinh", signal())).imageUpdatedAt, null);
+});
+
+test("HM12 AC02: không lưu ảnh cho chiến dịch ngoài phân công hoặc khi chỉ được xem", async () => {
+  const { service, setAccess } = setup();
+  setAccess({ campaignIds: ["can-gio"] });
+  await assert.rejects(
+    service.saveCampaignImage("tra-vinh", "data:image/png;base64,iVBORw0KGgo="),
+    checkCode("FORBIDDEN"),
+  );
+  setAccess({ campaignIds: ["tra-vinh"], readOnly: true });
+  await assert.rejects(
+    service.saveCampaignImage("tra-vinh", "data:image/png;base64,iVBORw0KGgo="),
+    checkCode("FORBIDDEN"),
+  );
+});
