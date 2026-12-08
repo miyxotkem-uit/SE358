@@ -4,7 +4,7 @@ Nhóm `N02` · `ĐT-E3` Cổng thông tin cho chiến dịch tình nguyện mùa
 
 Theo phân công ngày 30/11, `N02-C` quản trị dự án, `N02-B` là chủ sản phẩm, `N02-A` phụ trách vận hành và chi phí, `N02-D` và `N02-E` phụ trách chất lượng.
 
-**Tiến độ cập nhật ngày 06/12/2026**
+**Tiến độ cập nhật ngày 08/12/2026**
 
 ## 1. Cam kết và thực tế
 
@@ -44,13 +44,13 @@ Sprint 2 đóng 8 hạng mục; Sprint 3 có một PR đủ điều kiện tính
 |---|---:|---|
 | PV | 1.800.000 đ | Cả hai hạng mục đã đến hạn kế hoạch. |
 | EV | 0 đ ghi nhận đến nay | Chưa tìm thấy kết luận của B nghiệm thu toàn bộ #12 hoặc #13. Cập nhật theo ngày nghiệm thu thực tế khi có bằng chứng. |
-| AC | 705.000 đ nhân công đã ghi nhận; tổng AC đang đối chiếu | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. N02-A xác nhận phí API và Azure trong kỳ đến 08/12 đều là 0 đ. Phí Render còn chờ đối chiếu. |
+| AC | 705.000 đ chi phí đã ghi nhận đến 08/12 | #68 ghi 2,20 giờ, #77 ghi 1,50 giờ; hai PR khai 0 đ token. Chi phí Supabase bằng 0 đ theo E. Backend dùng Azure. Phí Azure và API trong kỳ đều bằng 0 đ. Render Starter (7 USD/tháng) chỉ có trong dự toán Gói 2 nên được loại khỏi AC kỳ này. [Xác nhận của N02-A](https://github.com/uit-se358-2026-hk1/se358-N02/pull/72#issuecomment-7490652077). |
 | SPI | 0 | EV/PV = 0/1.800.000. |
 | CPI | 0 theo EV hiện ghi nhận | EV bằng 0, AC đã phát sinh dương. |
 
 Ngày 05/12 hai PR ghi 3,25 giờ. Đến 08/12, giờ làm lại của #68 tăng từ 0,25 lên 0,70 giờ. Ngày 08/12, N02-A xác nhận dành thêm 1,00 giờ cho #13 – AC04 (chuẩn bị, diễn tập và ghi biên bản backup/restore). Đã đối chiếu phạm vi #68 và #77 để tránh tính trùng. Nhân công ghi nhận là (2,20 + 1,50 + 1,00) × 150.000 = 705.000 đ. [Bằng chứng AC04 trên #74](https://github.com/uit-se358-2026-hk1/se358-N02/commit/8c86bf5d18790959fce629880d7cfdaba013215f) Đã có sản phẩm trung gian gồm diễn tập AC04 đạt trên năm bảng. SPI và CPI hiện phản ánh việc chưa ghi nhận nghiệm thu theo quy tắc 0/100. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) · [PR #77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) · [Xác nhận phí của E](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7486223593).
 
-**Kịch bản AC04 chờ review (08/12).** N02-A đề xuất để N02-C xem xét: nếu sáu tiêu chí của #13 có trọng số bằng nhau và ghi nhận riêng AC04 đã hoàn thành, phần giá trị tương ứng là 600.000 ÷ 6 = **100.000 đ**. Chỉ tính phần đã chứng minh này, với PV 1.800.000 đ và AC đã ghi nhận 705.000 đ, SPI ≈ **0,06**, CPI ≈ **0,14**. Bảng chính phía trên dùng quy tắc 0/100 theo toàn hạng mục. Nếu nhóm đổi cách đo, cần thống nhất trọng số và áp dụng cùng cơ sở cho cả PV và EV.
+**Minh họa AC04 (08/12).** N02-C giữ quy tắc 0/100 theo nghiệm thu toàn hạng mục cho bảng EVM chính thức. Theo giả định của N02-A, nếu sáu tiêu chí của #13 có trọng số bằng nhau và ghi nhận riêng AC04 đã hoàn thành, phần giá trị tương ứng là 600.000 ÷ 6 = **100.000 đ**. Chỉ tính phần đã chứng minh này, với PV 1.800.000 đ và AC đã ghi nhận 705.000 đ, SPI ≈ **0,06**, CPI ≈ **0,14**. Nhóm chưa thống nhất trọng số riêng cho từng tiêu chí. Theo quy tắc hiện hành, tại mốc 08/12, PV = 1.800.000 đ, EV = 0 đ, SPI = 0 và CPI = 0.
 
 ## Trả lời Báo cáo review chéo
 
@@ -60,4 +60,4 @@ N02 tiếp nhận cả ba phát hiện tại [báo cáo N03 trên kho N02](https
 2. **Truy vết nghiệm thu AC05.** N02-C bổ sung [kết quả cuối vào QĐ-03](../nhat-ky-quyet-dinh.md#qđ-03--xử-lý-sc-08-đợt-1). Lần đầu chưa chứng minh đạt. Lần hai ngày 25/11 đạt 01:50 với phiếu nội dung chuẩn bị sẵn, người thử tự thao tác đến công bố. [Biên bản lần hai](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7155719640) · [Kết luận của N02-B](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7157046357).
 3. **Đóng issue trước khi tích hợp.** N02-C đối chiếu giờ Việt Nam: [#11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/11) đóng 13:06 ngày 19/11, FE vào nhánh trung gian qua [#51](https://github.com/uit-se358-2026-hk1/se358-N02/pull/51) rồi vào main lúc 12:26 ngày 20/11 qua [#55](https://github.com/uit-se358-2026-hk1/se358-N02/pull/55). [#10](https://github.com/uit-se358-2026-hk1/se358-N02/issues/10) đóng 15:50 ngày 21/11, [#65](https://github.com/uit-se358-2026-hk1/se358-N02/pull/65) vào main lúc 21:06 ngày 27/11. Cycle time theo ngày đóng đánh giá thấp thời gian đến tích hợp của hai hạng mục; cả hai vẫn vào main trong Sprint 2 nên đối chiếu này không làm thay đổi số hạng mục hoàn tất cuối sprint. Với #12/#13, N02-B ghi người nghiệm thu, thời điểm, PR đã vào main và bằng chứng đạt AC trước khi đóng; N02-A đối chiếu các mốc khi tổng hợp chỉ số. C theo dõi tại [#71](https://github.com/uit-se358-2026-hk1/se358-N02/issues/71).
 
-Bản tiến độ ban đầu dựa trên phân công Gói 5 ngày 30/11 và `main` tại `bdf7113`. Sáu con số và EVM dùng mốc đo 05/12. Trạng thái #12, #13 và quyết định QĐ-05 được đối chiếu ngày 06/12.
+Bản tiến độ ban đầu dựa trên phân công Gói 5 ngày 30/11 và `main` tại `bdf7113`. Sáu con số và EVM dùng mốc đo 08/12. Trạng thái #12, #13 và quyết định QĐ-05 được đối chiếu ngày 06/12.
