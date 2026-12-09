@@ -18,8 +18,8 @@ Ghi người thử bằng **mã** (ví dụ `TN-01`, hoặc mã nhóm/thành vi�
 
 | # | Việc | Ai | Ghi chú |
 |---|---|---|---|
-| 0.1 | Chọn **môi trường AC02**: (a) chế độ mock trên máy người thử, hoặc (b) Supabase thật với tài khoản điều phối viên | Nhóm, N02-C | Hiện chưa có project Supabase (hồ sơ mục 1). Nếu chọn (a), ghi rõ "đo trên mock" trong nhật ký và nên hỏi giảng viên có chấp nhận không |
-| 0.2 | Chốt cách ghi **"sửa ảnh"**: hệ thống chỉ xem trước ảnh, chưa lưu (cẩm nang mục 3, backlog dòng 5) | Nhóm | Đề xuất ghi AC02 "đạt một phần" cho ý sửa ảnh, không ghi "đạt" trọn vẹn |
+| 0.1 | Chọn **môi trường AC02**: (a) chế độ mock trên máy người thử, hoặc (b) Supabase thật với tài khoản điều phối viên | Nhóm, N02-C | **Đã chốt (b):** buổi đo 04–05/12 chạy trên project Supabase phát triển của nhóm ([báo cáo đo AC02](../bao-cao-do-ac02-hm12.md)). Nếu đo lại trên mock, ghi rõ "đo trên mock" |
+| 0.2 | Cách ghi **"sửa ảnh"** | Nhóm | **Đã xong:** từ PR #77 ảnh được lưu thật vào CSDL (cẩm nang mục 3), nên ghi AC02 đủ ba việc |
 | 0.3 | README đã bỏ câu cũ "Tại mốc Sprint 0… trang khung tĩnh" và có mục "Dùng thử khu điều phối không cần Supabase (chế độ mock)" (03/12/2026). Đọc lại một lượt trước buổi thử | N02-E | Commit ứng viên phải chứa bản README này |
 | 0.4 | Chốt **commit ứng viên**: commit đầu nhánh PR #74 (hoặc `main` sau khi merge) tại thời điểm thử | N02-E | Ghi 7 ký tự đầu SHA vào cả hai bảng |
 | 0.5 | Hẹn người thử và người bấm giờ, chọn máy | N02-E | Máy mượn hoặc máy ảo; xem điều kiện máy sạch ở mục 1.1 |
@@ -101,8 +101,8 @@ Dữ liệu mock nằm trong bộ nhớ trình duyệt; tải lại trang có th
 
 - **T_start:** người thử bấm vào ô tìm hoặc thẻ chiến dịch đầu tiên trên trang `/dieu-phoi/chien-dich`.
 - **Thao tác trong thời gian đo** (theo cẩm nang):
-  1. Mở chiến dịch Trà Vinh → **Chỉnh sửa thông tin** → sửa **Mô tả chiến dịch** (dán mẫu ở cẩm nang mục 5) → **Lưu thay đổi**.
-  2. Vào lại **Chỉnh sửa thông tin** → khối **Ảnh chiến dịch** → chọn tệp ảnh → thấy ảnh xem trước và dòng "Đã chọn: …" → **Hủy thay đổi** (ảnh không được lưu, xem mục 0.2).
+  1. Mở chiến dịch Trà Vinh → **Chỉnh sửa thông tin** → sửa **Mô tả chiến dịch** (dán mẫu ở cẩm nang mục 5).
+  2. Cùng màn hình, khối **Ảnh chiến dịch** → chọn tệp ảnh JPEG/PNG/WebP tối đa 1 MB → thấy ảnh xem trước và dòng "Đã chọn: …" → **Lưu thay đổi** (lưu cả mô tả và ảnh).
   3. Mở chiến dịch Cần Giờ → **Ca tình nguyện** → **Danh sách đăng ký** → chọn một ca → **Xuất .xlsx**.
 - **T_end:** trình duyệt tải xong tệp `dang-ky_<mã>_<thời điểm>.xlsx`.
 - **Đạt:** `T_end − T_start < 180 giây`, không sửa mã, không cần quyền quản trị nền tảng.
@@ -121,7 +121,7 @@ Tham khảo (không phải số nghiệm thu): ngày 03/12/2026 tác tử chạy
 | Mã người thử | Mã ở đầu phiếu |
 | Mã người bấm giờ | Mã thành viên N02, ví dụ `N02-B` |
 | Thời gian (giây) | `T_end − T_start` |
-| Đạt/Không | `Đạt` nếu < 180 giây. Ghi kèm: môi trường (mock hay Supabase) và "sửa ảnh: chỉ xem trước" |
+| Đạt/Không | `Đạt` nếu < 180 giây. Ghi kèm: môi trường (mock hay Supabase) và ảnh đã lưu hay chưa |
 
 Nên đo **2–3 lượt** (lượt đầu người thử còn lạ giao diện); ghi mọi lượt, lấy lượt đầu làm số chính vì sát với lần tiếp nhận thật.
 

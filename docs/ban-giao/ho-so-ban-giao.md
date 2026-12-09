@@ -68,7 +68,7 @@ Backend xác thực bằng JWT của Supabase Auth và luôn đối chiếu `rol
 1. **Ảnh chiến dịch (PR #77):** mỗi chiến dịch một ảnh, chỉ nhận JPEG/PNG/WebP tối đa 1 MB, lưu trong bảng `campaign_images` của CSDL. Ảnh công khai chỉ hiện khi chiến dịch đã công bố hoặc đã đóng, và được trình duyệt/bộ đệm giữ tối đa **1 giờ** (`Cache-Control: public, max-age=3600`): sau khi xóa hoặc thay ảnh, địa chỉ ảnh cũ có thể vẫn trả ảnh cũ trong khoảng đó; trang công khai dùng địa chỉ mới (`?v=<thời điểm lưu>`) nên hiện ảnh mới ngay.
 2. **Giới hạn xuất danh sách đăng ký (HM7):** `CoordinatorRegistrationsService.java` giới hạn tối đa `200` dòng mỗi lần truy vấn/xuất (`EXPORT_LIMIT = 200`); chiến dịch đông hơn 200 lượt phải lọc từng ca.
 3. **Cấu hình đổi cổng còn viết cứng một phần:** `docker-compose.yml` viết cứng `"8080:8080"`; `src/fe/vite.config.ts` viết cứng proxy `/api` tới `http://127.0.0.1:8080`; `src/fe/src/features/campaigns/services/http-catalog-service.ts` fallback về `http://localhost:8080/api/v1` khi `VITE_API_BASE_URL` trống.
-4. **Chế độ kiểm thử backend và hồi quy:** `PublicCampaignAggregateIntegrationTest` và `RegistrationRaceIntegrationTest` bị bỏ qua nếu thiếu `-Dtest.supabaseSchema=true`; trên `main` từng ghi nhận cần `-Dcommons-lang3.version=3.18.0` để tránh `NoSuchMethodError` và có 13 lỗi nạp context ở `PublicCampaignIntegrationTest` (`log-tac-tu/PR-50.md`). Hiện chưa có lệnh duy nhất chạy toàn bộ kiểm thử (chờ `#12`).
+4. **Chế độ kiểm thử backend và hồi quy:** `PublicCampaignAggregateIntegrationTest` và `RegistrationRaceIntegrationTest` bị bỏ qua nếu thiếu `-Dtest.supabaseSchema=true`; trên `main` từng ghi nhận cần `-Dcommons-lang3.version=3.18.0` để tránh `NoSuchMethodError` và có 13 lỗi nạp context ở `PublicCampaignIntegrationTest` (`log-tac-tu/PR-50.md`). Từ PR #68 (`#12`), `npm test` chạy một lệnh và đã gồm các cờ này; `PublicCampaignIntegrationTest` đạt 13/13 (README mục kiểm thử).
 5. **Thu hồi JWT và xóa dữ liệu dây chuyền:** thu hồi quyền/tạm khóa tài khoản có hiệu lực ở request API tiếp theo nhưng không tự hủy JWT đang còn hạn ở Supabase Auth; dữ liệu chiến dịch/ca/đăng ký dùng trạng thái hủy/thu hồi thay vì xóa dây chuyền (`database/DATABASE.md`).
 6. **Ngoài phạm vi ĐT-E3 (`bao-cao/goi2-ke-hoach.md`):** không bao gồm quyên góp/thanh toán trực tuyến, chứng nhận điện tử, danh sách chờ, điểm danh QR, SMS/email hàng loạt, ứng dụng di động, tuyển chọn nhiều vòng.
 
@@ -155,7 +155,7 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 | `#1` `HM0` | Khung dự án, cấu hình môi trường, CI | `CLOSED` | Sprint 1 | Khung FE/BE/Docker Compose hoạt động |
 | `#2` `HM1` | `F01` Đăng ký và đăng nhập | `CLOSED` | Sprint 1 | Supabase Auth + JWT + `/api/v1/me` |
 | `#3` `HM2` | `F01` Phân quyền tình nguyện viên và điều phối viên | `CLOSED` | Sprint 1 | `PRIMARY_COORDINATOR`, `COORDINATOR`, `VOLUNTEER`, lock `35801` |
-| `#4` `HM3` | `F02` Quản lý chiến dịch và hoạt động | `CLOSED` | Sprint 1 | Kèm `#42` sửa trải nghiệm F02 (`CLOSED`, Sprint 2); ảnh chỉ xem trước cục bộ |
+| `#4` `HM3` | `F02` Quản lý chiến dịch và hoạt động | `CLOSED` | Sprint 1 | Kèm `#42` sửa trải nghiệm F02 (`CLOSED`, Sprint 2); ảnh chiến dịch lưu thật từ PR #77 (`campaign_images`) |
 | `#5` `HM4` | `F02` Quản lý và công bố ca hoạt động | `CLOSED` | Sprint 1 | Kèm `#31` đưa màn quản lý ca qua API BE (`CLOSED`, Sprint 1) |
 | `#6` `HM5` | `F03` Tra cứu và lọc cơ hội tình nguyện | `CLOSED` | Sprint 1 | Công khai không cần đăng nhập |
 | `#7` `HM6` | `F04` Đăng ký ca và xác nhận chỗ an toàn | `CLOSED` | Sprint 1 | Kèm `#44` sửa lỗi 500 tranh chỗ cuối và `#57` kiểm lại AC02 (`CLOSED`) |
@@ -163,9 +163,9 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 | `#9` `HM8` | `F05` Xem lịch, đổi và hủy ca | `CLOSED` | Sprint 2 | Đổi/hủy trong transaction với `Idempotency-Key` |
 | `#10` `HM9` | `F06` Điểm danh, chốt và mở lại theo ca | `CLOSED` | Sprint 2 | Ghi, sửa có lý do, chốt và mở lại ca |
 | `#11` `HM10` | `F07` Tổng hợp, xuất và công bố số liệu chiến dịch | `CLOSED` | Sprint 2 | Snapshot `DRAFT`/`PUBLISHED`/`WITHDRAWN` + báo cáo công khai |
-| `#12` `HM11` | Hồi quy tích hợp F01–F07 và các tình huống cạnh tranh | `OPEN` | Sprint 3 | Chưa hoàn tất lệnh chạy toàn bộ kiểm thử và biên bản hồi quy Gói 5/6 |
-| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | Đang hoàn thiện tài liệu; chờ thử máy sạch, cẩm nang, chi phí (`N02-C`), backup (`N02-A`), rồi mới gắn `goi-6` |
+| `#12` `HM11` | Hồi quy tích hợp F01–F07 và các tình huống cạnh tranh | `CLOSED` | Sprint 3 | PR #68 merge 08/12: `npm test` một lệnh, BE 93/93, FE 123/123, trình duyệt 8/8; Playwright mock chạy rời còn 66 ca hỏng ở 5 spec cũ (`docs/kiem-thu-hoi-quy-hm11.md`) |
+| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | AC03, AC04 xong; AC02 đã đo (~38 giây, chờ chốt); còn thử lại máy sạch AC01, rồi mới gắn `goi-6` |
 
 **Kết luận đối chiếu:**
-- **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; kết luận "đạt S1" chỉ chốt sau hồi quy #12 trên bản phát hành.
-- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#12 HM11` (hồi quy tích hợp toàn bộ F01–F07 + một lệnh kiểm thử) và các bước kiểm chứng thực địa của `#13 HM12` (chạy thử máy sạch, đo cẩm nang `< 3 phút`, thông tin chi phí/vận hành thật từ `N02-C`, diễn tập backup/restore từ `N02-A`) vẫn đang mở trước khi con người phát hành thẻ `goi-6`.
+- **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; hồi quy #12 đã có (PR #68); kết luận "đạt S1" chốt trên commit gắn thẻ `goi-6`.
+- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: thử lại máy sạch (AC01), chốt số đo cẩm nang và mở tệp `.xlsx` bằng Excel (AC02), rồi con người gắn thẻ `goi-6` (AC06). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.

@@ -42,13 +42,15 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
 
 ---
 
-## 3. Đổi ảnh chiến dịch (và giới hạn hiện tại)
+## 3. Đổi ảnh chiến dịch
 
 1. Trên màn hình **`Chỉnh sửa chiến dịch`** (`/dieu-phoi/chien-dich/:campaignId/chinh-sua`) hoặc **`Tạo chiến dịch`** (`/dieu-phoi/chien-dich/tao-moi`), cột bên phải là khối **`Ảnh chiến dịch`**. <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/components/shared/ImagePicker.tsx -->
-2. Bấm ô chọn tệp (`accept="image/*"`) để chọn một tệp ảnh từ máy tính; ảnh được hiển thị xem trước ngay trong khung bên trên (có thể bấm **`Bỏ ảnh đã chọn`** để chọn lại). <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx -->
-3. **Lưu ý trung thực về giới hạn kỹ thuật:** Phiên bản hiện tại **chưa hỗ trợ tải lên và lưu ảnh chiến dịch thật lên máy chủ/CSDL**. Ngay bên dưới ô chọn tệp, giao diện ghi rõ: *"Ảnh chọn trên máy chỉ để xem trước, chưa được tải lên hoặc lưu."* (`ImagePicker.tsx`). Khi bấm **`Lưu thay đổi`** hoặc **`Lưu nháp`**, `CampaignPage.tsx` chỉ gửi dữ liệu văn bản/ngày/địa điểm, không gửi tệp ảnh và bảng `campaigns` (`database/schema.sql`) chưa có cột lưu ảnh; các trang công khai hiện dùng bộ ảnh tĩnh theo mã chiến dịch trong `src/fe/src/features/campaigns/assets.ts`. Việc bổ sung lưu trữ ảnh thật được ghi nhận trong [`docs/ban-giao/backlog-con-lai.md`](backlog-con-lai.md). <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx, src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaigns/assets.ts, database/schema.sql -->
+2. Bấm ô chọn tệp để chọn một ảnh JPEG, PNG hoặc WebP, tối đa 1 MB; ảnh hiện xem trước trong khung bên trên. Bấm **`Bỏ ảnh đã chọn`** để chọn lại, hoặc **`Bỏ ảnh hiện tại`** để xóa ảnh đang có. Tệp sai loại hoặc quá 1 MB bị từ chối ngay với thông báo *"Chọn ảnh JPEG, PNG hoặc WebP, tối đa 1 MB."* <!-- nguồn: src/fe/src/components/shared/ImagePicker.tsx -->
+3. Bấm **`Lưu thay đổi`** (hoặc **`Lưu nháp`** khi tạo mới): thông tin chiến dịch được lưu trước, sau đó ảnh được lưu vào CSDL (bảng `campaign_images`). Nếu lưu ảnh lỗi, phần thông tin vẫn được lưu và thông báo ghi *"Ảnh chưa được lưu (…); mở Chỉnh sửa thông tin để chọn lại ảnh."* Ảnh hiện ở trang công khai khi chiến dịch đã công bố hoặc đã đóng; giới hạn bộ đệm ảnh xem [hồ sơ bàn giao mục 4](ho-so-ban-giao.md). <!-- nguồn: src/fe/src/features/campaign-management/hm3/CampaignPage.tsx, src/fe/src/features/campaign-management/hm3/campaign-image.ts, database/migrations/V8__campaign_images.sql -->
 
-![Khối Ảnh chiến dịch sau khi chọn tệp, chỉ xem trước](anh/04-anh-chien-dich.png)
+![Khối Ảnh chiến dịch sau khi chọn tệp](anh/04-anh-chien-dich.png)
+
+*Ảnh chụp trước PR #77: dòng chú thích dưới ô chọn tệp nay là "JPEG, PNG hoặc WebP, tối đa 1 MB. Ảnh được lưu khi bấm lưu chiến dịch."*
 
 ---
 
@@ -90,7 +92,7 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
   - Hệ thống đã chạy sẵn và có sẵn dữ liệu chiến dịch mẫu kèm ít nhất 1 lượt đăng ký để kiểm tra nút **`Xuất .xlsx`**.
   - Mẫu nội dung ở Mục 5 được mở sẵn bên cạnh để tránh mất thời gian tự nghĩ văn bản (theo bài học từ rủi ro `R-03` trong `bao-cao/goi4-sprint2.md`).
 - **Mốc bắt đầu (`T_start`):** người thử đã đăng nhập sẵn và đang đứng tại trang danh sách chiến dịch `/dieu-phoi/chien-dich`; đồng hồ bắt đầu bấm khi người thử thao tác đầu tiên trên trang này (ô tìm hoặc thẻ chiến dịch). Không bắt đầu từ trang chủ `/`: ở chế độ mock, trang chủ vẫn hiện nút **`Đăng nhập`** dù đã đăng nhập (thấy khi chạy thử ngày 03/12/2026). Chi tiết chuẩn bị và dữ liệu thử: [phiếu thử AC01–AC02](phieu-thu-ac01-ac02.md).
-- **Thứ tự thao tác trong khoảng thời gian đo:** sửa mô tả chiến dịch và bấm **`Lưu thay đổi`** → chọn một ảnh trong **`Ảnh chiến dịch`** (chỉ xem trước cục bộ, xem Mục 3) → xuất tệp ở **`Xuất .xlsx`**.
+- **Thứ tự thao tác trong khoảng thời gian đo:** sửa mô tả chiến dịch, chọn một ảnh trong **`Ảnh chiến dịch`** rồi bấm **`Lưu thay đổi`** (lưu cả mô tả và ảnh) → xuất tệp ở **`Xuất .xlsx`**.
 - **Mốc kết thúc (`T_end`):** trình duyệt tải xuống xong tệp `.xlsx` từ nút **`Xuất .xlsx`**.
 - **Người bấm giờ:** một thành viên nhóm `N02` không phải người thử, dùng đồng hồ bấm giờ độc lập và không trợ giúp thao tác.
 - **Ngưỡng đạt:** tổng thời gian `T_end - T_start < 180 giây` (`3 phút`), thực hiện qua giao diện web mà không sửa mã nguồn và không cần quyền quản trị nền tảng.
@@ -99,4 +101,8 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
 
 | Ngày | Commit | Mã người thử | Mã người bấm giờ | Thời gian (giây) | Đạt/Không |
 |---|---|---|---|---|---|
-| | | | | | |
+| 04/12/2026 | a96c606 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 1, bắt đầu từ form Chỉnh sửa (muộn hơn mốc). Lần chọn ảnh đầu bị từ chối, chọn lại mất ~8 giây |
+| 04/12/2026 | a96c606 | TN-01 | N02-B | ~36 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 2, bắt đầu từ trang chi tiết chiến dịch (muộn hơn mốc) |
+| 05/12/2026 | ad7b6c8 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 3, đúng mốc `/dieu-phoi/chien-dich` |
+
+Chi tiết, video và tệp xuất: [báo cáo đo AC02](../bao-cao-do-ac02-hm12.md). Cả ba lượt xuất phạm vi "Tất cả ca" (1 đăng ký).
