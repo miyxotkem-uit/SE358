@@ -42,7 +42,21 @@ npm run dev                  # mở http://localhost:5173
 
 > **Lưu ý khi kiểm tra:**
 > - Backend chỉ phục vụ các đường dẫn `/api/v1/...`. Nếu mở trực tiếp gốc `http://localhost:8080/` trên trình duyệt sẽ nhận `HTTP 500` (`{"error":"INTERNAL_SERVER_ERROR","message":"No static resource ."}`); hãy truy cập `http://localhost:8080/api/v1/public/campaigns` để kiểm tra API.
-> - Tại mốc Sprint 0, giao diện ở `http://localhost:5173` là trang khung tĩnh (`Cổng thông tin tình nguyện` với hai nút `Xem chiến dịch` và `Đăng nhập`); việc nối luồng giao diện với API thuộc Sprint 1.
+> - Giao diện ở `http://localhost:5173` là cổng thông tin đầy đủ (trang chủ, danh sách chiến dịch, đăng nhập, khu điều phối `/dieu-phoi/...`). Không có cấu hình Supabase thật thì **không đăng nhập được**: kho chỉ có địa chỉ mẫu, chưa có project Supabase dùng chung (xem [hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) mục 1).
+
+### Dùng thử khu điều phối không cần Supabase (chế độ mock)
+
+Chỉ dùng để thử trên máy cục bộ, dữ liệu là dữ liệu giả lập trong trình duyệt, không đọc/ghi backend.
+
+1. Tạo tệp `src/fe/.env.local` (tệp này không được đưa lên kho) với ba dòng:
+   ```
+   VITE_AUTH_MODE=mock
+   VITE_USE_MOCK=true
+   VITE_PERMISSION_MODE=mock
+   ```
+2. Chạy `npm run dev` (chế độ mock chỉ hoạt động ở máy chủ phát triển, không hoạt động trên bản build).
+3. Mở `http://localhost:5173/dang-nhap`, bấm **Tài khoản thử nghiệm (mock)**, chọn tài khoản điều phối viên; mật khẩu chung hiện ngay trong khối đó. Bấm **Đăng nhập**, rồi mở `http://localhost:5173/dieu-phoi/chien-dich`.
+4. Muốn quay lại chế độ thật, xóa hoặc đổi tên `src/fe/.env.local` rồi chạy lại `npm run dev`.
 
 Không cần tạo tệp `.env` để chạy cục bộ: `docker-compose.yml` dùng giá trị mặc định (DB `summer_campaign_db`, người dùng `postgres`, cổng máy `5436`). Muốn đổi thì chép `.env.example` thành `.env` và sửa các biến `POSTGRES_*`. Không đưa khoá thật vào kho.
 
@@ -66,7 +80,23 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 | Cổng 5436, 8080 hoặc 5173 đang bận | Tắt chương trình đang dùng cổng, hoặc đổi `POSTGRES_PORT` trong `.env` |
 | `docker compose` báo không kết nối được daemon (`open //./pipe/dockerDesktopLinuxEngine`) | Mở ứng dụng **Docker Desktop**, chờ trạng thái *Engine running* rồi chạy lại lệnh |
 | Backend dừng ngay sau khi bật hoặc `Restarting (1)` | Xem `docker compose logs backend`; chạy `docker compose down -v && docker compose up -d --build` để xoá volume cũ và khởi tạo lại |
+| `curl http://localhost:8080/...` báo không kết nối được ngay sau `docker compose up` | Backend cần khoảng 2–3 phút để khởi động (lần đầu còn thêm thời gian build). Chờ `docker compose logs backend` có dòng `Started SummerCampaignApplication` rồi gọi lại |
 | Mở `http://localhost:8080/` báo `HTTP 500 (No static resource .)` | Bình thường: Backend không phục vụ trang tĩnh ở `/`, hãy mở `http://localhost:8080/api/v1/public/campaigns` hoặc giao diện ở `http://localhost:5173` |
+| Thanh tiêu đề ở `http://localhost:5173` hiện `Chưa tải được phiên` và không có nút **Đăng nhập** | Bình thường khi chạy cục bộ chưa cấu hình dự án Supabase thật trong `src/fe/.env.local`; để thử đăng nhập và khu điều phối trên máy cục bộ, tạo `src/fe/.env.local` theo mục **Dùng thử khu điều phối không cần Supabase (chế độ mock)** ở trên rồi chạy lại `npm run dev` |
+
+### Yêu cầu máy sạch
+
+- **Git** và **Docker Desktop** (hoặc Docker Engine có **Docker Compose v2**) đang ở trạng thái *Engine running*; cơ sở dữ liệu dùng PostgreSQL 16 (`postgres:16-alpine`), cổng máy chủ mặc định `POSTGRES_PORT=5436`.
+- **Node.js `20.19+` hoặc `22.12+`** kèm `npm` (`src/fe/package.json` không khai báo trường `engines`, phiên bản theo yêu cầu của Vite).
+- **JDK 21** (`java.version=21` trong `src/be/pom.xml`; image Docker `eclipse-temurin:21`) và **Maven `3.9+`** (hoặc đặt `MAVEN_HOME`): **chỉ cần cài trên máy chủ khi chạy hoặc kiểm thử backend ngoài Docker**; nếu chỉ dựng hệ thống bằng `docker compose up -d --build` thì không cần cài Java hay Maven.
+
+### Đổi cổng backend 8080
+
+- **Chạy trực tiếp JAR hoặc `npm run be:dev`:** `src/be/src/main/resources/application.yml` dùng `server.port: ${PORT:8080}`, nên có thể đổi bằng biến môi trường `PORT` (ví dụ `PORT=9090`).
+- **Chạy bằng Docker Compose:** trong `docker-compose.yml`, ánh xạ cổng backend `"8080:8080"` được viết cứng (không có biến môi trường); muốn đổi cổng máy chủ khi chạy Docker phải sửa trực tiếp vế trái của dòng đó trong `docker-compose.yml` (ví dụ `"9090:8080"`).
+- **Frontend dev server (`src/fe/vite.config.ts`):** cấu hình `proxy: { "/api": "http://127.0.0.1:8080" }` đang viết cứng (không có biến môi trường); để đổi cổng đích của proxy `/api` cần sửa trực tiếp `src/fe/vite.config.ts`. Phương án thay thế ở frontend là đặt `VITE_API_BASE_URL` trong `src/fe/.env.local` (để trống = dùng cùng origin `/api/v1` qua proxy của Vite; lưu ý riêng tra cứu công khai trong `src/fe/src/features/campaigns/services/http-catalog-service.ts` dùng fallback `http://localhost:8080/api/v1` khi biến này rỗng).
+- **CORS khi khác origin:** nếu backend chạy ở origin khác với frontend, biến `CORS_ALLOWED_ORIGINS` của backend (mặc định `http://localhost:5173,http://127.0.0.1:5173`) phải bao gồm origin của frontend.
+- **Cổng PostgreSQL cục bộ:** đổi qua biến `POSTGRES_PORT` trong `.env` (mặc định `5436`).
 
 ### Kiểm thử
 
@@ -96,6 +126,23 @@ npx --prefix src/fe playwright install chromium
 | Frontend Unit/Types/Lint | `npm test` (tầng 2) | 123 đạt, 0 hỏng, 0 bỏ qua | 15.7s | `test:types` + `eslint` + `node --test` |
 | Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 40.5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
 | Playwright E2E (UI mock) | `npm --prefix src/fe run test:e2e` (chạy rời) | 180 đạt, 66 hỏng, 0 bỏ qua | 1111.0s | 180 ca màn hình thật đạt; 66 ca hỏng thuộc 5 spec mock cũ từ Sprint 0–1 trên `main` — xem [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md) |
+### Ghi nhận kiểm thử lịch sử
+
+Trước khi tích hợp hồi quy HM11 từ main, hướng dẫn của nhánh bàn giao ghi `test:be` dùng PostgreSQL nhúng với schema `database/schema.sql`, tùy chọn `test.supabaseSchema=true`, cùng các lệnh FE riêng lẻ. Log PR #50 từng ghi lỗi `NoSuchMethodError` nếu thiếu `-Dcommons-lang3.version=3.18.0` và 13 lỗi nạp context của `PublicCampaignIntegrationTest`. Đây là ghi nhận lịch sử, không thay thế hướng dẫn `npm test` và kết quả hồi quy mới ở trên. Mục “Một lệnh chạy toàn bộ kiểm thử” trước đây chờ #12; phần hiện hành ở trên đã cung cấp lệnh. Nguồn chi tiết: [log PR #50](log-tac-tu/PR-50.md).
+### Thử trên máy sạch
+
+| Ngày | Commit | Mã người thử | Thời gian | Phản hồi |
+|---|---|---|---|---|
+| 03/12/2026 | 41c6984 | TN-01 | 13 phút | Giao diện và thao tác ổn, thông tin các ca và chức năng rõ ràng. Lỗi: phần đăng nhập hiện "Chưa tải được phiên" và không có nút đăng nhập. Môi trường: Windows 11, Node v24.15.0, Docker version 29.7.2. Hỗ trợ trong lúc thử: N02-D tải repo dưới dạng zip gửi cho TN-01 chạy thử vì repo người ngoài không được truy cập |
+| 09/12/2026 | 7dc2376 | TN-02 | 14 phút | Đạt. Luồng hoạt động, phân quyền của app rõ ràng, giao diện ổn. Đạt cả hai điều kiện T1 ([phiếu thử](docs/ban-giao/phieu-thu-ac01-ac02.md) mục 1.2): `GET /api/v1/public/campaigns` trả HTTP 200 kèm JSON chiến dịch và mở được `http://localhost:5173/dang-nhap`. Môi trường: Windows 11, Node v24.15.0, Docker version 29.10.1. Hỗ trợ trong lúc thử: N02-D dùng tài khoản GitHub riêng để TN-02 có quyền `git clone` |
+
+## Tài liệu bàn giao
+
+- [Cẩm nang điều phối viên](docs/ban-giao/cam-nang-dieu-phoi-vien.md) — hướng dẫn thao tác thường ngày cho điều phối viên không chuyên IT và cách đo mốc dưới 3 phút.
+- [Hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) — địa chỉ hệ thống, phân quyền theo vai trò, xử lý sự cố, giới hạn, rủi ro thư viện, khung chi phí/backup-restore và đối chiếu mức tối thiểu môn học với MVP 7 tính năng.
+- [Phiếu thử AC01–AC02](docs/ban-giao/phieu-thu-ac01-ac02.md) — cách tổ chức buổi thử máy sạch và đo tác vụ điều phối dưới 3 phút, cách ghi kết quả.
+- [Backlog còn lại (Gói 6)](docs/ban-giao/backlog-con-lai.md) — các hạng mục mở và tồn đọng thực tế sau bàn giao.
+
 
 ## Quy trình của kho (Kho mẫu SE358)
 

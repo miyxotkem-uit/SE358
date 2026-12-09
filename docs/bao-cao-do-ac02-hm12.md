@@ -8,11 +8,11 @@ Báo cáo ghi lại các lượt đo thật ngày **04/12/2026** và **05/12/202
 |---|---|---|---|---|
 | 1 | 04/12/2026 | `a96c606` | khoảng 38 giây | Không (bắt đầu ở form sửa) |
 | 2 | 04/12/2026 | `a96c606` | khoảng 36 giây | Không (bắt đầu ở trang chi tiết chiến dịch) |
-| **3 (đề xuất số chính)** | 05/12/2026 | `ad7b6c8` | **khoảng 38 giây** | **Có** (bắt đầu ở `/dieu-phoi/chien-dich`) |
+| **3 (số chính)** | 05/12/2026 | `ad7b6c8` | **khoảng 38 giây** | **Có** (bắt đầu ở `/dieu-phoi/chien-dich`) |
 
 Ngưỡng: dưới 180 giây, không sửa mã, không cần quyền quản trị nền tảng. **Đề xuất: Đạt.**
 
-Cả ba lượt làm đủ ba việc: sửa mô tả, thay ảnh chiến dịch (ảnh được lưu thật vào CSDL) và xuất danh sách đăng ký ra `.xlsx`. Phiếu thử dặn lấy lượt đầu làm số chính; báo cáo đề xuất lấy lượt 3 vì đây là lượt duy nhất bắt đầu đúng mốc phiếu quy định và chạy trên commit đã sửa theo review. N02-E quyết định số chính.
+Cả ba lượt làm đủ ba việc: sửa mô tả, thay ảnh chiến dịch (ảnh được lưu thật vào CSDL) và xuất danh sách đăng ký ra `.xlsx`. Phiếu thử dặn lấy lượt đầu làm số chính; N02-E chốt lượt 3 làm số chính (09/12) vì đây là lượt duy nhất bắt đầu đúng mốc phiếu quy định và chạy trên commit đã sửa theo review.
 
 ## 2. Môi trường
 
@@ -36,7 +36,7 @@ Mỗi lượt được quay màn hình. Mốc thời gian đọc từ khung hìn
 
 ## 4. Diễn biến từng lượt
 
-### Lượt 3 · 05/12/2026 (video dài 40,6 giây), đề xuất số chính
+### Lượt 3 · 05/12/2026 (video dài 40,6 giây), số chính
 
 | Giây | Thao tác |
 |---|---|
@@ -93,13 +93,13 @@ Mỗi lượt được quay màn hình. Mốc thời gian đọc từ khung hìn
 |---|---|
 | Video | Ba bản quay màn hình, lưu **ngoài kho** vì có email thật trên màn hình; người nghiệm thu xin xem trực tiếp |
 | CSDL | Bảng `campaign_images` có ảnh của `AC02`. Lượt 1: PNG 523 099 byte, lưu lúc 16:56:14 ngày 04/12. Lượt 2: PNG 521 747 byte, lưu lúc 17:06:54 ngày 04/12. Lượt 3: PNG 523 099 byte, lưu lúc 12:42:32 ngày 05/12. Giờ lưu khớp với lúc hiện "Đã lưu thay đổi" trong video |
-| Tệp xuất lượt 3 | `dang-ky_AC02_2026-12-05T05-42-39Z.xlsx`, 17 160 byte. Thời điểm dữ liệu 12:42:39 ngày 05/12 (khớp giây ≈37–38 của video) |
+| Tệp xuất lượt 3 | `dang-ky_AC02_2026-12-05T05-42-39Z.xlsx`, 17 160 byte. Thời điểm dữ liệu 12:42:39 ngày 05/12 (khớp giây ≈37–38 của video). Ngày 09/12 N02-E mở bằng Excel 16 (chỉ đọc): mở được, sheet `Dang ky`, vùng `A1:J8`, nội dung khớp dòng dưới |
 | Tệp xuất lượt 2 | `dang-ky_AC02_2026-12-04T10-07-01Z.xlsx`, 17 160 byte. Thời điểm dữ liệu 17:07 ngày 04/12 (khớp lượt 2) |
 | Nội dung hai tệp xuất | Đọc được bằng thư viện `xlsx` của FE: sheet `Dang ky`, tiêu đề "Danh sách đăng ký · AC02", phạm vi "Tất cả ca của chiến dịch", số hàng 1; bảng 10 cột (STT, Mã đăng ký, Ca, Bắt đầu, Kết thúc, Họ tên, Email, Số điện thoại, Trạng thái, Thời điểm đăng ký) và 1 dòng ở trạng thái "Đã xác nhận". Tệp có email thật nên lưu ngoài kho |
 | Kiểm thử tự động (`ad7b6c8`) | Backend: `CampaignImageIntegrationTest` 5/5 (lưu/đọc lại, thay/xóa, từ chối ảnh sai loại hoặc quá 1 MB, chặn người không có quyền, chặn điều phối viên chưa được phân công). Frontend: `npm test` 129/129; `tsc`, `eslint` không lỗi |
 | Kiểm thử ảnh sau review (`99bef73`) | Backend: `CampaignImageIntegrationTest` 6/6, gồm ca mới trả 404 khi điều phối viên chính lưu ảnh cho chiến dịch không tồn tại. Kết quả ghi trong [log PR #77](../log-tac-tu/PR-77.md). |
 
-**Chưa kiểm:** tệp xuất của lượt 1 chưa có; chưa mở các tệp `.xlsx` bằng Excel, chỉ đọc bằng thư viện `xlsx`.
+**Chưa kiểm:** tệp xuất của lượt 1 chưa có; tệp lượt 2 chưa mở bằng Excel (chỉ đọc bằng thư viện `xlsx`). Tệp lượt 3 đã mở bằng Excel ngày 09/12.
 
 ## 7. Dòng nhật ký đề xuất
 
@@ -109,12 +109,12 @@ Mỗi lượt được quay màn hình. Mốc thời gian đọc từ khung hìn
 |---|---|---|---|---|---|
 | 04/12/2026 | a96c606 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 1. Bắt đầu từ form Chỉnh sửa (muộn hơn mốc phiếu). Lần chọn ảnh đầu bị từ chối, chọn lại mất ~8 giây. Xuất phạm vi "Tất cả ca" (1 đăng ký) |
 | 04/12/2026 | a96c606 | TN-01 | N02-B | ~36 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 2. Bắt đầu từ trang chi tiết chiến dịch (muộn hơn mốc phiếu). Xuất phạm vi "Tất cả ca" (1 đăng ký) |
-| 05/12/2026 | ad7b6c8 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 3, đúng mốc bắt đầu `/dieu-phoi/chien-dich`; đề xuất số chính. Xuất phạm vi "Tất cả ca" (1 đăng ký) |
+| 05/12/2026 | ad7b6c8 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 3, đúng mốc bắt đầu `/dieu-phoi/chien-dich`; số chính. Xuất phạm vi "Tất cả ca" (1 đăng ký) |
 
 ## 8. Việc N02-E cần làm khi nghiệm thu
 
-- [ ] Xem ba video, đối chiếu mốc ở mục 4.
-- [ ] Mở tệp `.xlsx` lượt 3 bằng Excel để xác nhận lần cuối (mục 6 đã đọc được bằng thư viện `xlsx`).
-- [ ] Chốt số chính: lượt 3 (đúng mốc) hay lượt 1 (theo quy tắc lượt đầu của phiếu).
-- [ ] Dán dòng nhật ký ở mục 7 vào cẩm nang; sửa phiếu thử và cẩm nang theo mục 5.4.
+- [x] Xem ba video, đối chiếu mốc ở mục 4 (N02-E, 09/12).
+- [x] Mở tệp `.xlsx` lượt 3 bằng Excel để xác nhận lần cuối (09/12, Excel 16: mở được, nội dung khớp mục 6).
+- [x] Chốt số chính: lượt 3, khoảng 38 giây (N02-E chốt 09/12, vì đúng mốc bắt đầu).
+- [x] Dán dòng nhật ký ở mục 7 vào cẩm nang; sửa phiếu thử và cẩm nang theo mục 5.4.
 - [ ] Trước khi deploy BE của nhánh này ở nơi khác: chạy `V8__campaign_images.sql` trên CSDL đó, nếu không danh sách chiến dịch trả lỗi 500.
