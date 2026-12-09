@@ -168,4 +168,4 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 
 **Kết luận đối chiếu:**
 - **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; hồi quy #12 đã có (PR #68); kết luận "đạt S1" chốt trên commit gắn thẻ `goi-6`.
-- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: thử lại máy sạch (AC01), chốt số đo cẩm nang (AC02; tệp `.xlsx` đã mở được bằng Excel ngày 09/12), rồi con người gắn thẻ `goi-6` (AC06). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.
+- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: thử lại máy sạch (AC01), đối chiếu video đo cẩm nang (AC02; số chính lượt 3 ~38 giây, tệp `.xlsx` đã mở được bằng Excel ngày 09/12), rồi con người gắn thẻ `goi-6` (AC06). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.

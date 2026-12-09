@@ -103,6 +103,6 @@ Tài liệu hướng dẫn điều phối viên thực hiện các tác vụ v�
 |---|---|---|---|---|---|
 | 04/12/2026 | a96c606 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 1, bắt đầu từ form Chỉnh sửa (muộn hơn mốc). Lần chọn ảnh đầu bị từ chối, chọn lại mất ~8 giây |
 | 04/12/2026 | a96c606 | TN-01 | N02-B | ~36 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 2, bắt đầu từ trang chi tiết chiến dịch (muộn hơn mốc) |
-| 05/12/2026 | ad7b6c8 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 3, đúng mốc `/dieu-phoi/chien-dich` |
+| 05/12/2026 | ad7b6c8 | TN-01 | N02-B | ~38 | Đạt. Supabase thật; ảnh lưu thật vào CSDL. Lượt 3, đúng mốc `/dieu-phoi/chien-dich`; **số chính** |
 
 Chi tiết, video và tệp xuất: [báo cáo đo AC02](../bao-cao-do-ac02-hm12.md). Cả ba lượt xuất phạm vi "Tất cả ca" (1 đăng ký).
