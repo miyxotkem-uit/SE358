@@ -322,7 +322,7 @@ Chọn **B: chuyển CSDL và đăng nhập sang AWS (Amazon RDS for PostgreSQL,
 
 Lý do:
 
-- B đạt S4 (702.000 đ/tháng; 796.900 đ nếu cộng IPv4 cho kết nối từ Azure) và thấp hơn ngưỡng hòa vốn 854.917 đ/tháng ở cả hai mức; tổng 12 tháng thấp hơn A khoảng 1.835.000 đ, từ năm thứ hai thấp hơn A 780.000 đ/tháng. A vượt S4 482.000 đ/tháng.
+- Với kết nối Azure–RDS qua IPv4 công khai, B tốn 796.900 đ/tháng: đạt S4 và thấp hơn ngưỡng hòa vốn 854.917 đ/tháng. Năm đầu B tốn 17.087.800 đ, thấp hơn A 696.200 đ; từ năm thứ hai thấp hơn A 1.482.000 − 796.900 = 685.100 đ/tháng. Mức 1.835.000 đ năm đầu và 780.000 đ/tháng là kịch bản trước phí IPv4 (B = 702.000 đ/tháng). A vượt S4 482.000 đ/tháng. Các số đều trước thuế.
 - AWS thay được toàn bộ phần Supabase đang dùng (PostgreSQL và xác thực) bằng dịch vụ quản lý, giữ PostgreSQL nên dữ liệu và phần lớn SQL dùng lại được.
 - So với C: công dự thảo của C (34,67 giờ) thấp hơn B (50,17 giờ), nhưng con số của C chưa được ước lượng lại theo mã và chưa có báo giá. C phải tự vận hành xác thực, email và sao lưu, cần đầu mối kỹ thuật sau bàn giao, trong khi đề tài E3 không có người vận hành chuyên trách.
 
