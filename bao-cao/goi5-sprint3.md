@@ -4,11 +4,11 @@ Nhóm `N02` · `ĐT-E3` Cổng thông tin cho chiến dịch tình nguyện mùa
 
 Theo phân công ngày 30/11, `N02-C` quản trị dự án, `N02-B` là chủ sản phẩm, `N02-A` phụ trách vận hành và chi phí, `N02-D` và `N02-E` phụ trách chất lượng.
 
-**Tiến độ cập nhật ngày 08/12/2026**
+**Tiến độ cập nhật ngày 09/12/2026**
 
 ## 1. Cam kết và thực tế
 
-Cam kết #12 hồi quy F01–F07 (D, 8 giờ khả năng nhất), #13 README/thử máy sạch/bàn giao (E, 4 giờ). Đến 08/12: **1/2 cam kết đóng**. [#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) merge 09:28; E đóng [#12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12) 09:29 (UTC+7); #13 còn mở. Chưa thấy B nghiệm thu toàn hạng mục. #75 sửa CSDL là phát sinh đã đóng. Chưa chứng minh bàn giao đạt mốc 06/12.
+Cam kết #12 hồi quy F01–F07 (D, 8 giờ khả năng nhất), #13 README/thử máy sạch/bàn giao (E, 4 giờ). Đến 08/12: **1/2 cam kết đóng**. [#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) merge 09:28; E đóng [#12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12) 09:29 (UTC+7); #13 còn mở. [Ngày 09/12, E xác nhận AC02 đủ bằng chứng (khoảng 38 giây); AC01 chờ thử lại trên máy sạch](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7539536329). Chưa thấy B nghiệm thu toàn hạng mục. #75 sửa CSDL là phát sinh đã đóng. Chưa chứng minh bàn giao đạt mốc 06/12.
 
 ## 2. Sáu con số
 
@@ -26,7 +26,7 @@ Nguồn: [kiểm Gói 5 #47984893843](https://github.com/uit-se358-2026-hk1/se35
 ## 3. Quyết định và sự cố
 
 - [QĐ-04 · SC-05](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2): #12 merge/đóng ngày 08/12, #13 còn mở; chưa chứng minh đạt mốc nghiệm thu 06/12. Giữ phạm vi F01–F07 và trần 110 triệu đồng.
-- **QĐ-05 · SC-04.** B chọn B1 ngày 05/12 ([#78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78)). Theo hướng dẫn giảng viên, B trình [bản cập nhật đang review tại #79](https://github.com/uit-se358-2026-hk1/se358-N02/pull/79): bàn giao trên Supabase, lập kế hoạch mô phỏng chuyển CSDL và đăng nhập sang AWS từ 14–31/12. Ước lượng 50,17 giờ thuộc kịch bản mô phỏng. [Phiếu](../phieu-su-co/dot3_N02_SC-04.md) · [Log](../log-tac-tu/phieu-dot3.md).
+- **QĐ-05 · SC-04.** [Quyết định cập nhật ngày 09/12 (#79)](https://github.com/uit-se358-2026-hk1/se358-N02/pull/79) thay kế hoạch chuyển thật của [#78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78). Nhóm bàn giao trên Supabase. Kế hoạch mô phỏng 14–31/12 giữ backend Azure, chuyển CSDL và đăng nhập sang RDS/Cognito. Ước lượng 50,17 giờ thuộc mô phỏng. [Phiếu](../phieu-su-co/dot3_N02_SC-04.md) · [Log](../log-tac-tu/phieu-dot3.md).
 
 ## 4. Retro ba dòng
 
