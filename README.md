@@ -133,6 +133,7 @@ Trước khi tích hợp hồi quy HM11 từ main, hướng dẫn của nhánh b
 | Ngày | Commit | Mã người thử | Thời gian | Phản hồi |
 |---|---|---|---|---|
 | 03/12/2026 | 41c6984 | TN-01 | 13 phút | Giao diện và thao tác ổn, thông tin các ca và chức năng rõ ràng. Lỗi: phần đăng nhập hiện "Chưa tải được phiên" và không có nút đăng nhập. Môi trường: Windows 11, Node v24.15.0, Docker version 29.7.2. Hỗ trợ trong lúc thử: N02-D tải repo dưới dạng zip gửi cho TN-01 chạy thử vì repo người ngoài không được truy cập |
+| 09/12/2026 | 7dc2376 | TN-02 | 14 phút |Luồng hoạt động, phân quyền của app rõ ràng, giao diện ổn. Môi trường: Windows 11, Node v24.15.0, Docker version 29.10.1. Hỗ trợ trong lúc thử: N02-D sử dụng tài khoản Github riêng để TN-01 có quyền clone|
 
 ## Tài liệu bàn giao
 
