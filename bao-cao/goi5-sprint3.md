@@ -26,7 +26,7 @@ Nguồn: [kiểm Gói 5 #47984893843](https://github.com/uit-se358-2026-hk1/se35
 ## 3. Quyết định và sự cố
 
 - [QĐ-04 · SC-05](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2): #12 merge/đóng ngày 08/12, #13 còn mở; chưa chứng minh đạt mốc nghiệm thu 06/12. Giữ phạm vi F01–F07 và trần 110 triệu đồng.
-- **QĐ-05 · SC-04:** B chọn B1 (RDS, Cognito, Lightsail) ngày 05/12; [PR #78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78) merge 06/12. Chỉ chuyển từ Supabase trước 13/12 nếu kiểm dữ liệu/quyền, hồi quy/quay lui đạt; chưa có bằng chứng chuyển xong. [Phiếu](../phieu-su-co/dot3_N02_SC-04.md) · [Log](../log-tac-tu/phieu-dot3.md).
+- **QĐ-05 · SC-04.** B chọn B1 ngày 05/12 ([#78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78)). Theo hướng dẫn giảng viên, B trình [bản cập nhật đang review tại #79](https://github.com/uit-se358-2026-hk1/se358-N02/pull/79): bàn giao trên Supabase, lập kế hoạch mô phỏng chuyển CSDL và đăng nhập sang AWS từ 14–31/12. Ước lượng 50,17 giờ thuộc kịch bản mô phỏng. [Phiếu](../phieu-su-co/dot3_N02_SC-04.md) · [Log](../log-tac-tu/phieu-dot3.md).
 
 ## 4. Retro ba dòng
 
