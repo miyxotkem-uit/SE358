@@ -11,7 +11,7 @@ Hồ sơ tổng hợp thông tin vận hành, phân quyền, xử lý sự cố,
 - **Địa chỉ giao diện triển khai (Production/Staging FE):** chưa có (không có URL triển khai thật trong kho mã nguồn).
 - **Backend API triển khai:** N02-A xác nhận nền tảng backend là **Azure**, Azure/API phát sinh **0 đ trong kỳ xác nhận** ([nguồn PR #72](https://github.com/uit-se358-2026-hk1/se358-N02/pull/72#issuecomment-7490652077)). URL triển khai chưa được xác nhận trong hồ sơ. Render Starter là dự toán Gói 2; E chưa xác nhận có service Render hay chưa.
 - **Dự án Supabase (Auth + PostgreSQL):** project phát triển từng dùng cho HM1–HM4 vẫn còn và dùng gói Free (xem mục 5).
-- **Người giữ tài khoản hạ tầng sau bàn giao:** Chưa có người nhận (chờ `N02-C` cập nhật).
+- **Người giữ tài khoản hạ tầng sau bàn giao:** Chưa có người nhận (AC03 chốt ngày 08/12, chi tiết ở mục 5).
 
 ### Môi trường chạy cục bộ (`docker-compose.yml` & Vite)
 
@@ -59,7 +59,7 @@ Backend xác thực bằng JWT của Supabase Auth và luôn đối chiếu `rol
 | Điều phối viên bấm **Lưu nháp** tưởng đã công bố, hoặc không thấy nút công bố | Hiểu nhầm trạng thái F02 | Chiến dịch `Nháp – tình nguyện viên chưa thấy` cần đủ **Hoạt động** + **Ca tình nguyện** hợp lệ chưa bắt đầu, sau đó bấm **`Xem trước & công bố`** ngay trên trang chiến dịch; **`Đóng nhận đăng ký`** chỉ chặn đăng ký mới | `phieu-su-co/dot1_N02_SC-08.md`, `CampaignPage.tsx` |
 | Gặp lỗi `STALE_VERSION` / `STALE` hoặc mất mạng khi gửi lệnh | Có người khác vừa cập nhật hoặc mất phản hồi HTTP | Bấm **`Tải bản mới`** / **`Tải trạng thái mới`** nếu xung đột phiên bản; bấm **`Kiểm tra kết quả`** / **`Gửi lại cùng thao tác`** nếu chưa rõ kết quả (giữ nguyên `Idempotency-Key`) | `CampaignPage.tsx`, `LifecyclePage.tsx`, `PermissionsPage.tsx` |
 | Danh sách chiến dịch (công khai hoặc khu điều phối) trả `HTTP 500`, log backend có `relation "campaign_images" does not exist` | CSDL đích chưa chạy migration `V8__campaign_images.sql` (PR #77); backend không tự chạy migration (`flyway.enabled: false`) | Người phụ trách kỹ thuật chạy `database/migrations/V8__campaign_images.sql` một lần trên CSDL đó (Supabase: SQL Editor). Docker cục bộ dựng mới từ `schema.sql` đã có bảng; volume cũ thì dựng lại | `database/migrations/V8__campaign_images.sql`, PR #77 |
-| Chạy test BE báo `NoSuchMethodError` ở `commons-compress` | Xung đột phụ thuộc của `embedded-postgres` | Thêm tham số `-Dcommons-lang3.version=3.18.0` vào lệnh `mvn` | `docs/bien-ban-kiem-lai-7-ac02.md`, `log-tac-tu/PR-50.md` |
+| Chạy test BE báo `NoSuchMethodError` ở `commons-compress` | Xung đột phụ thuộc của `embedded-postgres` | Từ PR #68, `src/be/pom.xml` đã ghim `commons-lang3` 3.18.0 nên `npm test` không cần thêm gì; chỉ khi chạy `mvn` trên commit cũ hơn mới phải thêm `-Dcommons-lang3.version=3.18.0` | `docs/bien-ban-kiem-lai-7-ac02.md`, `log-tac-tu/PR-50.md` |
 
 ---
 
@@ -164,8 +164,8 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 | `#10` `HM9` | `F06` Điểm danh, chốt và mở lại theo ca | `CLOSED` | Sprint 2 | Ghi, sửa có lý do, chốt và mở lại ca |
 | `#11` `HM10` | `F07` Tổng hợp, xuất và công bố số liệu chiến dịch | `CLOSED` | Sprint 2 | Snapshot `DRAFT`/`PUBLISHED`/`WITHDRAWN` + báo cáo công khai |
 | `#12` `HM11` | Hồi quy tích hợp F01–F07 và các tình huống cạnh tranh | `CLOSED` | Sprint 3 | PR #68 merge 08/12: `npm test` một lệnh, BE 93/93, FE 123/123, trình duyệt 8/8; Playwright mock chạy rời còn 66 ca hỏng ở 5 spec cũ (`docs/kiem-thu-hoi-quy-hm11.md`) |
-| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | AC03, AC04 xong; AC02 đủ bằng chứng (lượt 3 ~38 giây, chờ kết luận nghiệm thu); còn thử lại máy sạch AC01, rồi mới gắn `goi-6` |
+| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | AC02 đạt (N02-B kết luận 09/12); AC03, AC04 xong; AC01 có lượt TN-02 ngày 09/12 (14 phút), chờ kết luận nghiệm thu; còn gắn `goi-6` |
 
 **Kết luận đối chiếu:**
 - **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; hồi quy #12 đã có (PR #68); kết luận "đạt S1" chốt trên commit gắn thẻ `goi-6`.
-- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: thử lại máy sạch (AC01), kết luận nghiệm thu AC02 (đã đủ bằng chứng: số chính lượt 3 ~38 giây, video đã đối chiếu, tệp `.xlsx` mở được bằng Excel ngày 09/12), rồi con người gắn thẻ `goi-6` (AC06). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.
+- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: kết luận nghiệm thu AC01 (lượt TN-02 ngày 09/12 trên `7dc2376`: 14 phút, đạt hai điều kiện T1, xem README "Thử trên máy sạch"), rồi con người gắn thẻ `goi-6` (AC06). AC02 đạt (N02-B kết luận 09/12). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.

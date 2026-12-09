@@ -80,6 +80,7 @@ Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đ�
 | Cổng 5436, 8080 hoặc 5173 đang bận | Tắt chương trình đang dùng cổng, hoặc đổi `POSTGRES_PORT` trong `.env` |
 | `docker compose` báo không kết nối được daemon (`open //./pipe/dockerDesktopLinuxEngine`) | Mở ứng dụng **Docker Desktop**, chờ trạng thái *Engine running* rồi chạy lại lệnh |
 | Backend dừng ngay sau khi bật hoặc `Restarting (1)` | Xem `docker compose logs backend`; chạy `docker compose down -v && docker compose up -d --build` để xoá volume cũ và khởi tạo lại |
+| `curl http://localhost:8080/...` báo không kết nối được ngay sau `docker compose up` | Backend cần khoảng 2–3 phút để khởi động (lần đầu còn thêm thời gian build). Chờ `docker compose logs backend` có dòng `Started SummerCampaignApplication` rồi gọi lại |
 | Mở `http://localhost:8080/` báo `HTTP 500 (No static resource .)` | Bình thường: Backend không phục vụ trang tĩnh ở `/`, hãy mở `http://localhost:8080/api/v1/public/campaigns` hoặc giao diện ở `http://localhost:5173` |
 | Thanh tiêu đề ở `http://localhost:5173` hiện `Chưa tải được phiên` và không có nút **Đăng nhập** | Bình thường khi chạy cục bộ chưa cấu hình dự án Supabase thật trong `src/fe/.env.local`; để thử đăng nhập và khu điều phối trên máy cục bộ, tạo `src/fe/.env.local` theo mục **Dùng thử khu điều phối không cần Supabase (chế độ mock)** ở trên rồi chạy lại `npm run dev` |
 
@@ -133,7 +134,7 @@ Trước khi tích hợp hồi quy HM11 từ main, hướng dẫn của nhánh b
 | Ngày | Commit | Mã người thử | Thời gian | Phản hồi |
 |---|---|---|---|---|
 | 03/12/2026 | 41c6984 | TN-01 | 13 phút | Giao diện và thao tác ổn, thông tin các ca và chức năng rõ ràng. Lỗi: phần đăng nhập hiện "Chưa tải được phiên" và không có nút đăng nhập. Môi trường: Windows 11, Node v24.15.0, Docker version 29.7.2. Hỗ trợ trong lúc thử: N02-D tải repo dưới dạng zip gửi cho TN-01 chạy thử vì repo người ngoài không được truy cập |
-| 09/12/2026 | 7dc2376 | TN-02 | 14 phút |Luồng hoạt động, phân quyền của app rõ ràng, giao diện ổn. 2 điều trong phieu-thu-ac01-ac02.md mục 1.2 đều đạt. Môi trường: Windows 11, Node v24.15.0, Docker version 29.10.1. Hỗ trợ trong lúc thử: N02-D sử dụng tài khoản Github riêng để TN-02 có quyền clone|
+| 09/12/2026 | 7dc2376 | TN-02 | 14 phút | Đạt. Luồng hoạt động, phân quyền của app rõ ràng, giao diện ổn. Đạt cả hai điều kiện T1 ([phiếu thử](docs/ban-giao/phieu-thu-ac01-ac02.md) mục 1.2): `GET /api/v1/public/campaigns` trả HTTP 200 kèm JSON chiến dịch và mở được `http://localhost:5173/dang-nhap`. Môi trường: Windows 11, Node v24.15.0, Docker version 29.10.1. Hỗ trợ trong lúc thử: N02-D dùng tài khoản GitHub riêng để TN-02 có quyền `git clone` |
 
 ## Tài liệu bàn giao
 
