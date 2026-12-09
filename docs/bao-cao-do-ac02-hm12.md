@@ -113,7 +113,7 @@ Mỗi lượt được quay màn hình. Mốc thời gian đọc từ khung hìn
 
 ## 8. Việc N02-E cần làm khi nghiệm thu
 
-- [ ] Xem ba video, đối chiếu mốc ở mục 4.
+- [x] Xem ba video, đối chiếu mốc ở mục 4 (N02-E, 09/12).
 - [x] Mở tệp `.xlsx` lượt 3 bằng Excel để xác nhận lần cuối (09/12, Excel 16: mở được, nội dung khớp mục 6).
 - [x] Chốt số chính: lượt 3, khoảng 38 giây (N02-E chốt 09/12, vì đúng mốc bắt đầu).
 - [x] Dán dòng nhật ký ở mục 7 vào cẩm nang; sửa phiếu thử và cẩm nang theo mục 5.4.

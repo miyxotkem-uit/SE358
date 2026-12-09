@@ -164,8 +164,8 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 | `#10` `HM9` | `F06` Điểm danh, chốt và mở lại theo ca | `CLOSED` | Sprint 2 | Ghi, sửa có lý do, chốt và mở lại ca |
 | `#11` `HM10` | `F07` Tổng hợp, xuất và công bố số liệu chiến dịch | `CLOSED` | Sprint 2 | Snapshot `DRAFT`/`PUBLISHED`/`WITHDRAWN` + báo cáo công khai |
 | `#12` `HM11` | Hồi quy tích hợp F01–F07 và các tình huống cạnh tranh | `CLOSED` | Sprint 3 | PR #68 merge 08/12: `npm test` một lệnh, BE 93/93, FE 123/123, trình duyệt 8/8; Playwright mock chạy rời còn 66 ca hỏng ở 5 spec cũ (`docs/kiem-thu-hoi-quy-hm11.md`) |
-| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | AC03, AC04 xong; AC02 đã đo (~38 giây, chờ chốt); còn thử lại máy sạch AC01, rồi mới gắn `goi-6` |
+| `#13` `HM12` | Hoàn thiện README và nghiệm thu bàn giao | `OPEN` | Sprint 3 | AC03, AC04 xong; AC02 đủ bằng chứng (lượt 3 ~38 giây, chờ kết luận nghiệm thu); còn thử lại máy sạch AC01, rồi mới gắn `goi-6` |
 
 **Kết luận đối chiếu:**
 - **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; hồi quy #12 đã có (PR #68); kết luận "đạt S1" chốt trên commit gắn thẻ `goi-6`.
-- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: thử lại máy sạch (AC01), đối chiếu video đo cẩm nang (AC02; số chính lượt 3 ~38 giây, tệp `.xlsx` đã mở được bằng Excel ngày 09/12), rồi con người gắn thẻ `goi-6` (AC06). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.
+- **Theo mức hoàn thành MVP bàn giao:** **Chưa hoàn tất nghiệm thu cuối** vì `#13 HM12` còn: thử lại máy sạch (AC01), kết luận nghiệm thu AC02 (đã đủ bằng chứng: số chính lượt 3 ~38 giây, video đã đối chiếu, tệp `.xlsx` mở được bằng Excel ngày 09/12), rồi con người gắn thẻ `goi-6` (AC06). AC03 (chi phí, đầu mối) và AC04 (backup/restore PostgreSQL 16) đã có bằng chứng ở mục 5–6; `#12 HM11` đã đóng.
