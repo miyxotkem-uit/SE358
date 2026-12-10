@@ -176,22 +176,22 @@ Sau khi loại 7,83 giờ của #9, nhu cầu lập kế hoạch còn **18,67 gi
 
 ### Kết quả thực tế (điền ở Gói 5)
 
-Cập nhật ngày **10/12/2026**, sau khi N02-B kết luận nghiệm thu [#12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12#issuecomment-7573629885) và [#13](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481). Các mốc thực tế tính theo ngày PR merge vào `main`.
+Cập nhật ngày **10/12/2026**, sau khi N02-B kết luận nghiệm thu [#12](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12#issuecomment-7573629885) và [#13](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481). Tách hai mốc. PR cuối cùng là #74, vào `main` ngày 09/12, sau mục tiêu 06/12 ba ngày. B nghiệm thu toàn phạm vi ngày 10/12, trễ bốn ngày. Ngày merge của từng PR không phải ngày người phụ trách gửi kết quả.
 
 | Mặt | Kế hoạch phương án A | Thực tế |
 |---|---|---|
-| #12 · Hồi quy | D gửi kết quả trước 04/12 | `npm test` đạt 224/0/0 tại `0638ade`. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) merge ngày 08/12, trễ 4 ngày, sau 5 vòng review (có sửa deadlock `40P01`). |
-| #13 · README và thử ngoài | E có kết quả trước 05/12 | AC02 đạt ngày 05/12 (khoảng 38 giây). Lượt máy sạch đầu tiên ngày 03/12 không được tính. AC01 đạt ngày 09/12 (TN-02, 14 phút). [PR #74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74) merge ngày 09/12, trễ 4 ngày. |
+| #12 · Hồi quy | D gửi kết quả trước 04/12 | D gửi kết quả đúng hạn: lượt `npm test` đạt đầu tiên chạy ngày 03/12 (biên bản `docs/kiem-thu-hoi-quy-hm11.md`). Sau đó qua 5 vòng review (có sửa deadlock `40P01`). Lượt cuối 224/0/0 chạy tại `0638ade` ngày 06/12. [PR #68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) merge ngày 08/12. |
+| #13 · README và thử ngoài | E có kết quả trước 05/12 | AC02 đạt ngày 05/12 (khoảng 38 giây). Lượt máy sạch đầu tiên ngày 03/12 không được tính. AC01 đạt ngày 09/12 (TN-02, 14 phút). [PR #74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74) merge ngày 09/12. |
 | Nghiệm thu | B nghiệm thu ngày 06/12 | B kết luận ngày 10/12, trễ 4 ngày so với mục tiêu. So với mốc ban đầu 20/12 vẫn sớm 10 ngày, không đạt mức sớm 14 ngày của SC-05. |
 | Phạm vi | Giữ F01–F07, #12, #13 | Giữ đủ. #12 đạt AC01–AC06. #13 đạt AC01–AC05, AC06 (gắn thẻ `goi-6`) thuộc Gói 6. Phát sinh thêm #75 (khởi tạo CSDL trên máy sạch, [PR #76](https://github.com/uit-se358-2026-hk1/se358-N02/pull/76)). |
-| Giờ công | Nhu cầu 18,67 giờ PERT, gồm 6,33 giờ dự phòng | **5,70 giờ khai trong PR**: #68 2,2 · #74 2,0 · #77 1,5. Cộng 1,0 giờ AC04 A ước tính thành **6,70 giờ** tạm tính. Giờ AC04 không trùng #74: A diễn tập trên nhánh riêng `test/ac04-docker16-20261204`, còn E chỉ ghép kết quả vào hồ sơ. Nhưng A chưa tự xác nhận con số 1,0 giờ trên GitHub. #73 (AC03, C) chưa khai giờ. #76 thêm 0,1 giờ. |
-| Chi phí | Thêm khoảng 950.000 đ, trong trần 110 triệu đồng | Nhân công 6,70 × 150.000 = **1.005.000 đ** tạm tính (phần đã khai trong PR là 855.000 đ). Token, Supabase, Azure đều 0 đ. Vẫn trong trần. |
+| Giờ công | Nhu cầu 18,67 giờ PERT, gồm 6,33 giờ dự phòng | **6,70 giờ** tạm tính trong phạm vi #12/#13: #68 2,20 · #77 1,50 · E khai 2,00 trên #74 · A 1,00 cho chuẩn bị, diễn tập và ghi biên bản AC04 (N02-A tự ghi trong [commit `d43ba5e`](https://github.com/uit-se358-2026-hk1/se358-N02/commit/d43ba5ed796f3f1c95b8855703c74bc155a9d363)). Giờ A và giờ E ghi riêng. Giữ tổng tạm tính cho tới khi xác minh không chồng lặp. #73 (AC03) chưa khai giờ. #76 (0,1 giờ) là phát sinh ngoài phạm vi này. |
+| Chi phí | Thêm khoảng 950.000 đ, trong trần 110 triệu đồng | Nhân công 6,70 × 150.000 = **1.005.000 đ** tạm tính. Token, Supabase, Azure đều 0 đ. Vẫn trong trần. |
 
 **Nhận xét.** Phương án A giữ đủ phạm vi và chi phí trong trần, nhưng không giữ được mốc 06/12. Nguyên nhân chính:
-- #12 cần 5 vòng review, trong đó có một lỗi deadlock thật phải sửa.
+- #12 có kết quả đúng hạn nhưng cần 5 vòng review, trong đó có một lỗi deadlock thật phải sửa.
 - AC01 của #13 phải thử lại vì lượt đầu chạy trên commit cũ và nhận mã nguồn dạng zip.
 
-Giờ ghi nhận thấp hơn kế hoạch vì chỉ gồm giờ khai trong PR. Giờ review của người khác và giờ họp chưa được tính.
+Giờ ghi nhận thấp hơn kế hoạch vì chỉ gồm giờ đã khai. Giờ review của người khác và giờ họp chưa được tính.
 
 ## QĐ-05 · Xử lý SC-04 (đợt 3)
 
