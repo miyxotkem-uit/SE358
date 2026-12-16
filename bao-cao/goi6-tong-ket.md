@@ -12,11 +12,11 @@ N02 bàn giao cổng thông tin chiến dịch tình nguyện với [**7/7 chứ
 
 | Điều kiện | Kết quả | Bằng chứng |
 |---|---|---|
-| D1 · Đủ AC | Chưa đạt | [AC06 của #13](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481) chưa đạt, chờ N02-C gắn thẻ `goi-6` vào commit đã kiểm. |
+| D1 · Đủ AC | Chưa đạt | [AC06 của #13](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481) chưa đến hạn (thuộc Gói 6), chờ N02-C gắn thẻ `goi-6` vào commit đã kiểm. |
 | D2 · Giao diện, API Java và PostgreSQL | Đạt | [8/8 ca trình duyệt](../docs/kiem-thu-hoi-quy-hm11.md) đạt. [TN-01](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7539511805) sửa nội dung, thay ảnh và xuất danh sách trong khoảng 38 giây. |
 | D3 · Đầu vào, quyền, trạng thái | Đạt | [Các ca điểm danh](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm9AttendanceIntegrationTest.java) kiểm mã 400, 403 và chặn sửa ca đã chốt. |
-| D4 · Migration và ràng buộc | Chưa có bằng chứng | [Backend mặc định tắt Flyway](../database/DATABASE.md#migration-và-vận-hành). [Bộ thử](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm1IntegrationTest.java) nạp `schema.sql`, chưa chứng minh Flyway chạy đủ V1–V8 trên CSDL rỗng. |
-| D5 · Gửi lặp và tranh chỗ | Đạt | [T01–T03](../docs/kiem-thu-hoi-quy-hm11.md) chạy đồng thời trên PostgreSQL. Gửi lặp cùng `Idempotency-Key` chỉ tạo một đăng ký. |
+| D4 · Migration và ràng buộc | Chưa có bằng chứng | [Backend mặc định tắt Flyway](../database/DATABASE.md#migration-và-vận-hành). [Bộ thử](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm1IntegrationTest.java) nạp `schema.sql`, chưa chứng minh Flyway chạy đủ V1–V8 trên CSDL rỗng. Biên bản [HM11](../docs/kiem-thu-hoi-quy-hm11.md) và [README](../README.md#kiểm-thử) ghi sai Flyway `V1–V10` vì `database/migrations/` và `src/be/src/main/resources/db/migration/` chỉ có V1–V8. |
+| D5 · Gửi lặp và tranh chỗ | Đạt | [T01–T03](../docs/kiem-thu-hoi-quy-hm11.md) chạy đồng thời trên PostgreSQL. Gửi lặp cùng `Idempotency-Key` chỉ tạo một đăng ký. Trong `Hm8ParticipationTest`, hủy lặp cùng khóa chỉ trả một chỗ ([T07](../docs/kiem-thu-hoi-quy-hm11.md)). Sau đổi ca (`TRANSFERRED`) hoặc hủy (`CANCELLED`), gửi lại cùng khóa nhận được biên lai cũ ([T15](../docs/kiem-thu-hoi-quy-hm11.md)). Khi [điểm danh](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm9AttendanceIntegrationTest.java), gửi lại cùng khóa và nội dung nhận được phản hồi cũ, không thêm bản ghi `audit_logs`. |
 | D6 · Không còn lỗi nghiêm trọng | Đạt | [#12, AC06](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12#issuecomment-7573629885) xác nhận trong phạm vi F01–F07. 66 ca E2E mock cũ vẫn hỏng. |
 | D7 · Nhánh riêng và hồ sơ PR | Đạt | `kiem-pr` đạt trên [#68](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/47708736577) và [#74](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/48298999498). [#68 có log tác tử](../log-tac-tu/PR-68.md), #74 làm tay. |
 | D8 · Review độc lập và merge | Đạt | N02-E duyệt [#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68), chỉ chạy được phần FE. N02-D tổ chức thử máy sạch và duyệt [#74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#pullrequestreview-6260692898). Con người merge cả hai PR. |
@@ -25,7 +25,7 @@ N02 bàn giao cổng thông tin chiến dịch tình nguyện với [**7/7 chứ
 - [#12 và #13](goi5-sprint3.md#4-retro-ba-dòng) đều đóng trước kết luận nghiệm thu toàn hạng mục. Lần sau, N02-B ghi kết luận từng AC rồi mới đóng issue.
 - Nghiệm thu trễ 4 ngày so với [mốc 06/12 của QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2). Cần dự phòng thời gian review (#12 qua 5 vòng) và thử lại trên máy sạch (#13).
 
-<!-- điền (N02-A, #82): sáu con số và sai số ước lượng qua ba sprint -->
+<!-- điền: (N02-A, #82) sáu con số và sai số ước lượng qua ba sprint -->
 
 ## 2. So sánh mô hình tuần tự và mô hình thích ứng
 
@@ -55,7 +55,7 @@ N02 [trả lời cả ba phát hiện trong Gói 5](goi5-sprint3.md#trả-lời-
 
 1. **Khởi tạo CSDL trên máy sạch · đã sửa.** Ở thẻ `goi-4`, PostgreSQL thiếu schema `auth`, API trả HTTP 500. Sau [PR #76](https://github.com/uit-se358-2026-hk1/se358-N02/pull/76), N02-E [kiểm lại trên volume mới ở #74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#issuecomment-7503806805). API trả HTTP 200 với hai chiến dịch.
 2. **Thiếu kết luận AC05 của #42 trong Sổ NKQĐ · đã sửa.** N02-C cập nhật [QĐ-03](../nhat-ky-quyet-dinh.md#qđ-03--xử-lý-sc-08-đợt-1). Lần đầu chưa chứng minh đạt. [Lần hai ngày 25/11](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7155719640), người thử dùng phiếu nội dung có sẵn, tự thao tác đến công bố trong 1 phút 50 giây. [N02-B chấp nhận kết quả](https://github.com/uit-se358-2026-hk1/se358-N02/pull/54#issuecomment-7157046357).
-3. **Đóng issue trước tích hợp · đã sửa một phần.** [#11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/11) đóng 19/11, FE qua nhánh trung gian ở [#51](https://github.com/uit-se358-2026-hk1/se358-N02/pull/51) rồi vào `main` ngày 20/11 qua [#55](https://github.com/uit-se358-2026-hk1/se358-N02/pull/55). [#10](https://github.com/uit-se358-2026-hk1/se358-N02/issues/10) đóng 21/11, [#65](https://github.com/uit-se358-2026-hk1/se358-N02/pull/65) vào `main` ngày 27/11. Tính theo ngày đóng làm ngắn cycle time của cả hai, số hạng mục hoàn tất cuối Sprint 2 vẫn giữ nguyên. Sang Sprint 3, #12 và #13 đóng sau tích hợp nhưng vẫn trước nghiệm thu. [Theo dõi tại #71](https://github.com/uit-se358-2026-hk1/se358-N02/issues/71).
+3. **Đóng issue trước tích hợp · đã sửa một phần.** [#11](https://github.com/uit-se358-2026-hk1/se358-N02/issues/11) đóng 19/11, FE qua nhánh trung gian ở [#51](https://github.com/uit-se358-2026-hk1/se358-N02/pull/51) rồi vào `main` ngày 20/11 qua [#55](https://github.com/uit-se358-2026-hk1/se358-N02/pull/55). [#10](https://github.com/uit-se358-2026-hk1/se358-N02/issues/10) đóng 21/11, [#65](https://github.com/uit-se358-2026-hk1/se358-N02/pull/65) vào `main` ngày 27/11. Tính theo ngày đóng làm ngắn cycle time của cả hai, số hạng mục hoàn tất cuối Sprint 2 vẫn giữ nguyên. Sang Sprint 3, #12 và #13 đóng sau tích hợp nhưng vẫn trước nghiệm thu. Đã đối chiếu tại [#71](https://github.com/uit-se358-2026-hk1/se358-N02/issues/71) (đóng 10/12). N02-B còn cần ghi kết luận từng AC trước khi đóng issue. Theo dõi tiếp tại [#81](https://github.com/uit-se358-2026-hk1/se358-N02/issues/81).
 
 **Điều học được**
 
@@ -70,3 +70,5 @@ N02 [trả lời cả ba phát hiện trong Gói 5](goi5-sprint3.md#trả-lời-
 ### N02-B
 
  Trong quá trình thực hiện dự án, tôi đã chủ động tiếp thu và chỉnh sửa theo góp ý của người review (#77, #79, #80). Tuy nhiên, khi xây dựng phương án chuyển đổi sang AWS, tôi chưa xem xét đầy đủ chi phí và phương án kết nối giữa các dịch vụ (#79). Tôi cũng chưa kiểm soát chặt chẽ việc nghiệm thu khi để issue #12 và #13 đóng trước khi có kết luận đầy đủ các tiêu chí nghiệm thu. Ngoài ra, việc ước lượng thời gian chưa sát thực tế khiến nhóm nghiệm thu trễ 4 ngày so với mục tiêu điều chỉnh. Qua đó, tôi rút ra bài học cần kiểm chứng kỹ kết quả của tác tử, dự phòng thời gian cho việc review và kiểm thử, đồng thời xác nhận đầy đủ các tiêu chí nghiệm thu trước khi đóng issue.
+
+<!-- điền: phản tỉnh của N02-A, N02-C, N02-D, N02-E -->
