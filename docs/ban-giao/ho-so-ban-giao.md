@@ -169,3 +169,41 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 **Kết luận đối chiếu:**
 - **Theo mức tối thiểu môn học:** 7/7 tính năng F01–F07 có hạng mục đã đóng (#2–#11), vượt ngưỡng tối thiểu 4 tính năng về phạm vi; hồi quy #12 đã có (PR #68); kết luận "đạt S1" chốt trên commit gắn thẻ `goi-6`.
 - **Theo mức hoàn thành MVP bàn giao:** N02-B nghiệm thu `#13 HM12` AC01–AC05 ngày 10/12 ([kết luận](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481)): AC01 lượt TN-02 ngày 09/12 trên `7dc2376` (14 phút, đạt hai điều kiện T1, xem README "Thử trên máy sạch"), AC02 khoảng 38 giây, AC03 và AC04 có bằng chứng ở mục 5–6. Còn lại con người gắn thẻ `goi-6` (AC06); `#12 HM11` đã đóng.
+
+---
+
+## 9. Kiểm chứng bàn giao Gói 6 (#85)
+
+### 9.1 Hướng dẫn chạy trên máy sạch (`README.md`)
+
+- **Bằng chứng người ngoài nhóm:** lượt **TN-02** (ngày `09/12/2026`), thao tác theo [`README.md`](../../README.md#thử-trên-máy-sạch) và [phiếu thử AC01–AC02](phieu-thu-ac01-ac02.md) mục 1.2 trên commit **`7dc2376`**.
+- **Thời gian và kết quả:** **14 phút** (≤ 30 phút), đạt cả hai điều kiện `T1` (`GET http://localhost:8080/api/v1/public/campaigns` trả `HTTP 200` kèm JSON chiến dịch; mở được `http://localhost:5173/dang-nhap`). Môi trường: Windows 11, Node `v24.15.0`, Docker `29.10.1` (hỗ trợ duy nhất: N02-D dùng tài khoản GitHub riêng để `TN-02` có quyền `git clone` kho lớp).
+- **Nghiệm thu:** N02-B xác nhận đạt AC01 của `#13` ngày `10/12/2026` ([kết luận nghiệm thu](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481)).
+- **Đối chiếu không đổi mã đến mốc Gói 6:** đối chiếu `git diff --stat 7dc2376..d99b7d9` (`origin/main` ngày `17/12/2026`) chỉ thay đổi 10 tệp tài liệu `.md` (`README.md` chỉ thêm 1 dòng xử lý lỗi thường gặp và dòng kết quả `TN-02`); không thay đổi mã nguồn `src/fe`, `src/be`, `database/`, `docker-compose.yml` hay các bước cài đặt. Dẫn lại kết quả `TN-02` cho Gói 6 (chờ N02-D xác nhận khi review PR `#87`).
+
+### 9.2 Xác minh lệnh kiểm thử một bước (`npm test`)
+
+Chạy ngày `17/12/2026` bởi N02-E trên nhánh `docs/goi6-backlog` tại commit **`35e8bb7`** (cây mã nguồn `src/`, `database/`, `tools/`, `docker-compose.yml`, `package.json` trùng khớp hoàn toàn `origin/main` **`d99b7d9`**, `git diff` rỗng). Môi trường: Windows (`win32 x64`), Node `v22.17.1`, OpenJDK `21.0.10`, Playwright Chromium (`npx --prefix src/fe playwright install chromium`).
+
+| Tầng kiểm thử | Lệnh | Đạt | Hỏng | Bỏ qua | Thời gian | Ghi chú |
+|---|---|---:|---:|---:|---:|---|
+| Backend PostgreSQL | `npm test` (tầng 1) | 99 | 0 | 0 | 134,3s | 14 suites, `EmbeddedPostgres` + `supabaseSchema` |
+| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 133 | 0 | 0 | 12,8s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 | 0 | 0 | 28,5s | `Hm1BrowserBridge` + Chromium, `flaky=0` |
+| **Tổng cộng** | **`npm test`** | **240** | **0** | **0** | **176,1s** | **ĐẠT** (mã thoát `0`). Chờ N02-D đối chiếu cùng commit tại `#84` / review PR `#87`. |
+
+*(Ghi nhận: lần chạy đầu trước khi cài Chromium cho thấy tầng 1 đạt 99/99, tầng 2 đạt 133/133, tầng 3 báo lỗi 8/8 do thiếu trình duyệt; sau bước cài một lần trong `README.md` thì cả 3 tầng đạt 240/240.)*
+
+### 9.3 Kiểm chứng hành vi thực tế các tính năng trên cùng commit
+
+Thực hiện ngày `17/12/2026` trên cùng commit **`35e8bb7`** (mã khớp `origin/main` **`d99b7d9`**) bằng hệ thống Spring Boot + PostgreSQL nhúng + xác thực JWT/JWKS qua `node tools/maven.mjs bridge` (`http://127.0.0.1:8089`). Vượt ngưỡng tối thiểu 4 tính năng: đã kiểm cả **7 tính năng `F01`–`F07`** (5 luồng ghi dữ liệu đầu-cuối + 2 luồng đọc/nháp kèm ràng buộc nghiệp vụ):
+
+| Tính năng | Thao tác thực tế đã chạy | Kết quả quan sát | Đạt/Không |
+|---|---|---|---|
+| **F01** Đăng nhập & phân quyền | Đăng nhập 3 vai trò (`VOLUNTEER`, `COORDINATOR`, `PRIMARY_COORDINATOR`) qua `/auth/v1/token`; gọi `GET /api/v1/me` và `GET /api/v1/coordinator/permissions/snapshot`. | `/api/v1/me` trả đúng `role=VOLUNTEER` từ PostgreSQL (không tin metadata giả trong JWT); `VOLUNTEER` và `COORDINATOR` bị chặn `403` tại `/permissions/snapshot`; `PRIMARY_COORDINATOR` trả `HTTP 200`. | Đạt |
+| **F02** Quản lý & công bố chiến dịch, hoạt động, ca | `COORDINATOR` tạo chiến dịch `G6-TEST-2027` (`DRAFT`), thêm hoạt động, tạo 2 ca tương lai (sức chứa 5) rồi công bố (`POST .../publish`). | Các lệnh trả `HTTP 200`, chiến dịch chuyển sang `PUBLISHED` và tự gán quyền cho người tạo. | Đạt |
+| **F03** Tra cứu công khai | Khách vãng lai (không JWT) gọi `GET /api/v1/public/campaigns` và `GET /api/v1/public/campaigns/{id}`. | Trả `HTTP 200`, hiện ngay `G6-TEST-2027` kèm 2 ca mới tạo; không lộ các chiến dịch `DRAFT`. | Đạt |
+| **F04** Đăng ký ca & giữ chỗ an toàn | `VOLUNTEER` gửi `POST /api/v1/registrations` kèm `Idempotency-Key` vào ca sáng; sau đó gửi lặp đúng cùng khóa. | Lần 1 trả `HTTP 200` (`CONFIRMED`, `confirmedCount=1`); lần 2 gửi lặp trả lại đúng biên lai cũ, không tạo bản ghi trùng. | Đạt |
+| **F05** Lịch cá nhân, đổi ca & hủy ca | `VOLUNTEER` gọi `GET /api/v1/me/registrations`, đổi sang ca chiều (`POST .../transfer` + `Idempotency-Key`), rồi hủy đăng ký mới (`POST .../cancel` + `Idempotency-Key`). | Xem lịch trả `HTTP 200`; đổi ca trả `HTTP 200` (đăng ký cũ `TRANSFERRED`, tạo `transferredToId` ở ca chiều); hủy ca trả `HTTP 200` (`CANCELLED`). | Đạt |
+| **F06** Điểm danh theo ca | `COORDINATOR` mở bảng điểm danh `GET /api/v1/shifts/{id}/attendance` và thử chốt điểm danh ca tương lai (`POST .../attendance/close`). | Xem bảng điểm danh trả `HTTP 200`; thử chốt sớm trước giờ kết thúc ca bị chặn đúng nghiệp vụ `409 SHIFT_NOT_ENDED`. | Đạt |
+| **F07** Tổng hợp & tạo báo cáo chiến dịch | `COORDINATOR` gọi `GET /api/v1/campaigns/{id}/report`, tạo snapshot `DRAFT` (`POST .../report-snapshots`), thử công bố khi chưa có ca chốt điểm danh, và kiểm tra `GET /api/v1/public/campaigns/{id}/reports` ở vai trò khách. | Tổng hợp và tạo `DRAFT` trả `HTTP 200`; công bố khi chưa chốt điểm danh bị chặn đúng nghiệp vụ `409 INVALID_REPORT_STATE`; khách vãng lai nhận `404` (không lộ bản `DRAFT`). | Đạt |

@@ -1,6 +1,6 @@
 # Backlog còn lại (Gói 6)
 
-Danh sách các hạng mục còn mở và tồn đọng kỹ thuật thực tế tại thời điểm bàn giao, làm căn cứ theo dõi trước và sau khi gắn thẻ `goi-6`. Không tự thêm hạng mục giả định. Rà lại ngày 15/12/2026 (#85): việc đã xong chuyển xuống mục 2, mỗi việc còn lại có nguồn ghi nhận.
+Danh sách các hạng mục còn mở và tồn đọng kỹ thuật thực tế tại thời điểm bàn giao, làm căn cứ theo dõi trước và sau khi gắn thẻ `goi-6`. Không tự thêm hạng mục giả định. Rà lại ngày 15/12/2026 (`#85`), cập nhật ngày 17/12/2026 theo `#88`, `#89`: việc đã xong chuyển xuống mục 2, mỗi việc còn lại có nguồn ghi nhận.
 
 ## 1. Việc còn lại
 
@@ -15,8 +15,8 @@ Danh sách các hạng mục còn mở và tồn đọng kỹ thuật thực t�
 | 7 | Xử lý rủi ro thư viện xuất Excel `xlsx@0.18.5` (`GHSA-4r6h-8v6p-xvw6`, `GHSA-5pgg-2g8v-p4x9`, `fixAvailable: false` trên npm) cùng 25 cảnh báo `npm audit` trong `src/fe` (thay thư viện có bản vá hoặc chuyển tạo `.xlsx` về backend khi nâng cấp). | `npm audit` (`src/fe`, `2026-12-01`), `src/fe/package.json`, `bao-cao/goi4-sprint2.md` (`R-07`), `docs/HM1-INTEGRATION.md` |
 | 8 | Tham số hóa cổng backend trong `docker-compose.yml` (`"8080:8080"` đang viết cứng) và thống nhất cấu hình API base/proxy ở frontend (`src/fe/vite.config.ts`, `http-catalog-service.ts`, `hm3/http-service.ts` dùng `VITE_API_URL` trong khi nơi khác dùng `VITE_API_BASE_URL`). | `docker-compose.yml`, `src/fe/vite.config.ts`, `src/fe/src/features/campaigns/services/http-catalog-service.ts`, `src/fe/src/features/campaign-management/hm3/http-service.ts` |
 | 9 | Nâng giới hạn hoặc bổ sung xuất danh sách đăng ký theo lô/streaming khi số đăng ký một chiến dịch vượt ngưỡng cứng `EXPORT_LIMIT = 200` hàng. | `src/be/src/main/java/vn/edu/uit/se358/summercampaign/service/CoordinatorRegistrationsService.java`, `src/fe/src/features/campaign-management/hm7/RegistrationListPage.tsx` |
-| 10 | N02-A và N02-E đối chiếu 6,70 giờ công tạm tính của `#12`/`#13` (giờ AC04 và giờ khai trên `#74` có thể chồng nhau; `#73` chưa khai giờ), rồi chốt AC và CPI của EVM. | `bao-cao/goi5-sprint3.md` (Phần bổ sung: EVM), `nhat-ky-quyet-dinh.md` (`QĐ-04`, dòng Giờ công) |
-| 11 | Thực hiện kế hoạch chuyển đổi mô phỏng của `QĐ-05` (14–31/12/2026: CSDL và đăng nhập sang Amazon RDS/Cognito, ước lượng 50,17 giờ), tắt Supabase Pro trước 01/01/2027 và ghi kết quả thực tế. | `nhat-ky-quyet-dinh.md` (`QĐ-05`, Kế hoạch chuyển đổi), PR `#79`, `phieu-su-co/dot3_N02_SC-04.md` |
+| 10 | N02-A và N02-E đối chiếu 6,70 giờ công tạm tính của `#12`/`#13` (giờ AC04 và giờ khai trên `#74` có thể chồng nhau; `#73` chưa khai giờ), rồi chốt AC và CPI của EVM. | Issue `#88`, `bao-cao/goi5-sprint3.md` (Phần bổ sung: EVM), `nhat-ky-quyet-dinh.md` (`QĐ-04`, dòng Giờ công) |
+| 11 | Tổng hợp kết luận kịch bản chuyển đổi mô phỏng `QĐ-05` đến mốc 31/12/2026 (bàn giao 20/12 giữ trên Supabase, không chuyển thật và không tắt dịch vụ trong môn học; chỉ áp dụng phương án chuyển AWS RDS/Cognito nếu vận hành thật phát sinh điều kiện kích hoạt của `QĐ-05`). | Issue `#89` (N02-B chốt 17/12), `nhat-ky-quyet-dinh.md` (`QĐ-05`, Kế hoạch chuyển đổi), PR `#79`, `phieu-su-co/dot3_N02_SC-04.md` |
 | 12 | Xác nhận ngày phát động thực tế ngoài môn học để ánh xạ lại đường găng vận hành, và thiết lập quy trình lưu trữ/xóa dữ liệu cá nhân theo chu kỳ khi vận hành lâu dài. | `phieu-su-co/dot1_N02_SC-08.md`, `phieu-su-co/dot2_N02_SC-05.md`, `database/DATABASE.md` |
 
 ## 2. Đã xong (tách khỏi backlog)
