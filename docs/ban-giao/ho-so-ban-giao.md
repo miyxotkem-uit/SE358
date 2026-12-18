@@ -179,7 +179,7 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 - **Bằng chứng người ngoài nhóm:** lượt **TN-02** (ngày `09/12/2026`), thao tác theo [`README.md`](../../README.md#thử-trên-máy-sạch) và [phiếu thử AC01–AC02](phieu-thu-ac01-ac02.md) mục 1.2 trên commit **`7dc2376`**.
 - **Thời gian và kết quả:** **14 phút** (≤ 30 phút), đạt cả hai điều kiện `T1` (`GET http://localhost:8080/api/v1/public/campaigns` trả `HTTP 200` kèm JSON chiến dịch; mở được `http://localhost:5173/dang-nhap`). Môi trường: Windows 11, Node `v24.15.0`, Docker `29.10.1` (hỗ trợ duy nhất: N02-D dùng tài khoản GitHub riêng để `TN-02` có quyền `git clone` kho lớp).
 - **Nghiệm thu:** N02-B xác nhận đạt AC01 của `#13` ngày `10/12/2026` ([kết luận nghiệm thu](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481)).
-- **Đối chiếu không đổi mã đến mốc Gói 6:** đối chiếu `git diff --stat 7dc2376..d99b7d9` (`origin/main` ngày `17/12/2026`) chỉ thay đổi 10 tệp tài liệu `.md` (`README.md` chỉ thêm 1 dòng xử lý lỗi thường gặp và dòng kết quả `TN-02`); không thay đổi mã nguồn `src/fe`, `src/be`, `database/`, `docker-compose.yml` hay các bước cài đặt. Dẫn lại kết quả `TN-02` cho Gói 6 (chờ N02-D xác nhận khi review PR `#87`).
+- **Đối chiếu không đổi mã đến mốc Gói 6:** đối chiếu `git diff --stat 7dc2376..d99b7d9` (`origin/main` ngày `17/12/2026`) chỉ thay đổi 10 tệp tài liệu `.md` (`README.md` chỉ thêm 1 dòng xử lý lỗi thường gặp và dòng kết quả `TN-02`); không thay đổi mã nguồn `src/fe`, `src/be`, `database/`, `docker-compose.yml` hay các bước cài đặt. Dẫn lại kết quả `TN-02` cho Gói 6; N02-D xác nhận đạt ngày `18/12/2026`, không cần thử lại ([review PR `#87`](https://github.com/uit-se358-2026-hk1/se358-N02/pull/87#pullrequestreview-6407915050)).
 
 ### 9.2 Xác minh lệnh kiểm thử một bước (`npm test`)
 
@@ -190,7 +190,11 @@ Chạy ngày `17/12/2026` bởi N02-E trên nhánh `docs/goi6-backlog` tại com
 | Backend PostgreSQL | `npm test` (tầng 1) | 99 | 0 | 0 | 134,3s | 14 suites, `EmbeddedPostgres` + `supabaseSchema` |
 | Frontend Unit/Types/Lint | `npm test` (tầng 2) | 133 | 0 | 0 | 12,8s | `test:types` + `eslint` + `node --test` |
 | Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 | 0 | 0 | 28,5s | `Hm1BrowserBridge` + Chromium, `flaky=0` |
-| **Tổng cộng** | **`npm test`** | **240** | **0** | **0** | **176,1s** | **ĐẠT** (mã thoát `0`). Chờ N02-D đối chiếu cùng commit tại `#84` / review PR `#87`. |
+| **Tổng cộng** | **`npm test`** | **240** | **0** | **0** | **176,1s** | **ĐẠT** (mã thoát `0`). N02-D đối chiếu khớp 240/240, xem dưới bảng. |
+
+**Đối chiếu của N02-D** ([review PR `#87`](https://github.com/uit-se358-2026-hk1/se358-N02/pull/87#pullrequestreview-6407915050), ngày `18/12/2026`, dùng chung cho `#84`): chạy `npm test` trên đúng commit **`d99b7d9`**, đạt **240/240** (0 hỏng, 0 bỏ qua, 487,8s, mã thoát `0`), gồm Backend 99, Frontend 133, Browser 8. Môi trường: `win32 x64`, Node `v24.15.0`, JDK `25.0.4`.
+
+Số ca tăng từ 224 (mục 8, báo cáo của PR `#68`) lên 240 do PR `#77` (lưu ảnh chiến dịch) thêm 6 ca Backend và 10 ca Frontend.
 
 *(Ghi nhận: lần chạy đầu trước khi cài Chromium cho thấy tầng 1 đạt 99/99, tầng 2 đạt 133/133, tầng 3 báo lỗi 8/8 do thiếu trình duyệt; sau bước cài một lần trong `README.md` thì cả 3 tầng đạt 240/240.)*
 
