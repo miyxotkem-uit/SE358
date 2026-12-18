@@ -25,11 +25,26 @@ N02 bàn giao cổng thông tin chiến dịch tình nguyện với [**7/7 chứ
 - [#12 và #13](goi5-sprint3.md#4-retro-ba-dòng) đều đóng trước kết luận nghiệm thu toàn hạng mục. Lần sau, N02-B ghi kết luận từng AC rồi mới đóng issue.
 - Nghiệm thu trễ 4 ngày so với [mốc 06/12 của QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2). Cần dự phòng thời gian review (#12 qua 5 vòng) và thử lại trên máy sạch (#13).
 
-<!-- điền: (N02-A, #82) sáu con số và sai số ước lượng qua ba sprint -->
+### Sáu chỉ số tại thời điểm chốt từng sprint
+
+| Chỉ số | [Sprint 1](goi3-sprint1.md) | [Sprint 2](goi4-sprint2.md) | [Sprint 3](goi5-sprint3.md) |
+|---|---:|---:|---:|
+| Hạng mục đóng (giờ ước lượng khả năng nhất) | 15 (76 giờ) | 8 (32,5 giờ) | 3 (13 giờ) |
+| Thời gian trung bình từ mở đến đóng | 7,5 ngày | 23 ngày | 39 ngày |
+| Sai số (giờ ghi nhận / giờ ước lượng) | −38% (43,5/70) | −65% (11,23/32,5) | −55% (5,8/13) |
+| PR tác tử đạt lần đầu | 5/16 (31%) | 9/12 (75%) | 1/3 (33%) |
+| Tỷ trọng thẩm định | 16,3/43,5 giờ (37%) | 6,7/11,23 giờ (60%) | 2/5,8 giờ (34%) |
+| Chi phí token ghi nhận | 20.000 đ | 0 đ | 0 đ |
+
+[Sổ Ước lượng](../scripts/so_uoc_luong.py) và [cách tính](../scripts/sau_con_so.py) cho sai số bằng (tổng giờ ghi nhận / tổng giờ khả năng nhất − 1) × 100% trên các hạng mục đã đóng có ước lượng và PR. Sprint 1 có 14/15 hạng mục đủ dữ liệu. Khi chạy lại ngày 15/12, Sprint 2–3 khớp sau làm tròn, còn Sprint 1 có 16 hạng mục, 7,2 ngày, −34% (47,55/72 giờ), 7/19 PR đạt lần đầu, 39% thẩm định và 20.000 đ token. Bảng giữ mốc 15/11 của Sprint 1. Lần chạy lại tính thêm #26 đã được gắn milestone (2 giờ dự kiến, 3,75 giờ ghi ở #27) và hai PR #46, #47 của #39 (mỗi PR 0,15 giờ). Trừ các phần này, mẫu tính sai số trở về 43,50/70 giờ.
+
+Sprint 2 lệch nhiều nhất. Riêng #10 và #42 cùng dự kiến 6 giờ mỗi việc nhưng chỉ ghi 1,48 và 1,50 giờ, chiếm 9,02 trong 21,27 giờ chênh lệch. Bảng Sprint 3 giữ 5,8 giờ, gồm 5,7 giờ của #12, #13 và 0,1 giờ của #75.
+
+**EVM riêng cho #12 và #13.** Ngày 10/12, nhóm tạm tính 6,70 giờ (5,70 giờ từ #68, #77, #74 và 1 giờ AC04), AC 1.005.000 đ, CPI 1,79. Ngày 18/12, [N02-E xác nhận #74 không trùng AC04](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834592260) và [N02-C bổ sung 1,50 giờ AC03 ở #73](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834488072), tách khỏi công ghép tài liệu. Tổng sau đối chiếu là 8,20 giờ. AC = 8,20 × 150.000 = **1.230.000 đ**, tăng 225.000 đ. EV giữ nguyên 1.800.000 đ nên CPI = EV/AC ≈ **1,46**.
 
 ## 2. So sánh mô hình tuần tự và mô hình thích ứng
 
-<!-- điền: so sánh bằng số liệu của chính nhóm -->
+Nếu làm tuần tự, nhóm có thể dùng mốc kiểm thử xong để quyết định bàn giao. Với lịch cũ trong [QĐ-04](../nhat-ky-quyet-dinh.md), thử ngoài nhóm ngày 14–19/12 sẽ muộn hơn mục tiêu mới 06/12 ít nhất 8 ngày. Nhóm chọn làm song song hồi quy #12 và README #13. Lượt thử 03/12 phát hiện vướng mắc, lượt 09/12 đạt và B nghiệm thu ngày 10/12, trễ mục tiêu 4 ngày nhưng sớm 10 ngày so với mốc ban đầu 20/12. Với lịch thay đổi, nhóm nên thử sớm và vẫn giữ bước nghiệm thu sau khi có kết quả của cả hai việc. [Bằng chứng bàn giao](../docs/ban-giao/ho-so-ban-giao.md)
 
 ## 3. Cách nhóm dùng tác tử AI
 
