@@ -64,7 +64,18 @@ N02 [trả lời cả ba phát hiện trong Gói 5](goi5-sprint3.md#trả-lời-
 
 ## 5. RACI và truyền thông thực tế
 
-<!-- điền: ma trận RACI và cách nhóm thực sự trao đổi thông tin trong học kỳ -->
+Nhóm luân phiên điều phối từ N02-E (Sprint 0) sang N02-A, N02-B và N02-C ([kế hoạch](goi2-ke-hoach.md)). Bảng dùng chữ cuối của mã N02 để chỉ thành viên. Cột I ghi người nhận thông tin qua báo cáo hoặc issue chung.
+
+| Công việc | R · Thực hiện | A · Chịu trách nhiệm cuối | C · Tham vấn | I · Nhận tin |
+|---|---|---|---|---|
+| Điều chỉnh lịch bàn giao theo [QĐ-04](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64) | A | B | C, D, E | Cả nhóm |
+| [Kiểm thử hồi quy #12](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) | D | B | E | A, C |
+| [Thử README và bàn giao #13](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74) | E | B | D | A, C |
+| [Tổng hợp báo cáo Sprint 3](https://github.com/uit-se358-2026-hk1/se358-N02/issues/71) | A, C | C | B | D, E |
+
+Ở Sprint 1, E phát hiện lỗi phân quyền khi review [#27](https://github.com/uit-se358-2026-hk1/se358-N02/pull/27). A quyết định tách bản sửa để nhóm khôi phục Sprint 1 trước rồi xử lý lỗi ở [#43](https://github.com/uit-se358-2026-hk1/se358-N02/pull/43) ([QĐ-02](../nhat-ky-quyet-dinh.md#qđ-02--giữ-nguyên-lỗi-phân-quyền-hm3hm4-khi-khôi-phục-sprint-1-sửa-ở-pr-riêng)). Khi lịch bàn giao thay đổi, A chuẩn bị phương án, cả nhóm góp ý và B chốt trong [#64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64).
+
+Ở Sprint 3, D và E review chéo. Hai issue #12 và #13 đã đóng ngày 08 và 09/12, đến 10/12 B mới ghi [kết luận nghiệm thu từng hạng mục](goi5-sprint3.md#1-cam-kết-và-thực-tế). Để tránh báo xong quá sớm, khi tổng hợp tiến độ cần dẫn kết luận của người nghiệm thu cùng với PR đã merge.
 
 ## Phụ lục. Phản tỉnh cá nhân
 ### N02-B
