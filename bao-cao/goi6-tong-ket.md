@@ -68,14 +68,17 @@ Nhóm luân phiên điều phối từ N02-E (Sprint 0) sang N02-A, N02-B và N0
 
 | Công việc | R · Thực hiện | A · Chịu trách nhiệm cuối | C · Tham vấn | I · Nhận tin |
 |---|---|---|---|---|
-| Điều chỉnh lịch bàn giao theo [QĐ-04](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64) | A | B | C, D, E | Cả nhóm |
+| Điều chỉnh lịch bàn giao theo [QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2) | A | B | C, D, E | Cả nhóm |
 | [Kiểm thử hồi quy #12](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) | D | B | E | A, C |
 | [Thử README và bàn giao #13](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74) | E | B | D | A, C |
-| [Tổng hợp báo cáo Sprint 3](https://github.com/uit-se358-2026-hk1/se358-N02/issues/71) | A, C | C | B | D, E |
+| Chọn phương án mô phỏng theo [QĐ-05](../nhat-ky-quyet-dinh.md#qđ-05--xử-lý-sc-04-đợt-3) | C (dự thảo), B (khảo sát giá) | B | E (review), A (đối chiếu phí) | Cả nhóm |
+| [Báo cáo Sprint 3](https://github.com/uit-se358-2026-hk1/se358-N02/issues/71) | A (sáu con số và EVM), C (tổng hợp) | C | B | D, E |
 
-Ở Sprint 1, E phát hiện lỗi phân quyền khi review [#27](https://github.com/uit-se358-2026-hk1/se358-N02/pull/27). A quyết định tách bản sửa để nhóm khôi phục Sprint 1 trước rồi xử lý lỗi ở [#43](https://github.com/uit-se358-2026-hk1/se358-N02/pull/43) ([QĐ-02](../nhat-ky-quyet-dinh.md#qđ-02--giữ-nguyên-lỗi-phân-quyền-hm3hm4-khi-khôi-phục-sprint-1-sửa-ở-pr-riêng)). Trong cuộc họp 13/11, cả năm thành viên thống nhất sửa trải nghiệm tạo chiến dịch và giữ phạm vi ([QĐ-03](../nhat-ky-quyet-dinh.md#qđ-03--xử-lý-sc-08-đợt-1)). Sang Sprint 2, A đề xuất lịch bàn giao mới, cả nhóm duyệt và B xác nhận khi review [#64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64).
+Nhóm dùng GitHub Issues để giao việc và ghi kết quả nghiệm thu, bình luận trên PR để góp ý, họp nhóm để chốt phương án. Khi review [#27](https://github.com/uit-se358-2026-hk1/se358-N02/pull/27), E phát hiện lỗi phân quyền. A quyết định khôi phục Sprint 1 trước và tách bản sửa sang [#43](https://github.com/uit-se358-2026-hk1/se358-N02/pull/43) theo [QĐ-02](../nhat-ky-quyet-dinh.md#qđ-02--giữ-nguyên-lỗi-phân-quyền-hm3hm4-khi-khôi-phục-sprint-1-sửa-ở-pr-riêng).
 
-Ở Sprint 3, D và E review chéo. Hai issue #12 và #13 lần lượt đóng ngày 08/12 và 09/12. Đến 10/12, B mới ghi [kết luận nghiệm thu từng hạng mục](goi5-sprint3.md#1-cam-kết-và-thực-tế). Để tránh báo xong quá sớm, khi tổng hợp tiến độ cần dẫn kết luận của người nghiệm thu cùng với PR đã merge.
+Ngày 13/11, cả nhóm họp và thống nhất sửa trải nghiệm tạo chiến dịch, giữ nguyên phạm vi ([QĐ-03](../nhat-ky-quyet-dinh.md#qđ-03--xử-lý-sc-08-đợt-1)). Ngày 05/12, nhóm giao B chọn phương án sau khi khảo sát giá ([#78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78), [#79](https://github.com/uit-se358-2026-hk1/se358-N02/pull/79)). Riêng QĐ-04, B đã xác nhận phương án tại [#64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64) nhưng ngày họp vẫn chờ đối chiếu biên bản.
+
+Ở Sprint 3, D và E review chéo. Hai issue #12 và #13 lần lượt đóng ngày 08/12 và 09/12. Đến 10/12, B mới ghi [kết luận nghiệm thu từng hạng mục](goi5-sprint3.md#1-cam-kết-và-thực-tế). Khi báo tiến độ, nhóm cần dẫn cả PR đã merge và kết luận nghiệm thu để tránh báo hoàn thành quá sớm.
 
 ## Phụ lục. Phản tỉnh cá nhân
 ### N02-B
