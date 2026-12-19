@@ -48,7 +48,7 @@ Nhóm `N02` · Đề tài: `ĐT-E3` Cổng thông tin cho chiến dịch tình n
 
 ## Phần bổ sung: Lịch biểu và đường găng
 
-> Bảng và hình dưới là bản mốc `13/11`. Đến `15/11`, các việc `#39`, `#31`–`#33`, `#30`, `#28` và `#44` đã đóng trong Sprint 1; `#42` (`te ≈ 6,2` giờ) sang Sprint 2 theo `QĐ-03` và chưa có trong bảng, hình; `N02-E` cập nhật ở Sprint 2.
+> Bảng và hình dưới là bản mốc `13/11`. Đến `15/11`, các việc `#39`, `#31`–`#33`, `#30`, `#28` và `#44` đã đóng trong Sprint 1; `#42` (`te ≈ 6,2` giờ) sang Sprint 2 theo `QĐ-03`. Ngày `15/12`, `N02-E` bổ sung `#42` vào bảng và hình (#85): khoảng `16–25/11` lấy theo đầu Sprint 2 và ngày đóng thực tế (PR #54), dự trữ tính với `#42` là việc trước `#12`; đường găng không đổi.
 
 ![Gantt phần việc còn lại từ 13/11 đến Gói 6](hinh/lich-bieu-duong-gang.png)
 
@@ -62,11 +62,12 @@ Mốc trạng thái 13/11. Thời lượng kỳ vọng tính theo PERT, te = (th
 | #33 Phiên, quyền, điều hướng (PR #35) | 5,2 | — | 13–15/11 | 6,8 |
 | #30 Nghiệm thu HM1–HM6 | 6,3 | #31, #32, #33 | 16–18/11 | 14,0 |
 | #28 Sửa phân quyền HM3/HM4 (ước lượng tạm 3/4/6) | 4,2 | #33 | 16–20/11 | 6,8 |
+| #42 Sửa trải nghiệm F02 theo SC-08 (QĐ-03, PR #54; bổ sung 15/12) | 6,2 | — | 16–25/11 | 22,4 |
 | #8 HM7 Xem/xuất danh sách đăng ký | 4,7 | #28 | 21–25/11 | 14,7 |
 | #9 HM8 Xem lịch, đổi/hủy ca | 7,8 | #31 | 16–21/11 | 0 |
 | #10 HM9 Điểm danh, chốt/mở lại | 6,2 | #9, #28 | 22–25/11 | 0 |
 | #11 HM10 Tổng hợp, công bố số liệu | 6,3 | #10 | 26–29/11 | 0 |
-| #12 HM11 Hồi quy F01–F07 | 8,2 | #8, #11, #30 | 30/11–06/12 | 0 |
+| #12 HM11 Hồi quy F01–F07 | 8,2 | #8, #11, #30, #42 | 30/11–06/12 | 0 |
 | #13 HM12 README, nghiệm thu bàn giao | 4,2 | #12 | 07–13/12 | 0 |
 
 **Đường găng:** #31 → HM8 → HM9 → HM10 → HM11 → HM12, dài 41,0 giờ công (σ ≈ 2,5 giờ). Đổi ca cần API quản lý ca của #31, đổi ca tạo Attendance, điểm danh chốt ca, báo cáo chỉ tính ca đã chốt. Vì vậy trễ ở #31 hay HM8 làm trễ thẳng Gói 4. #32, #33, #28, #30 và HM7 có dự trữ, có thể giao người khác làm song song.
