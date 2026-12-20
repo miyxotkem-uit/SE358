@@ -123,7 +123,7 @@ Khi PR #54 merge và #42 được nghiệm thu, bổ sung ngày/SHA merge, công
 ## QĐ-04 · Xử lý SC-05 (đợt 2)
 
 - Người chuẩn bị: N02-A. Người quyết: N02-B. Cả nhóm N02-A–E duyệt phương án A (N02-B xác nhận trong review PR #64).
-- Ngày ghi nhận quyết định: 25/11/2026. Ngày họp thực tế chờ đối chiếu biên bản nhóm.
+- Ngày ghi nhận quyết định: 25/11/2026. Ngày 26/11/2026, N02-B xác nhận cả nhóm đã duyệt phương án A trong [review #64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64). Chưa có biên bản xác định ngày họp thực tế.
 - Phiếu: `phieu-su-co/dot2_N02_SC-05.md`. Log: `log-tac-tu/phieu-dot2.md`.
 - Phân tích và các ước lượng dưới đây dùng dữ liệu ngày 22/11/2026.
 
