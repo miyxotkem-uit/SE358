@@ -111,6 +111,10 @@ Ngày 13/11, cả nhóm họp và thống nhất sửa trải nghiệm tạo chi
 Ở Sprint 3, D và E review chéo. Hai issue #12 và #13 lần lượt đóng ngày 08/12 và 09/12. Đến 10/12, B mới ghi [kết luận nghiệm thu từng hạng mục](goi5-sprint3.md#1-cam-kết-và-thực-tế). Khi báo tiến độ, nhóm cần dẫn cả PR đã merge và kết luận nghiệm thu để tránh báo hoàn thành quá sớm.
 
 ## Phụ lục. Phản tỉnh cá nhân
+### N02-A
+
+Em phụ trách quản trị Sprint 1 và thực hiện HM1, HM2 (#15, #16). Khi review #40, em đã yêu cầu sửa các email giả còn sót và kiểm tra lại đến khi kết quả quét không còn email nào. Lúc đó em nghĩ việc này đã giải quyết xong. Tuy nhiên, #45 lại thêm email giả vào dữ liệu kiểm thử, đến #46 sửa được trong code thì chính log tác tử lại ghi nguyên địa chỉ email đó. Em gắn thẻ `goi-3` lúc 23h49 ngày 15/11. Khi kiểm gói báo lỗi, em phải sửa tiếp ở #47 sau mốc nộp. Nhìn lại, em đã kiểm tra từng PR nhưng lại bỏ qua việc kiểm tra lần cuối trên `main` sau khi các nhánh được merge. Sang Sprint 2, em nhận trách nhiệm rà lại milestone và cùng nhóm kiểm gói sớm hơn. Lần sau, em sẽ dành riêng 1–2 ngày trước hạn để kiểm tra bản tích hợp và chạy lại kiểm gói trên đúng commit dự định gắn thẻ.
+
 ### N02-B
 
  Trong quá trình thực hiện dự án, tôi đã chủ động tiếp thu và chỉnh sửa theo góp ý của người review (#77, #79, #80). Tuy nhiên, khi xây dựng phương án chuyển đổi sang AWS, tôi chưa xem xét đầy đủ chi phí và phương án kết nối giữa các dịch vụ (#79). Tôi cũng chưa kiểm soát chặt chẽ việc nghiệm thu khi để issue #12 và #13 đóng trước khi có kết luận đầy đủ các tiêu chí nghiệm thu. Ngoài ra, việc ước lượng thời gian chưa sát thực tế khiến nhóm nghiệm thu trễ 4 ngày so với mục tiêu điều chỉnh. Qua đó, tôi rút ra bài học cần kiểm chứng kỹ kết quả của tác tử, dự phòng thời gian cho việc review và kiểm thử, đồng thời xác nhận đầy đủ các tiêu chí nghiệm thu trước khi đóng issue.
@@ -126,5 +130,3 @@ Trong học kỳ, tôi đảm nhận các tính năng lõi FE/BE (#18, #54, #59,
 ### N02-E
 
 Em phụ trách chất lượng cùng N02-D và điều khiển tác tử làm HM3/HM4 (#17, #19). Khi review #27 ngày 07/11, em mở khu điều phối lúc chưa đăng nhập mà vẫn thấy dữ liệu thật và nút tạo chiến dịch, đọc mã thì thấy quyền admin và khóa Supabase bị ghi cứng. Đó chính là mã em đã điều khiển. Em chặn merge, rồi đồng ý với đề xuất của N02-A tách bản sửa sang #43. Nhìn lại, #17 có ca từ chối quyền trên dịch vụ demo, #19 có ca 401 ở backend, nên em thấy test đạt là tin. Nhưng màn hình thật lại ghi thẳng vào Supabase bằng quyền gán cứng, không đi qua backend, nên test không chạm tới đường người dùng thật đi, và `main` mang lỗi khoảng 6 ngày. Lần sau, mỗi PR có màn hình cần đăng nhập của em sẽ kèm một ca E2E mở route đó khi chưa đăng nhập, chỉ đạt khi bị chuyển sang trang đăng nhập.
-
-<!-- điền: phản tỉnh của N02-A -->
