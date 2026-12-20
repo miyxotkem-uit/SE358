@@ -118,4 +118,8 @@ Trong quá trình phụ trách vận hành và chi phí, tôi đã bỏ sót 1,5
 
 Trong học kỳ, tôi đảm nhận các tính năng lõi FE/BE (#18, #54, #59, #65), sửa khởi tạo CSDL máy sạch (#76) và thiết kế bộ kiểm thử hồi quy kèm lệnh `npm test` (#68). Tuy nhiên, khi kiểm tra mã do AI viết, tôi còn thiếu sót vì không tự chạy thử trực tiếp các tình huống cạnh tranh, để lọt lỗi deadlock `40P01` ở #68 và phải sửa qua nhiều vòng review. Ngoài ra, ở #93 tôi để nhánh mới trỏ nhầm upstream vào `main` khiến commit bị đẩy thẳng lên `origin/main` (đã khắc phục ngay bằng cách đẩy commit sang nhánh riêng `docs/goi6-n02-d`, đưa `origin/main` về lại commit `91144d0` bằng `--force-with-lease` rồi mở #93 theo đúng quy trình). Qua đó, tôi rút ra bài học cần quản lý chặt phạm vi làm việc của AI để không vượt quyền hạn hay làm sai ý, đồng thời luôn tự kiểm chứng trực tiếp kết quả AI tạo ra trước khi chấp nhận.
 
-<!-- điền: phản tỉnh của N02-A, N02-E -->
+### N02-E
+
+Em phụ trách chất lượng cùng N02-D và điều khiển tác tử làm HM3/HM4 (#17, #19). Khi review #27 ngày 07/11, em mở khu điều phối lúc chưa đăng nhập mà vẫn thấy dữ liệu thật và nút tạo chiến dịch, đọc mã thì thấy quyền admin và khóa Supabase bị ghi cứng. Đó chính là mã em đã điều khiển. Em chặn merge, rồi đồng ý với đề xuất của N02-A tách bản sửa sang #43. Nhìn lại, #17 có ca từ chối quyền trên dịch vụ demo, #19 có ca 401 ở backend, nên em thấy test đạt là tin. Nhưng màn hình thật lại ghi thẳng vào Supabase bằng quyền gán cứng, không đi qua backend, nên test không chạm tới đường người dùng thật đi, và `main` mang lỗi khoảng 6 ngày. Lần sau, mỗi PR có màn hình cần đăng nhập của em sẽ kèm một ca E2E mở route đó khi chưa đăng nhập, chỉ đạt khi bị chuyển sang trang đăng nhập.
+
+<!-- điền: phản tỉnh của N02-A -->
