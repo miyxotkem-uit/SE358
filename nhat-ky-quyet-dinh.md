@@ -394,9 +394,11 @@ Người phụ trách dưới đây là đề xuất theo vai trò Gói 5, N02-B
 - **Đường cơ sở:** kế hoạch chuyển không thêm giờ công vào Sprint 3 vì không làm thật; nếu thực hiện, thêm khoảng 50,17 giờ ngoài đường cơ sở hiện tại. Phạm vi 7/7 chức năng F01–F07 và trần ngân sách 110 triệu đồng giữ nguyên.
 - **Dữ liệu ảnh làm việc chuyển nặng hơn.** Ảnh chiến dịch lưu trong CSDL (bảng `campaign_images`, tối đa 1 MB mỗi chiến dịch).
 
-### Kết quả thực tế (điền sau)
+### Kết quả thực tế
 
-Chưa thực hiện. Điền nếu nhóm hoặc bên tiếp nhận chuyển thật.
+Ngày 05/12, N02-B hoàn tất khảo sát giá và chọn phương án B. N02-C xác nhận ước lượng PERT 50,17 giờ tại [#78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78). Theo hướng dẫn cập nhật ngày 08/12, nhóm hoàn tất [kế hoạch mô phỏng sáu giai đoạn](https://github.com/uit-se358-2026-hk1/se358-N02/pull/79) và giữ Supabase cho bản bàn giao 20/12.
+
+[N02-B xác nhận tại #89](https://github.com/uit-se358-2026-hk1/se358-N02/issues/89#issuecomment-7781415336) nhóm chỉ lập kế hoạch. Chưa có chuyển dữ liệu sang RDS, đổi đăng nhập sang Cognito hay tắt Supabase Pro. Các bước K1–K4 chưa có kết quả vận hành. Nhóm không cộng 50,17 giờ dự kiến vào công thực tế Sprint 3.
 
 ## QĐ-06 · Đối chiếu giờ công bàn giao
 
@@ -409,7 +411,16 @@ Chưa thực hiện. Điền nếu nhóm hoặc bên tiếp nhận chuyển th�
 
 ### Phương án đã cân nhắc
 
-Nếu AC04 đã được tính trong #74, phải trừ phần trùng để tránh tính hai lần. Nếu hai phần độc lập, giữ đủ 1 giờ AC04. Cả hai cách đều cộng riêng giờ soạn và sửa AC03 sau khi C xác nhận.
+Tại [#88](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88), nhóm kiểm tra hai khả năng. Nếu E đã tính một phần diễn tập AC04 trong #74, phải trừ đúng số giờ trùng. Nếu E chỉ ghép tài liệu, phải giữ đủ 1 giờ của A. Tiêu chí là người thực hiện và nội dung công việc, vì hai người có thể cùng đóng góp cho một hồ sơ.
+
+**Đối chiếu hồi cứu ngày 20/12.** Bảng dưới giải thích tác động của cách báo cáo sau khi có xác nhận, không phải biên bản biểu quyết.
+
+| Cách báo cáo | Hệ quả với #12 và #13 |
+|---|---|
+| Giữ mốc tạm tính 10/12 làm kết quả cuối | Truy được về Gói 5 nhưng bỏ sót 1,50 giờ AC03, khiến AC thấp hơn 225.000 đ và CPI cao hơn thực tế. |
+| Giữ mốc gốc và công bố thêm số đã đối chiếu | Phản ánh đủ công bàn giao và truy được phần tăng. Cần giải thích vì sao 8,20 giờ khác 5,80 giờ trong bảng sprint. |
+
+Bảng sprint tính 5,70 giờ của #12, #13 và 0,10 giờ phát sinh của #75. EVM chỉ tính hai hạng mục cam kết, loại 0,10 giờ rồi cộng 1,00 giờ AC04 và 1,50 giờ AC03.
 
 ### Quyết định
 
