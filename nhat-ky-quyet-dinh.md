@@ -123,7 +123,7 @@ Khi PR #54 merge và #42 được nghiệm thu, bổ sung ngày/SHA merge, công
 ## QĐ-04 · Xử lý SC-05 (đợt 2)
 
 - Người chuẩn bị: N02-A. Người quyết: N02-B. Cả nhóm N02-A–E duyệt phương án A (N02-B xác nhận trong review PR #64).
-- Ngày ghi nhận quyết định: 25/11/2026. Ngày họp thực tế chờ đối chiếu biên bản nhóm.
+- Ngày ghi nhận quyết định: 25/11/2026. Ngày 26/11/2026, N02-B xác nhận cả nhóm đã duyệt phương án A trong [review #64](https://github.com/uit-se358-2026-hk1/se358-N02/pull/64). Chưa có biên bản xác định ngày họp thực tế.
 - Phiếu: `phieu-su-co/dot2_N02_SC-05.md`. Log: `log-tac-tu/phieu-dot2.md`.
 - Phân tích và các ước lượng dưới đây dùng dữ liệu ngày 22/11/2026.
 
@@ -394,6 +394,38 @@ Người phụ trách dưới đây là đề xuất theo vai trò Gói 5, N02-B
 - **Đường cơ sở:** kế hoạch chuyển không thêm giờ công vào Sprint 3 vì không làm thật; nếu thực hiện, thêm khoảng 50,17 giờ ngoài đường cơ sở hiện tại. Phạm vi 7/7 chức năng F01–F07 và trần ngân sách 110 triệu đồng giữ nguyên.
 - **Dữ liệu ảnh làm việc chuyển nặng hơn.** Ảnh chiến dịch lưu trong CSDL (bảng `campaign_images`, tối đa 1 MB mỗi chiến dịch).
 
-### Kết quả thực tế (điền sau)
+### Kết quả thực tế
 
-Chưa thực hiện. Điền nếu nhóm hoặc bên tiếp nhận chuyển thật.
+Ngày 05/12, N02-B hoàn tất khảo sát giá và chọn phương án B. N02-C xác nhận ước lượng PERT 50,17 giờ tại [#78](https://github.com/uit-se358-2026-hk1/se358-N02/pull/78). Theo hướng dẫn cập nhật ngày 08/12, nhóm hoàn tất [kế hoạch mô phỏng sáu giai đoạn](https://github.com/uit-se358-2026-hk1/se358-N02/pull/79) và giữ Supabase cho bản bàn giao 20/12.
+
+[N02-B xác nhận tại #89](https://github.com/uit-se358-2026-hk1/se358-N02/issues/89#issuecomment-7781415336) nhóm chỉ lập kế hoạch. Chưa có chuyển dữ liệu sang RDS, đổi đăng nhập sang Cognito hay tắt Supabase Pro. Các bước K1–K4 chưa có kết quả vận hành. Nhóm không cộng 50,17 giờ dự kiến vào công thực tế Sprint 3.
+
+## QĐ-06 · Đối chiếu giờ công bàn giao
+
+- Ngày chốt số liệu: 18/12/2026. N02-C bổ sung vào sổ ngày 20/12/2026 từ [trao đổi tại #88](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88).
+- Người chốt số liệu: N02-A, sau khi N02-C và N02-E xác nhận phạm vi công việc.
+
+### Bối cảnh
+
+[Báo cáo Sprint 3](bao-cao/goi5-sprint3.md) tạm tính 6,70 giờ cho #12 và #13. Nhóm cần xác định phần AC04 của A có nằm trong 2 giờ của E ở #74 hay không và bổ sung công AC03 của C ở #73.
+
+### Phương án đã cân nhắc
+
+Tại [#88](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88), nhóm kiểm tra hai khả năng. Nếu E đã tính một phần diễn tập AC04 trong #74, phải trừ đúng số giờ trùng. Nếu E chỉ ghép tài liệu, phải giữ đủ 1 giờ của A. Tiêu chí là người thực hiện và nội dung công việc, vì hai người có thể cùng đóng góp cho một hồ sơ.
+
+**Đối chiếu hồi cứu ngày 20/12.** Bảng dưới giải thích tác động của cách báo cáo sau khi có xác nhận, không phải biên bản biểu quyết.
+
+| Cách báo cáo | Hệ quả với #12 và #13 |
+|---|---|
+| Giữ mốc tạm tính 10/12 làm kết quả cuối | Truy được về Gói 5 nhưng bỏ sót 1,50 giờ AC03, khiến AC thấp hơn 225.000 đ và CPI cao hơn thực tế. |
+| Giữ mốc gốc và công bố thêm số đã đối chiếu | Phản ánh đủ công bàn giao và truy được phần tăng. Cần giải thích vì sao 8,20 giờ khác 5,80 giờ trong bảng sprint. |
+
+Bảng sprint tính 5,70 giờ của #12, #13 và 0,10 giờ phát sinh của #75. EVM chỉ tính hai hạng mục cam kết, loại 0,10 giờ rồi cộng 1,00 giờ AC04 và 1,50 giờ AC03.
+
+### Quyết định
+
+[N02-E xác nhận](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834592260) phần ghép tài liệu ở #74 không bao gồm diễn tập AC04. [N02-C xác nhận](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834488072) 1,50 giờ ở #73 không bao gồm công ghép của E. Nhóm không trừ giờ trùng và chỉ điều chỉnh EVM của #12, #13. Bảng sáu chỉ số Sprint 3 giữ nguyên phạm vi tại ngày chốt.
+
+### Kết quả thực tế
+
+[N02-A tổng hợp](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7835579480) 8,20 giờ × 150.000 đồng/giờ = 1.230.000 đồng, tăng 225.000 đồng. EV giữ nguyên 1.800.000 đồng nên CPI từ 1,79 xuống 1,46. [PR #91](https://github.com/uit-se358-2026-hk1/se358-N02/pull/91) đã cập nhật báo cáo tổng kết.

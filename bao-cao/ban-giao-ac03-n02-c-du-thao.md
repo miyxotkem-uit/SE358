@@ -1,1 +1,0 @@
-[Xem phần AC03 tại mục 5 của hồ sơ bàn giao](https://github.com/uit-se358-2026-hk1/se358-N02/blob/75969ae00ba5cd19ec07781487a81732774f66b2/docs/ban-giao/ho-so-ban-giao.md#5-chi-phí-giới-hạn-người-thanh-toán-supabaserender-đầu-mối-hỗ-trợ).

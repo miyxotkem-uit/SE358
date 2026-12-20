@@ -1,8 +1,8 @@
 # Báo cáo tổng kết
 
-<!-- điền: mã nhóm, đề tài, mã thành viên -->
+**N02 · ĐT-E3 · Cổng thông tin cho chiến dịch tình nguyện mùa hè**
 
-<!-- 3–4 trang. Mọi nhận định dẫn được tới một PR, một con số hoặc một mục Sổ NKQĐ. Xoá mọi dòng giữ chỗ "điền" sau khi viết xong mục. -->
+Thành viên: N02-A, N02-B, N02-C, N02-D, N02-E.
 
 ## 1. Kết quả và bài học
 
@@ -15,12 +15,12 @@ N02 bàn giao cổng thông tin chiến dịch tình nguyện với [**7/7 chứ
 | D1 · Đủ AC | Chưa đạt | [AC06 của #13](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481) chưa đến hạn (thuộc Gói 6), chờ N02-C gắn thẻ `goi-6` vào commit đã kiểm. |
 | D2 · Giao diện, API Java và PostgreSQL | Đạt | [8/8 ca trình duyệt](../docs/kiem-thu-hoi-quy-hm11.md) đạt. [TN-01](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7539511805) sửa nội dung, thay ảnh và xuất danh sách trong khoảng 38 giây. |
 | D3 · Đầu vào, quyền, trạng thái | Đạt | [Các ca điểm danh](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm9AttendanceIntegrationTest.java) kiểm mã 400, 403 và chặn sửa ca đã chốt. |
-| D4 · Migration và ràng buộc | Chưa có bằng chứng | [Backend mặc định tắt Flyway](../database/DATABASE.md#migration-và-vận-hành). [Bộ thử](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm1IntegrationTest.java) nạp `schema.sql`, chưa chứng minh Flyway chạy đủ V1–V8 trên CSDL rỗng. Biên bản [HM11](../docs/kiem-thu-hoi-quy-hm11.md) và [README](../README.md#kiểm-thử) ghi sai Flyway `V1–V10` vì `database/migrations/` và `src/be/src/main/resources/db/migration/` chỉ có V1–V8. |
+| D4 · Migration và ràng buộc | Chưa có bằng chứng | [README sau #95](https://github.com/uit-se358-2026-hk1/se358-N02/blob/3ca751ce70df656e2955e36df9aafd78dc43600c/README.md#L177) đã nêu đúng cách [bộ thử](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm1IntegrationTest.java#L58) nạp trực tiếp `database/schema.sql`. Backend mặc định tắt Flyway. Kết quả kiểm thử chưa chứng minh Flyway chạy đủ V1–V8 trên CSDL rỗng. [Biên bản HM11](../docs/kiem-thu-hoi-quy-hm11.md#L16) vẫn ghi nhầm V1–V10. |
 | D5 · Gửi lặp và tranh chỗ | Đạt | [T01–T03](../docs/kiem-thu-hoi-quy-hm11.md) chạy đồng thời trên PostgreSQL. Gửi lặp cùng `Idempotency-Key` chỉ tạo một đăng ký. Trong `Hm8ParticipationTest`, hủy lặp cùng khóa chỉ trả một chỗ ([T07](../docs/kiem-thu-hoi-quy-hm11.md)). Sau đổi ca (`TRANSFERRED`) hoặc hủy (`CANCELLED`), gửi lại cùng khóa nhận được biên lai cũ ([T15](../docs/kiem-thu-hoi-quy-hm11.md)). Khi [điểm danh](../src/be/src/test/java/vn/edu/uit/se358/summercampaign/Hm9AttendanceIntegrationTest.java), gửi lại cùng khóa và nội dung nhận được phản hồi cũ, không thêm bản ghi `audit_logs`. |
-| D6 · Không còn lỗi nghiêm trọng | Đạt | [#12, AC06](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12#issuecomment-7573629885) xác nhận trong phạm vi F01–F07. 66 ca E2E mock cũ vẫn hỏng. |
+| D6 · Không còn lỗi nghiêm trọng | Đạt | [#12, AC06](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12#issuecomment-7573629885) xác nhận trong phạm vi F01–F07. 66 ca [E2E mock cũ](../docs/kiem-thu-hoi-quy-hm11.md) chạy riêng vẫn hỏng. |
 | D7 · Nhánh riêng và hồ sơ PR | Đạt | `kiem-pr` đạt trên [#68](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/47708736577) và [#74](https://github.com/uit-se358-2026-hk1/se358-N02/actions/runs/48298999498). [#68 có log tác tử](../log-tac-tu/PR-68.md), #74 làm tay. |
 | D8 · Review độc lập và merge | Đạt | N02-E duyệt [#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68), chỉ chạy được phần FE. N02-D tổ chức thử máy sạch và duyệt [#74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74#pullrequestreview-6260692898). Con người merge cả hai PR. |
-| D9 · [README](../README.md#kiểm-thử) và lệnh kiểm thử | Đạt | [`npm test` tại `0638ade`](https://github.com/uit-se358-2026-hk1/se358-N02/issues/12#issuecomment-7573629885) trước merge có 224 đạt, 0 hỏng, 0 bỏ qua. |
+| D9 · [README](../README.md#kiểm-thử) và lệnh kiểm thử | Đạt | [N02-E và N02-D](../docs/ban-giao/ho-so-ban-giao.md#92-xác-minh-lệnh-kiểm-thử-một-bước-npm-test) cùng ghi nhận 240 ca đạt, 0 hỏng, 0 bỏ qua. [#77](https://github.com/uit-se358-2026-hk1/se358-N02/pull/77) bổ sung 16 ca so với 224 ca của #68. |
 
 - [#12 và #13](goi5-sprint3.md#4-retro-ba-dòng) đều đóng trước kết luận nghiệm thu toàn hạng mục. Lần sau, N02-B ghi kết luận từng AC rồi mới đóng issue.
 - Nghiệm thu trễ 4 ngày so với [mốc 06/12 của QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2). Cần dự phòng thời gian review (#12 qua 5 vòng) và thử lại trên máy sạch (#13).
@@ -40,21 +40,26 @@ N02 bàn giao cổng thông tin chiến dịch tình nguyện với [**7/7 chứ
 
 Sprint 2 lệch nhiều nhất. Riêng #10 và #42 cùng dự kiến 6 giờ mỗi việc nhưng chỉ ghi 1,48 và 1,50 giờ, chiếm 9,02 trong 21,27 giờ chênh lệch. Bảng Sprint 3 giữ 5,8 giờ, gồm 5,7 giờ của #12, #13 và 0,1 giờ của #75.
 
-**EVM riêng cho #12 và #13.** Ngày 10/12, nhóm tạm tính 6,70 giờ (5,70 giờ từ #68, #77, #74 và 1 giờ AC04), AC 1.005.000 đ, CPI 1,79. Ngày 18/12, [N02-E xác nhận #74 không trùng AC04](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834592260) và [N02-C bổ sung 1,50 giờ AC03 ở #73](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834488072), tách khỏi công ghép tài liệu. Tổng sau đối chiếu là 8,20 giờ. AC = 8,20 × 150.000 = **1.230.000 đ**, tăng 225.000 đ. EV giữ nguyên 1.800.000 đ nên CPI = EV/AC ≈ **1,46**.
+**[EVM riêng cho #12 và #13](../nhat-ky-quyet-dinh.md#qđ-06--đối-chiếu-giờ-công-bàn-giao).** Ngày 10/12, nhóm tạm tính 6,70 giờ (5,70 giờ từ #68, #77, #74 và 1 giờ AC04), AC 1.005.000 đ, CPI 1,79. Ngày 18/12, [N02-E xác nhận #74 không trùng AC04](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834592260) và [N02-C bổ sung 1,50 giờ AC03 ở #73](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834488072), tách khỏi công ghép tài liệu. Tổng sau đối chiếu là 8,20 giờ. AC = 8,20 × 150.000 = **1.230.000 đ**, tăng 225.000 đ. EV giữ nguyên 1.800.000 đ nên CPI = EV/AC ≈ **1,46**.
 
 ## 2. So sánh mô hình tuần tự và mô hình thích ứng
 
-Nếu làm tuần tự, nhóm có thể dùng mốc kiểm thử xong để quyết định bàn giao. Với lịch cũ trong [QĐ-04](../nhat-ky-quyet-dinh.md), thử ngoài nhóm ngày 14–19/12 sẽ muộn hơn mục tiêu mới 06/12 ít nhất 8 ngày. Nhóm chọn làm song song hồi quy #12 và README #13. Lượt thử 03/12 phát hiện vướng mắc, lượt 09/12 đạt và B nghiệm thu ngày 10/12, trễ mục tiêu 4 ngày nhưng sớm 10 ngày so với mốc ban đầu 20/12. Với lịch thay đổi, nhóm nên thử sớm và vẫn giữ bước nghiệm thu sau khi có kết quả của cả hai việc. [Bằng chứng bàn giao](../docs/ban-giao/ho-so-ban-giao.md)
+**Lịch tuần tự dự kiến.** Theo [QĐ-04](../nhat-ky-quyet-dinh.md#qđ-04--xử-lý-sc-05-đợt-2), nhóm định hoàn tất hồi quy #12 rồi mới làm tài liệu #13. Cách này giúp E viết hướng dẫn trên phiên bản ổn định, nhưng người ngoài chỉ bắt đầu thử từ 14/12, muộn ít nhất 8 ngày so với hạn mới 06/12.
+
+**Cách nhóm thích ứng.** Khi mốc bàn giao dịch từ 20/12 lên 06/12, nhóm chạy hồi quy song song với việc thử README. [TN-01 ngày 03/12](../README.md) phát hiện vướng mắc đăng nhập trước khi [#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68) được merge ngày 08/12. Nhóm có phản hồi sớm hơn lịch cũ 11 ngày, đổi lại phải đối chiếu phiên bản và thử lại. [TN-02 ngày 09/12](../docs/ban-giao/ho-so-ban-giao.md) đạt trong 14 phút. B nghiệm thu 10/12, trễ 4 ngày so với mục tiêu mới. Lần sau nhóm có thể thử hướng dẫn sớm, nhưng chỉ chốt bàn giao khi đã đối chiếu cả hai kết quả trên cùng phiên bản mã nguồn.
 
 ## 3. Cách nhóm dùng tác tử AI
 
-**Việc giao tác tử và việc làm tay.** Nhóm giao tác tử (Claude Code, Antigravity, Codex) phần dựng khung ([#14](https://github.com/uit-se358-2026-hk1/se358-N02/pull/14)), mã BE/FE kèm kiểm thử (#15–#20, #43, #48–#55, #59, #65, #77), bộ hồi quy T01–T18 và lệnh `npm test` ([#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68)), sửa lỗi tích hợp (#35–#37, #45, #76) và biên tập tài liệu, báo cáo (#66, #72, #79, #87, #90–#92). Con người giữ những việc phải đo trên máy thật hoặc phải chịu trách nhiệm cuối. Tài liệu bàn giao [#74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74) ghi `Tác tử: không` (viết tay 1,0 giờ, thẩm định 0,5 giờ, làm lại 0,5 giờ). Thử máy sạch AC01 với TN-01, TN-02 và đo AC02 khoảng 38 giây đều do người làm. Đối chiếu chi phí Supabase/Azure ([#88](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88), #72), review độc lập, chốt QĐ-01 đến QĐ-05 và nghiệm thu từng AC cũng vậy.
+Nhóm giao tác tử viết mã, bổ sung kiểm thử ([#68](https://github.com/uit-se358-2026-hk1/se358-N02/pull/68)) và tổng hợp báo cáo ([#91](https://github.com/uit-se358-2026-hk1/se358-N02/pull/91)). Với hồ sơ bàn giao [#74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74), E tự viết hướng dẫn, kiểm tra và sửa theo phản hồi. Người thử trực tiếp thao tác trên máy sạch, B quyết định nghiệm thu.
 
-**Ba chỉ số qua ba sprint** (số ở bảng Mục 1). Tỷ lệ PR tác tử đạt lần đầu là 31% (5/16), 75% (9/12) rồi 33% (1/3). Tỷ trọng thẩm định là 37%, 60% rồi 34%. Sprint 2 cao nhất ở cả hai chỉ số, nên tỷ lệ đạt lần đầu cao không làm giảm công kiểm tra. Cộng ba sprint, mẫu 33 PR (16 + 13 + 4) có tổng giờ thẩm định chung là 25/60,53 giờ ghi nhận (≈ 41%, tương đương 3.750.000 đ công người). Đối chiếu Sổ Ước lượng, 2 PR chênh ra ghi `Tác tử: không` là [#55](https://github.com/uit-se358-2026-hk1/se358-N02/pull/55) (Sprint 2, 0,00 giờ) và [#74](https://github.com/uit-se358-2026-hk1/se358-N02/pull/74) (Sprint 3, 2,00 giờ, gồm 0,50 giờ thẩm định). Trừ hai PR này, 31 PR có dùng tác tử (16 + 12 + 3) ghi nhận 58,53 giờ tổng công người (đặc tả, thẩm định và làm lại, tương đương 8.779.500 đ), trong đó riêng 24,50 giờ thẩm định tương ứng 3.675.000 đ, cùng 20.000 đ tiền token ở Sprint 1 — bằng ≈ 0,36% trần 5.500.000 đ ([5% của 110.000.000 đ](goi2-ke-hoach.md#14-trần-ngân-sách-và-trần-token)) và 0,018% ngân sách đề tài. Tuy nhiên, do gói Claude Pro trả phí dùng chung nhiều môn chưa phân bổ hóa đơn vào Sổ Ước lượng (ghi 0 đ cùng bậc miễn phí của Antigravity), từ số liệu hiện có nhóm vẫn chưa tách được toàn bộ chi phí công cụ phát sinh riêng cho AI.
+| Cách làm trong mẫu mục 1 | Số PR | Tổng giờ công | Giờ/PR | Thẩm định |
+|---|---:|---:|---:|---:|
+| Làm tay, #74 | 1 | 2,00 | 2,00 | 0,50 giờ (25%) |
+| Dùng tác tử | 31 | 58,53 | 1,89 | 24,50 giờ (41,86%) |
 
-**Đối chiếu kiểm thử với N02-E.** Ngày 18/12, N02-D chạy lại `npm test` tại `d99b7d9` (Windows x64, Node 24.15.0, JDK 25.0.4) và được **240 đạt, 0 hỏng, 0 bỏ qua** trong 487,8 giây. Trong đó BE PostgreSQL 99/99, FE unit/types/lint 133/133, trình duyệt Auth/Quyền AC05 8/8. Số ca khớp lượt 240/0/0 của N02-E ở [#87](https://github.com/uit-se358-2026-hk1/se358-N02/pull/87). Từ `d99b7d9` đến `91144d0` chỉ thêm tài liệu (#91, #92). Bộ E2E giao diện mock chạy rời vẫn còn 66 ca hỏng ở 5 tệp spec cũ Sprint 0–1 ([biên bản HM11](../docs/kiem-thu-hoi-quy-hm11.md)), không thuộc luồng F01–F07.
+Trong 33 PR, [#55](https://github.com/uit-se358-2026-hk1/se358-N02/pull/55) cũng làm tay nhưng ghi 0 giờ nên không dùng làm mốc so sánh. #74 gồm 1 giờ viết, 0,5 giờ thẩm định và 0,5 giờ làm lại. Với tác tử, riêng thẩm định bình quân 0,79 giờ/PR, cao hơn 0,29 giờ so với #74. Tỷ lệ đạt lần đầu cao nhất ở Sprint 2 (75%) cũng đi cùng tỷ trọng thẩm định cao nhất (60%). Nhóm cần dự trù thời gian kiểm tra đầu ra. Đây là quan sát trên một dự án nhỏ, không phải thí nghiệm có kiểm soát. Một PR tài liệu và 31 PR khác phạm vi chưa đủ để kết luận cách nào nhanh hơn.
 
-**Giới hạn.** Đây là quan sát trên một dự án nhỏ: 5 thành viên, 3 sprint, Sprint 3 chỉ có 3 PR tác tử. Nhóm không có nhóm đối chứng làm cùng việc bằng tay, nên đây không phải thí nghiệm có kiểm soát và không kết luận được tác tử nhanh hơn hay rẻ hơn làm tay.
+**Chi phí.** 58,53 giờ công người tương ứng 8.779.500 đ, trong đó thẩm định chiếm 3.675.000 đ. Token ghi nhận 20.000 đ, bằng 0,36% [trần 5.500.000 đ, tức 5% ngân sách](goi2-ke-hoach.md#14-trần-ngân-sách-và-trần-token). Phí Claude Pro dùng chung nhiều môn chưa được phân bổ nên số ghi nhận chưa phản ánh đủ chi phí công cụ.
 
 ### Ba trường hợp AI cho kết quả sai
 
@@ -106,12 +111,22 @@ Ngày 13/11, cả nhóm họp và thống nhất sửa trải nghiệm tạo chi
 Ở Sprint 3, D và E review chéo. Hai issue #12 và #13 lần lượt đóng ngày 08/12 và 09/12. Đến 10/12, B mới ghi [kết luận nghiệm thu từng hạng mục](goi5-sprint3.md#1-cam-kết-và-thực-tế). Khi báo tiến độ, nhóm cần dẫn cả PR đã merge và kết luận nghiệm thu để tránh báo hoàn thành quá sớm.
 
 ## Phụ lục. Phản tỉnh cá nhân
+### N02-A
+
+Em phụ trách quản trị Sprint 1 và thực hiện HM1, HM2 (#15, #16). Khi review #40, em đã yêu cầu sửa các email giả còn sót và kiểm tra lại đến khi kết quả quét không còn email nào. Lúc đó em nghĩ việc này đã giải quyết xong. Tuy nhiên, #45 lại thêm email giả vào dữ liệu kiểm thử, đến #46 sửa được trong code thì chính log tác tử lại ghi nguyên địa chỉ email đó. Em đẩy thẻ `goi-3` lúc 23h49 nên khi kiểm gói báo lỗi, em phải sửa tiếp ở #47 sau mốc nộp. Nhìn lại, em đã kiểm tra từng PR nhưng lại bỏ qua việc kiểm tra lần cuối trên `main` sau khi các nhánh được merge. Sang Sprint 2, em nhận trách nhiệm rà lại milestone và cùng nhóm kiểm gói sớm hơn. Lần sau, em sẽ dành riêng 1–2 ngày trước hạn để kiểm tra bản tích hợp và chạy lại kiểm gói trên đúng commit dự định gắn thẻ.
+
 ### N02-B
 
  Trong quá trình thực hiện dự án, tôi đã chủ động tiếp thu và chỉnh sửa theo góp ý của người review (#77, #79, #80). Tuy nhiên, khi xây dựng phương án chuyển đổi sang AWS, tôi chưa xem xét đầy đủ chi phí và phương án kết nối giữa các dịch vụ (#79). Tôi cũng chưa kiểm soát chặt chẽ việc nghiệm thu khi để issue #12 và #13 đóng trước khi có kết luận đầy đủ các tiêu chí nghiệm thu. Ngoài ra, việc ước lượng thời gian chưa sát thực tế khiến nhóm nghiệm thu trễ 4 ngày so với mục tiêu điều chỉnh. Qua đó, tôi rút ra bài học cần kiểm chứng kỹ kết quả của tác tử, dự phòng thời gian cho việc review và kiểm thử, đồng thời xác nhận đầy đủ các tiêu chí nghiệm thu trước khi đóng issue.
+
+### N02-C
+
+Trong quá trình phụ trách vận hành và chi phí, tôi đã bỏ sót 1,5 giờ công khi thực hiện hồ sơ bàn giao AC03 tại PR #73. Sau khi phối hợp với N02-A và N02-E đối chiếu tại #88, tôi nhận thấy thiếu sót này khiến chỉ số CPI thay đổi từ 1,79 xuống 1,46. Qua đó, tôi hiểu rõ hơn tầm quan trọng của việc ghi nhận đầy đủ giờ công, kể cả đối với các công việc liên quan đến tài liệu. Từ đó, trong những dự án tiếp theo, tôi sẽ chủ động cập nhật và đối chiếu số liệu ngay sau khi hoàn thành từng hạng mục để đảm bảo việc đánh giá hiệu quả dự án được chính xác hơn.
 
 ### N02-D
 
 Trong học kỳ, tôi đảm nhận các tính năng lõi FE/BE (#18, #54, #59, #65), sửa khởi tạo CSDL máy sạch (#76) và thiết kế bộ kiểm thử hồi quy kèm lệnh `npm test` (#68). Tuy nhiên, khi kiểm tra mã do AI viết, tôi còn thiếu sót vì không tự chạy thử trực tiếp các tình huống cạnh tranh, để lọt lỗi deadlock `40P01` ở #68 và phải sửa qua nhiều vòng review. Ngoài ra, ở #93 tôi để nhánh mới trỏ nhầm upstream vào `main` khiến commit bị đẩy thẳng lên `origin/main` (đã khắc phục ngay bằng cách đẩy commit sang nhánh riêng `docs/goi6-n02-d`, đưa `origin/main` về lại commit `91144d0` bằng `--force-with-lease` rồi mở #93 theo đúng quy trình). Qua đó, tôi rút ra bài học cần quản lý chặt phạm vi làm việc của AI để không vượt quyền hạn hay làm sai ý, đồng thời luôn tự kiểm chứng trực tiếp kết quả AI tạo ra trước khi chấp nhận.
 
-<!-- điền: phản tỉnh của N02-A, N02-C, N02-E -->
+### N02-E
+
+Em phụ trách chất lượng cùng N02-D và điều khiển tác tử làm HM3/HM4 (#17, #19). Khi review #27 ngày 07/11, em mở khu điều phối lúc chưa đăng nhập mà vẫn thấy dữ liệu thật và nút tạo chiến dịch, đọc mã thì thấy quyền admin và khóa Supabase bị ghi cứng. Đó chính là mã em đã điều khiển. Em chặn merge, rồi đồng ý với đề xuất của N02-A tách bản sửa sang #43. Nhìn lại, #17 có ca từ chối quyền trên dịch vụ demo, #19 có ca 401 ở backend, nên em thấy test đạt là tin. Nhưng màn hình thật lại ghi thẳng vào Supabase bằng quyền gán cứng, không đi qua backend, nên test không chạm tới đường người dùng thật đi, và `main` mang lỗi khoảng 6 ngày. Lần sau, mỗi PR có màn hình cần đăng nhập của em sẽ kèm một ca E2E mở route đó khi chưa đăng nhập, chỉ đạt khi bị chuyển sang trang đăng nhập.
