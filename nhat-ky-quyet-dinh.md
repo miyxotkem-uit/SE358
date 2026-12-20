@@ -397,3 +397,24 @@ Người phụ trách dưới đây là đề xuất theo vai trò Gói 5, N02-B
 ### Kết quả thực tế (điền sau)
 
 Chưa thực hiện. Điền nếu nhóm hoặc bên tiếp nhận chuyển thật.
+
+## QĐ-06 · Đối chiếu giờ công bàn giao
+
+- Ngày chốt số liệu: 18/12/2026. N02-C bổ sung vào sổ ngày 20/12/2026 từ [trao đổi tại #88](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88).
+- Người chốt số liệu: N02-A, sau khi N02-C và N02-E xác nhận phạm vi công việc.
+
+### Bối cảnh
+
+[Báo cáo Sprint 3](bao-cao/goi5-sprint3.md) tạm tính 6,70 giờ cho #12 và #13. Nhóm cần xác định phần AC04 của A có nằm trong 2 giờ của E ở #74 hay không và bổ sung công AC03 của C ở #73.
+
+### Phương án đã cân nhắc
+
+Nếu AC04 đã được tính trong #74, phải trừ phần trùng để tránh tính hai lần. Nếu hai phần độc lập, giữ đủ 1 giờ AC04. Cả hai cách đều cộng riêng giờ soạn và sửa AC03 sau khi C xác nhận.
+
+### Quyết định
+
+[N02-E xác nhận](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834592260) phần ghép tài liệu ở #74 không bao gồm diễn tập AC04. [N02-C xác nhận](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7834488072) 1,50 giờ ở #73 không bao gồm công ghép của E. Nhóm không trừ giờ trùng và chỉ điều chỉnh EVM của #12, #13. Bảng sáu chỉ số Sprint 3 giữ nguyên phạm vi tại ngày chốt.
+
+### Kết quả thực tế
+
+[N02-A tổng hợp](https://github.com/uit-se358-2026-hk1/se358-N02/issues/88#issuecomment-7835579480) 8,20 giờ × 150.000 đồng/giờ = 1.230.000 đồng, tăng 225.000 đồng. EV giữ nguyên 1.800.000 đồng nên CPI từ 1,79 xuống 1,46. [PR #91](https://github.com/uit-se358-2026-hk1/se358-N02/pull/91) đã cập nhật báo cáo tổng kết.
