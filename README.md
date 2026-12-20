@@ -8,7 +8,7 @@
 | API nghiệp vụ | Java 21, Spring Boot 3.3, Spring JDBC, Flyway | `src/be` |
 | Cơ sở dữ liệu | PostgreSQL 16 (Docker khi chạy cục bộ; Supabase khi triển khai) | `src/be/src/main/resources/db/migration`, `database/` |
 
-Trạng thái hiện tại: khung Sprint 0. Các tính năng F01–F07 được tích hợp dần từ Sprint 1.
+Trạng thái hiện tại (Gói 6): cả bảy tính năng F01–F07 đã có trên `main`. Kho chưa kèm project Supabase dùng chung; muốn thử các tính năng cần đăng nhập với backend thật, xem [Thử đủ tính năng với backend thật](#thử-đủ-tính-năng-với-backend-thật-không-cần-supabase).
 
 ## Chạy trên máy sạch
 
@@ -44,6 +44,47 @@ npm run dev                  # mở http://localhost:5173
 > - Backend chỉ phục vụ các đường dẫn `/api/v1/...`. Nếu mở trực tiếp gốc `http://localhost:8080/` trên trình duyệt sẽ nhận `HTTP 500` (`{"error":"INTERNAL_SERVER_ERROR","message":"No static resource ."}`); hãy truy cập `http://localhost:8080/api/v1/public/campaigns` để kiểm tra API.
 > - Giao diện ở `http://localhost:5173` là cổng thông tin đầy đủ (trang chủ, danh sách chiến dịch, đăng nhập, khu điều phối `/dieu-phoi/...`). Không có cấu hình Supabase thật thì **không đăng nhập được**: kho chỉ có địa chỉ mẫu, chưa có project Supabase dùng chung (xem [hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) mục 1).
 
+### Thử đủ tính năng với backend thật (không cần Supabase)
+
+Lệnh `test:bridge` bật API Java với PostgreSQL nhúng và bộ cấp đăng nhập giả lập, chỉ nghe ở `127.0.0.1`. Nghiệp vụ và quyền do backend xử lý thật. Dữ liệu mất khi dừng lệnh. Không cần Docker, nhưng cần **JDK 21** (đặt `JAVA_HOME`).
+
+1. Tại gốc kho, cài gói giao diện (một lần) rồi bật backend và giữ cửa sổ này mở:
+   ```
+   npm --prefix src/fe ci
+   npm run test:bridge
+   ```
+   Chờ dòng `HM1_BRIDGE_READY`. Ngay trên đó là `HM1_BRIDGE_SUPABASE_URL=http://127.0.0.1:<cổng>`; cổng này đổi sau mỗi lần chạy.
+2. Tạo tệp `src/fe/.env.local` (không đưa lên kho), thay `<cổng>` bằng số vừa in:
+   ```
+   VITE_AUTH_MODE=supabase
+   VITE_PERMISSION_MODE=http
+   VITE_SUPABASE_URL=http://127.0.0.1:<cổng>
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local_test_fixture
+   VITE_API_BASE_URL=http://127.0.0.1:8089/api/v1
+   ```
+3. Mở cửa sổ lệnh thứ hai tại gốc kho. Giữ đúng địa chỉ và cổng `5189` vì backend chỉ cho phép origin này:
+   ```
+   cd src/fe
+   node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5189 --strictPort
+   ```
+4. Mở `http://127.0.0.1:5189/dang-nhap`. Mật khẩu thử chung được in ở dòng `HM1_BRIDGE_READY`.
+
+| Tài khoản thử | Vai trò |
+|---|---|
+| `admin@example.com` | Điều phối viên chính |
+| `coordinator@example.com` | Điều phối viên, cần được phân công chiến dịch |
+| `user@example.com` | Tình nguyện viên |
+
+Luồng thử gợi ý (dùng hai cửa sổ trình duyệt, một cửa sổ ẩn danh):
+
+1. `admin`: vào `/dieu-phoi/chien-dich`, mở `Campaign A`, **bổ sung mô tả** (thiếu mô tả thì không công bố được), tạo một hoạt động và hai ca. Muốn thử điểm danh ngay, đặt ca bắt đầu sau vài phút và kéo dài vài phút; hạn đăng ký và hạn đổi/hủy không muộn hơn giờ bắt đầu.
+2. `admin`: mở **Xem trước & công bố** rồi công bố.
+3. `user`: mở chiến dịch, đăng ký một ca, sau đó đổi sang ca kia ở `/lich-ca-nhan`.
+4. `admin`: từ giờ bắt đầu ca, mở **Điểm danh** và chọn **Có mặt**; sau giờ kết thúc, bấm **Chốt điểm danh**.
+5. `admin`: mở **Báo cáo**, tạo bản nháp, xem trước rồi công bố. Khách xem được tại `/chien-dich/<id>/bao-cao`.
+
+Thử xong, dừng hai lệnh bằng `Ctrl+C` và xóa `src/fe/.env.local`.
+
 ### Dùng thử khu điều phối không cần Supabase (chế độ mock)
 
 Chỉ dùng để thử trên máy cục bộ, dữ liệu là dữ liệu giả lập trong trình duyệt, không đọc/ghi backend.
@@ -62,16 +103,22 @@ Không cần tạo tệp `.env` để chạy cục bộ: `docker-compose.yml` d�
 
 Dừng: `docker compose down`. Xoá cả dữ liệu để chạy lại từ đầu: `docker compose down -v`.
 
-### Các endpoint API ở khung Sprint 0
+### Các endpoint API chính
+
+Trừ nhóm cổng công khai, mọi đường dẫn cần `Authorization: Bearer <JWT>`. Tiền tố chung: `/api/v1`.
 
 | Nhóm | Phương thức & Đường dẫn | Mô tả |
 |---|---|---|
-| Cổng công khai | `GET /api/v1/public/campaigns` | Danh sách chiến dịch đã công bố (`PUBLISHED`) |
-| Cổng công khai | `GET /api/v1/public/campaigns/{id}` | Chi tiết chiến dịch công khai và danh sách ca (`shifts`) |
-| Cổng công khai | `GET /api/v1/public/campaigns/{id}/reports` | Danh sách báo cáo/snapshot công khai cho nhà tài trợ |
-| Hồ sơ cá nhân | `GET /api/v1/me`, `POST /api/v1/me/onboarding` | Xem và hoàn tất hồ sơ người dùng (header `X-User-Id`) |
-| Đăng ký ca | `GET /api/v1/me/registrations`, `POST /api/v1/shifts/{id}/registrations`, `POST /api/v1/registrations/{id}/cancel` | Xem lịch cá nhân, đăng ký giữ chỗ (hỗ trợ `Idempotency-Key`), hủy đăng ký |
-| Điểm danh & Báo cáo | `GET /api/v1/shifts/{id}/attendance`, `PUT /api/v1/registrations/{id}/attendance`, `POST /api/v1/shifts/{id}/attendance/close`, `POST /api/v1/shifts/{id}/attendance/reopen`, `GET /api/v1/campaigns/{id}/report` | Khung API điểm danh theo ca và báo cáo chiến dịch |
+| Cổng công khai | `GET /public/campaigns`, `GET /public/campaigns/{id}`, `GET /public/campaigns/{id}/reports` | Danh sách, chi tiết chiến dịch đã công bố và báo cáo công khai |
+| Hồ sơ cá nhân | `GET /me`, `PUT /me`, `POST /me/onboarding` | Xem, cập nhật và hoàn tất hồ sơ |
+| Chiến dịch, hoạt động | `GET`/`POST /coordinator/campaigns`, `GET`/`PUT /coordinator/campaigns/{id}`, `GET`/`POST /coordinator/campaigns/{id}/activities` | Quản lý chiến dịch và hoạt động |
+| Công bố | `POST /coordinator/campaigns/{campaignId}/publish`, `POST /coordinator/campaigns/{campaignId}/close` | Công bố chiến dịch, đóng nhận đăng ký |
+| Ca | `GET`/`POST /coordinator/campaigns/{campaignId}/shifts`, `PUT /coordinator/campaigns/{campaignId}/shifts/{shiftId}`, `POST /coordinator/shifts/{shiftId}/cancel` | Tạo, sửa, hủy ca |
+| Đăng ký ca | `GET /me/registrations`, `POST /shifts/{id}/registrations`, `POST /registrations/{id}/transfer`, `POST /registrations/{id}/cancel` | Lịch cá nhân, đăng ký, đổi và hủy ca |
+| Danh sách đăng ký | `GET /coordinator/campaigns/{id}/registrations` | Điều phối viên xem người đăng ký |
+| Điểm danh | `GET /shifts/{id}/attendance`, `PUT /registrations/{id}/attendance`, `POST /shifts/{id}/attendance/close`, `POST /shifts/{id}/attendance/reopen` | Ghi, chốt và mở lại điểm danh |
+| Báo cáo | `GET /campaigns/{id}/report`, `GET`/`POST /campaigns/{id}/report-snapshots`, `POST /report-snapshots/{id}/publish`, `POST /report-snapshots/{id}/withdraw` | Số liệu hiện hành, tạo, công bố và thu hồi bản báo cáo |
+| Phân quyền | `POST /coordinator/users/{id}/role`, `POST /coordinator/campaigns/{id}/assignments`, `POST /coordinator/assignments/{id}/revoke` | Cấp vai trò, phân công và thu hồi |
 
 ### Lỗi thường gặp
 
@@ -113,18 +160,18 @@ npx --prefix src/fe playwright install chromium
 **Lệnh kiểm thử một bước tại gốc kho:**
 
 - `npm test` — chạy tuần tự 3 tầng bắt buộc (`node tools/test-all.mjs`) và in số `đạt / hỏng / bỏ qua`, thời gian, thông tin môi trường:
-  1. **Backend PostgreSQL (`EmbeddedPostgres` + Flyway `V1–V10` + `supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
+  1. **Backend PostgreSQL (`EmbeddedPostgres` + Flyway `V1–V8` + `supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
   2. **Frontend Unit/Types/Lint:** `tsc` (`test:types`), `eslint` (`lint`) và `node --test`.
   3. **Browser Auth/Quyền (`AC05`):** khởi chạy `Hm1BrowserBridge` (cầu nối loopback Supabase PKCE/JWKS + API Java) và chạy Chromium thật với `playwright.provider.config.ts`.
 - Bộ Playwright E2E giao diện mock (`npm --prefix src/fe run test:e2e`) được tách khỏi `npm test` do 5 tệp spec mock cũ từ Sprint 0–1 trên `main` còn hỏng sẵn (lệch placeholder/chiều cao header/`HM2_PREVIEW=1`), xem phân tích chi tiết tại [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md).
 
-**Kết quả thực chứng trên nhánh ứng viên (`test/hm11-hoi-quy`):**
+**Kết quả `npm test` ngày 17/12/2026 tại `35e8bb7`: 240 đạt, 0 hỏng, 0 bỏ qua** (chi tiết: [hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) mục 9.2). Dòng Playwright E2E là số đo cũ ở lần hồi quy HM11, không chạy lại.
 
 | Bộ kiểm thử | Lệnh chạy | Kết quả | Thời gian | Ghi chú |
 |---|---|---|---|---|
-| Backend PostgreSQL | `npm test` (tầng 1) | 93 đạt, 0 hỏng, 0 bỏ qua | 176.7s | 13 suites (`Hm11RegressionIntegrationTest`, `RegistrationRaceIntegrationTest`, `Hm8ParticipationTest`, `Hm9AttendanceIntegrationTest`, `Hm10ReportIntegrationTest`, ...) |
-| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 123 đạt, 0 hỏng, 0 bỏ qua | 15.7s | `test:types` + `eslint` + `node --test` |
-| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 40.5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
+| Backend PostgreSQL | `npm test` (tầng 1) | 99 đạt, 0 hỏng, 0 bỏ qua | 134,3s | 14 suites (`Hm11RegressionIntegrationTest`, `RegistrationRaceIntegrationTest`, `Hm8ParticipationTest`, `Hm9AttendanceIntegrationTest`, `Hm10ReportIntegrationTest`, ...) |
+| Frontend Unit/Types/Lint | `npm test` (tầng 2) | 133 đạt, 0 hỏng, 0 bỏ qua | 12,8s | `test:types` + `eslint` + `node --test` |
+| Browser Auth/Quyền (`AC05`) | `npm test` (tầng 3) | 8 đạt, 0 hỏng, 0 bỏ qua | 28,5s | `Hm1BrowserBridge` + Chromium (`provider-bridge.spec.ts`, `hm2-provider.spec.ts`; `flaky=0`) |
 | Playwright E2E (UI mock) | `npm --prefix src/fe run test:e2e` (chạy rời) | 180 đạt, 66 hỏng, 0 bỏ qua | 1111.0s | 180 ca màn hình thật đạt; 66 ca hỏng thuộc 5 spec mock cũ từ Sprint 0–1 trên `main` — xem [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md) |
 ### Ghi nhận kiểm thử lịch sử
 
