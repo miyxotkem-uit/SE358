@@ -44,6 +44,15 @@ npm run dev                  # mở http://localhost:5173
 > - Backend chỉ phục vụ các đường dẫn `/api/v1/...`. Nếu mở trực tiếp gốc `http://localhost:8080/` trên trình duyệt sẽ nhận `HTTP 500` (`{"error":"INTERNAL_SERVER_ERROR","message":"No static resource ."}`); hãy truy cập `http://localhost:8080/api/v1/public/campaigns` để kiểm tra API.
 > - Giao diện ở `http://localhost:5173` là cổng thông tin đầy đủ (trang chủ, danh sách chiến dịch, đăng nhập, khu điều phối `/dieu-phoi/...`). Không có cấu hình Supabase thật thì **không đăng nhập được**: kho chỉ có địa chỉ mẫu, chưa có project Supabase dùng chung (xem [hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) mục 1).
 
+### Giữ lại cấu hình `.env.local` trước khi thử
+
+Hai cách thử bên dưới đều dùng tệp `src/fe/.env.local`. Nếu bạn **đã có** tệp này (cấu hình Supabase hoặc mock đang dùng), đừng ghi đè:
+
+1. **Trước khi thử:** đổi tên tệp thành `src/fe/.env.local.bak`. Vite không đọc tệp này và Git bỏ qua nó. Nếu đã có sẵn tệp `.bak`, chọn tên khác, ví dụ `.env.local.bak2`.
+2. **Sau khi thử:** dừng Vite, xóa tệp `.env.local` tạm vừa tạo, rồi đổi tên bản sao lưu về `src/fe/.env.local`.
+
+Nếu trước đó chưa có tệp này thì chỉ cần xóa tệp tạm sau khi thử.
+
 ### Thử đủ tính năng với backend thật (không cần Supabase)
 
 Lệnh `test:bridge` bật API Java với PostgreSQL nhúng và bộ cấp đăng nhập giả lập, chỉ nghe ở `127.0.0.1`. Nghiệp vụ và quyền do backend xử lý thật. Dữ liệu mất khi dừng lệnh. Không cần Docker, nhưng cần **JDK 21** (đặt `JAVA_HOME`).
@@ -54,7 +63,7 @@ Lệnh `test:bridge` bật API Java với PostgreSQL nhúng và bộ cấp đăn
    npm run test:bridge
    ```
    Chờ dòng `HM1_BRIDGE_READY`. Ngay trên đó là `HM1_BRIDGE_SUPABASE_URL=http://127.0.0.1:<cổng>`; cổng này đổi sau mỗi lần chạy.
-2. Tạo tệp `src/fe/.env.local` (không đưa lên kho), thay `<cổng>` bằng số vừa in:
+2. [Sao lưu `.env.local` nếu đã có](#giữ-lại-cấu-hình-envlocal-trước-khi-thử), rồi tạo tệp `src/fe/.env.local` (không đưa lên kho), thay `<cổng>` bằng số vừa in:
    ```
    VITE_AUTH_MODE=supabase
    VITE_PERMISSION_MODE=http
@@ -83,13 +92,13 @@ Luồng thử gợi ý (dùng hai cửa sổ trình duyệt, một cửa sổ �
 4. `admin`: từ giờ bắt đầu ca, mở **Điểm danh** và chọn **Có mặt**; sau giờ kết thúc, bấm **Chốt điểm danh**.
 5. `admin`: mở **Báo cáo**, tạo bản nháp, xem trước rồi công bố. Khách xem được tại `/chien-dich/<id>/bao-cao`.
 
-Thử xong, dừng hai lệnh bằng `Ctrl+C` và xóa `src/fe/.env.local`.
+Thử xong, dừng hai lệnh bằng `Ctrl+C`, xóa tệp `.env.local` tạm và khôi phục bản sao lưu nếu có.
 
 ### Dùng thử khu điều phối không cần Supabase (chế độ mock)
 
 Chỉ dùng để thử trên máy cục bộ, dữ liệu là dữ liệu giả lập trong trình duyệt, không đọc/ghi backend.
 
-1. Tạo tệp `src/fe/.env.local` (tệp này không được đưa lên kho) với ba dòng:
+1. [Sao lưu `.env.local` nếu đã có](#giữ-lại-cấu-hình-envlocal-trước-khi-thử), rồi tạo tệp `src/fe/.env.local` (tệp này không được đưa lên kho) với ba dòng:
    ```
    VITE_AUTH_MODE=mock
    VITE_USE_MOCK=true
@@ -97,7 +106,7 @@ Chỉ dùng để thử trên máy cục bộ, dữ liệu là dữ liệu giả
    ```
 2. Chạy `npm run dev` (chế độ mock chỉ hoạt động ở máy chủ phát triển, không hoạt động trên bản build).
 3. Mở `http://localhost:5173/dang-nhap`, bấm **Tài khoản thử nghiệm (mock)**, chọn tài khoản điều phối viên; mật khẩu chung hiện ngay trong khối đó. Bấm **Đăng nhập**, rồi mở `http://localhost:5173/dieu-phoi/chien-dich`.
-4. Muốn quay lại chế độ thật, xóa hoặc đổi tên `src/fe/.env.local` rồi chạy lại `npm run dev`.
+4. Muốn quay lại chế độ thật, dừng Vite, xóa tệp `.env.local` tạm, khôi phục bản sao lưu nếu có rồi chạy lại `npm run dev`.
 
 Không cần tạo tệp `.env` để chạy cục bộ: `docker-compose.yml` dùng giá trị mặc định (DB `summer_campaign_db`, người dùng `postgres`, cổng máy `5436`). Muốn đổi thì chép `.env.example` thành `.env` và sửa các biến `POSTGRES_*`. Không đưa khoá thật vào kho.
 
@@ -160,10 +169,12 @@ npx --prefix src/fe playwright install chromium
 **Lệnh kiểm thử một bước tại gốc kho:**
 
 - `npm test` — chạy tuần tự 3 tầng bắt buộc (`node tools/test-all.mjs`) và in số `đạt / hỏng / bỏ qua`, thời gian, thông tin môi trường:
-  1. **Backend PostgreSQL (`EmbeddedPostgres` + Flyway `V1–V8` + `supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
+  1. **Backend PostgreSQL (`EmbeddedPostgres` + `database/schema.sql` + `test.supabaseSchema=true`):** toàn bộ test tích hợp, phân quyền và cạnh tranh đa luồng `T01–T18`.
   2. **Frontend Unit/Types/Lint:** `tsc` (`test:types`), `eslint` (`lint`) và `node --test`.
   3. **Browser Auth/Quyền (`AC05`):** khởi chạy `Hm1BrowserBridge` (cầu nối loopback Supabase PKCE/JWKS + API Java) và chạy Chromium thật với `playwright.provider.config.ts`.
 - Bộ Playwright E2E giao diện mock (`npm --prefix src/fe run test:e2e`) được tách khỏi `npm test` do 5 tệp spec mock cũ từ Sprint 0–1 trên `main` còn hỏng sẵn (lệch placeholder/chiều cao header/`HM2_PREVIEW=1`), xem phân tích chi tiết tại [`docs/kiem-thu-hoi-quy-hm11.md`](docs/kiem-thu-hoi-quy-hm11.md).
+
+**Về migration:** kho có các tệp `V1`–`V8` trong `database/migrations/`, nhưng `npm test` nạp thẳng `database/schema.sql` và backend mặc định tắt Flyway. Vì vậy kết quả dưới đây không chứng minh Flyway chạy đủ `V1`–`V8` trên CSDL rỗng.
 
 **Kết quả `npm test` ngày 17/12/2026 tại `35e8bb7`: 240 đạt, 0 hỏng, 0 bỏ qua** (chi tiết: [hồ sơ bàn giao](docs/ban-giao/ho-so-ban-giao.md) mục 9.2). Dòng Playwright E2E là số đo cũ ở lần hồi quy HM11, không chạy lại.
 
