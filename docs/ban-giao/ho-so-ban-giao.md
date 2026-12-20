@@ -176,7 +176,7 @@ Hai thước đo được tách riêng theo `bao-cao/goi2-ke-hoach.md` (mục 1.
 
 ### 9.1 Hướng dẫn chạy trên máy sạch (`README.md`)
 
-- **Bằng chứng người ngoài nhóm:** lượt **TN-02** (ngày `09/12/2026`), thao tác theo [`README.md`](../../README.md#thử-trên-máy-sạch) và [phiếu thử AC01–AC02](phieu-thu-ac01-ac02.md) mục 1.2 trên commit **`7dc2376`**.
+- **Bằng chứng người ngoài nhóm:** lượt **TN-02** (ngày `09/12/2026`), thao tác theo [`README.md`](../huong-dan-chay-va-kiem-thu.md#thử-trên-máy-sạch) và [phiếu thử AC01–AC02](phieu-thu-ac01-ac02.md) mục 1.2 trên commit **`7dc2376`**.
 - **Thời gian và kết quả:** **14 phút** (≤ 30 phút), đạt cả hai điều kiện `T1` (`GET http://localhost:8080/api/v1/public/campaigns` trả `HTTP 200` kèm JSON chiến dịch; mở được `http://localhost:5173/dang-nhap`). Môi trường: Windows 11, Node `v24.15.0`, Docker `29.10.1` (hỗ trợ duy nhất: N02-D dùng tài khoản GitHub riêng để `TN-02` có quyền `git clone` kho lớp).
 - **Nghiệm thu:** N02-B xác nhận đạt AC01 của `#13` ngày `10/12/2026` ([kết luận nghiệm thu](https://github.com/uit-se358-2026-hk1/se358-N02/issues/13#issuecomment-7573630481)).
 - **Đối chiếu không đổi mã đến mốc Gói 6:** đối chiếu `git diff --stat 7dc2376..d99b7d9` (`origin/main` ngày `17/12/2026`) chỉ thay đổi 10 tệp tài liệu `.md` (`README.md` chỉ thêm 1 dòng xử lý lỗi thường gặp và dòng kết quả `TN-02`); không thay đổi mã nguồn `src/fe`, `src/be`, `database/`, `docker-compose.yml` hay các bước cài đặt. Dẫn lại kết quả `TN-02` cho Gói 6; N02-D xác nhận đạt ngày `18/12/2026`, không cần thử lại ([review PR `#87`](https://github.com/uit-se358-2026-hk1/se358-N02/pull/87#pullrequestreview-6407915050)).
